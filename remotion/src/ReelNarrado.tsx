@@ -3,6 +3,7 @@ import { AbsoluteFill, Audio, interpolate, OffthreadVideo, Sequence, spring, sta
 import { FimNaBio } from './FimNaBio';
 import { carregarFonte } from './fonte';
 import { FONTE, Logo, MARCA } from './marca';
+import { SeloDoNumero } from './SeloDoNumero';
 
 carregarFonte();
 
@@ -85,11 +86,12 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
         <div style={{ position: 'absolute', top: 140, width: '100%', display: 'flex', justifyContent: 'center' }}>
           <div style={{ padding: '4px 18px', borderRadius: 20, background: 'rgba(14,14,16,.6)', color: '#fff', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: 24 }}>Publi · link de afiliado</div>
         </div>
+        <SeloDoNumero codigo={p.codigo} topo={188} escala={0.8} />
       </Sequence>
 
       {/* O gancho já está na tela no primeiro quadro (é a capa e o que segura o dedo) */}
       {f < s(p.gancho.ate) ? (
-        <div style={{ position: 'absolute', top: 215, left: 50, right: 50, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, opacity: some }}>
+        <div style={{ position: 'absolute', top: 385, left: 50, right: 50, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, opacity: some }}>
           {p.gancho.linhas.map((linha, i) => (
             <div key={linha} style={{ padding: '14px 34px 18px', borderRadius: 24, background: i ? MARCA.amarelo : MARCA.fundo, color: i ? MARCA.fundo : '#fff', fontFamily: FONTE, fontWeight: 900, fontSize: 82, whiteSpace: 'nowrap', boxShadow: '0 14px 34px rgba(0,0,0,.35)', transform: `rotate(${i ? 1.2 : -1.2}deg) scale(${1 + Math.max(0, 8 - f) * 0.008})` }}>{linha}</div>
           ))}

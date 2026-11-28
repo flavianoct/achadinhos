@@ -4,6 +4,7 @@ import { carregarFonte } from './fonte';
 import { FONTE, Logo, MARCA } from './marca';
 import { duracaoDoDestaque, type PropsDoDestaque } from './Destaque';
 import { FimNaBio, QUADROS_DO_FIM_NA_BIO } from './FimNaBio';
+import { SeloDoNumero } from './SeloDoNumero';
 
 carregarFonte();
 
@@ -32,7 +33,8 @@ const Fotos: React.FC<{ lista: string[] }> = ({ lista }) => {
   const i = Math.min(lista.length - 1, Math.floor(f / cada));
   const dentro = f - i * cada;
   const zoom = 1 + dentro * 0.0016;
-  const entra = interpolate(dentro, [0, 8], [0, 1], travar);
+  // A primeira foto já está na tela no primeiro quadro; só as trocas entram aos poucos.
+  const entra = i === 0 ? 1 : interpolate(dentro, [0, 8], [0, 1], travar);
   return (
     <div style={{ position: 'absolute', left: 50, top: 170, width: 980, height: 1010, borderRadius: 36, background: '#fff', overflow: 'hidden', boxShadow: '0 24px 60px rgba(0,0,0,.5)' }}>
       <Img src={foto(lista[i]!)} style={{ width: '100%', height: '100%', objectFit: 'contain', opacity: entra, transform: `scale(${zoom})` }} />
@@ -60,10 +62,16 @@ export const Oferta: React.FC<Props & { vozes?: unknown }> = (p) => {
           <div style={{ fontFamily: FONTE, fontWeight: 900, fontSize: caber(p.preco, 96, 600), color: MARCA.amarelo, textShadow: SOMBRA }}>{p.preco}</div>
         </div>
       ) : null}
-      <div style={{ position: 'absolute', top: p.preco ? 1410 : 1330, width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${entra * pulsa})` }}>
-        <div style={{ padding: '20px 54px', borderRadius: 80, background: VERDE, color: '#06210F', fontFamily: FONTE, fontWeight: 900, fontSize: 52, whiteSpace: 'nowrap' }}>{p.comentaQuero ? 'DIGITA EU QUERO' : 'LINK NA BIO ▲'}</div>
-      </div>
-      <div style={{ position: 'absolute', top: p.preco ? 1535 : 1455, width: '100%', textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: MARCA.amarelo, textShadow: SOMBRA }}>OFERTAS TODO DIA NO CANAL · LINK NA BIO</div>
+      {p.codigo ? (
+        <SeloDoNumero codigo={p.codigo} topo={p.preco ? 1400 : 1300} />
+      ) : (
+        <>
+        <div style={{ position: 'absolute', top: p.preco ? 1410 : 1330, width: '100%', display: 'flex', justifyContent: 'center', transform: `scale(${entra * pulsa})` }}>
+          <div style={{ padding: '20px 54px', borderRadius: 80, background: VERDE, color: '#06210F', fontFamily: FONTE, fontWeight: 900, fontSize: 52, whiteSpace: 'nowrap' }}>{p.comentaQuero ? 'DIGITA EU QUERO' : 'LINK NA BIO ▲'}</div>
+        </div>
+        <div style={{ position: 'absolute', top: p.preco ? 1535 : 1455, width: '100%', textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 34, color: MARCA.amarelo, textShadow: SOMBRA }}>OFERTAS TODO DIA NO CANAL · LINK NA BIO</div>
+        </>
+      )}
       <div style={{ position: 'absolute', left: 0, right: 0, top: 1660, display: 'flex', justifyContent: 'center' }}>
         <div style={{ padding: '8px 24px', borderRadius: 26, background: 'rgba(0,0,0,.62)', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: 26, color: 'rgba(255,255,255,.92)', whiteSpace: 'nowrap' }}>Publi · link de afiliado · oferta pode ser alterada ou encerrada</div>
       </div>

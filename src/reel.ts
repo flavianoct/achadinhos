@@ -175,10 +175,15 @@ export function legendaDoDestaque(d: DadosDoDestaque, config: Config, comentaQue
 }
 
 /** Plano B do destaque (sem o Remotion): a tela do produto e a tela do pedido de comentário. */
-export function svgsDoDestaque(d: DadosDoDestaque, comentaQuero: boolean): string[] {
+export function svgsDoDestaque(d: DadosDoDestaque, comentaQuero: boolean, codigo?: number): string[] {
   const chamada = comentaQuero ? ['COMENTA "EU QUERO"', 'QUE EU TE MANDO O LINK NO DIRECT'] : ['LINK NA BIO', 'PRA VER O PREÇO DE AGORA'];
   const fim = moldura(`${logo(330)}\n<image href="${d.item.imagem}" x="140" y="420" width="800" height="800" preserveAspectRatio="xMidYMid meet"/>\n${texto(1370, esc(chamada[0]!), tamanhoQueCabe(chamada[0]!, 96), MARCA.amarelo, 900)}\n${texto(1450, esc(chamada[1]!), tamanhoQueCabe(chamada[1]!, 42), MARCA.branco, 700)}`);
-  return [svgDoItem({ oferta: d.item.oferta, imagem: d.item.imagem }, 0, 1), fim];
+  const telas = [svgDoItem({ oferta: d.item.oferta, imagem: d.item.imagem }, 0, 1), fim];
+  if (!codigo) return telas;
+  const selo = `<rect x="90" y="1500" width="900" height="170" rx="40" fill="${MARCA.amarelo}"/>
+${texto(1590, `OFERTA Nº ${codigo}`, 84, MARCA.fundo, 900)}
+${texto(1642, 'DIGITE ESSE NÚMERO NO LINK DA BIO', 32, MARCA.fundo, 900)}`;
+  return telas.map((svg) => svg.replace('</svg>', () => selo + '</svg>'));
 }
 
 const fonte = 'font-family="Liberation Sans,DejaVu Sans,Arial,Helvetica,sans-serif"';
@@ -452,7 +457,7 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo);
     if (!animado) return undefined;
     console.log(`[reel] destaque animado não saiu (${animado}); montando o simples.`);
-    return montarVideo({ svgs: svgsDoDestaque(lido, comentaQuero), duracoes: [6, 3.5], chave: pendente.chave, pasta, transicao: TRANSICAO_DO_REEL, zoom: 0.0016 });
+    return montarVideo({ svgs: svgsDoDestaque(lido, comentaQuero, codigo), duracoes: [6, 3.5], chave: pendente.chave, pasta, transicao: TRANSICAO_DO_REEL, zoom: 0.0016 });
   }
   const dados = lido;
   if (dados.formato !== 'reel' || !dados.itens?.length) return undefined;
