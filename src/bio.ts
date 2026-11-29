@@ -169,9 +169,10 @@ ${FONTES}
 :root{color-scheme:dark;--fundo:#0E0E10;--bg:#0E0E10;--card:#17171B;--tx:#fff;--mut:#A9A9B3;--bd:#2A2A31;--cor:#FFD60A;--cor2:#FFD60A;--ok:#4cd694;--okbg:#10281e;--lar:#FFD60A;--tg:#2AABEE}
 ${estiloDaMarca()}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(520px 320px at 50% -80px,rgba(255,214,10,.22),transparent 70%) no-repeat var(--bg)}
-main{max-width:520px;margin:0 auto;padding:28px 16px 48px}
-.marca{text-align:center;margin:0 0 18px}.logo{display:block;margin:0 auto 2px}
-h1{font-size:46px;margin:0 0 6px;font-weight:400}.sub{color:var(--mut);font-size:14px;margin:0}
+main{max-width:520px;margin:0 auto;padding:10px 16px 48px}
+/* Cabeçalho numa linha só: no celular, quem chega precisa ver logo a caixa do número. */
+.marca{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.logo{display:block;flex:none}
+h1{font-size:26px;margin:0;font-weight:400}
 .botao{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:800;font-size:17px;padding:16px;border-radius:14px;margin:0 0 10px;box-shadow:0 6px 18px rgba(16,24,40,.12)}
 .botao.telegram{background:var(--tg);color:#041018}
 .botao.blog{background:var(--cor);color:#0E0E10}
@@ -202,9 +203,8 @@ ul{list-style:none;margin:0;padding:0}
 <body>
 <main>
   <header class="marca">
-    ${simbolo(92)}
+    ${simbolo(34)}
     <h1>${nomeDaMarca(esc(nome))}</h1>
-    <p class="sub">Ofertas conferidas, com o preço do momento</p>
   </header>
   ${porNumero.html}
   ${chamada}
