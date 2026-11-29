@@ -38,6 +38,8 @@ export interface PropsDoReelNarrado {
   direct?: boolean;
   vozDoFim?: string;
   musica?: string;
+  /** Volume da música por baixo da voz (padrão 0,1). */
+  volumeDaMusica?: number;
 }
 
 export const duracaoDoReelNarrado = (p: Pick<PropsDoReelNarrado, 'quadros' | 'quadrosDoFim'>) => p.quadros + p.quadrosDoFim;
@@ -121,7 +123,7 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
         {p.vozDoFim ? <Audio src={staticFile(p.vozDoFim)} /> : null}
       </Sequence>
 
-      {p.musica ? <Audio src={staticFile(p.musica)} volume={(q) => interpolate(q, [0, 10, p.quadros, p.quadros + 10, total - 20, total], [0, 0.1, 0.1, 0.07, 0.07, 0], travar)} /> : null}
+      {p.musica ? <Audio src={staticFile(p.musica)} volume={(q) => interpolate(q, [0, 10, p.quadros, p.quadros + 10, total - 20, total], [0, 1, 1, 0.7, 0.7, 0], travar) * (p.volumeDaMusica ?? 0.1)} /> : null}
     </AbsoluteFill>
   );
 };

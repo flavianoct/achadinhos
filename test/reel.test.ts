@@ -514,3 +514,11 @@ test('formato solução: os tempos do robô e do vídeo batem, os efeitos cabem 
   assert.equal(props.nota, '★ 4,7');
   assert.ok(!/R\$|39/.test(JSON.stringify(props)), 'sem preço no vídeo');
 });
+
+test('música: a batida forte toca no 1º e no 2º Reel do dia, e o 3º varia com as outras', async () => {
+  const { faixaDoReel } = await import('../src/musicas.ts');
+  const lista = ['forte-funk-1.mp3', 'house-suave-1.mp3', 'pop-leve-1.mp3'];
+  for (const chave of ['reel-2026-11-29', 'reel-2026-11-29-1', 'reel-2026-11-29-2', 'reel-2026-11-30-2']) assert.equal(faixaDoReel(chave, lista), 'forte-funk-1.mp3', chave);
+  assert.notEqual(faixaDoReel('reel-2026-11-29-3', lista), 'forte-funk-1.mp3');
+  assert.ok(lista.includes(faixaDoReel('reel-2026-11-29-3', ['pop-leve-1.mp3', 'house-suave-1.mp3'].concat(lista))));
+});
