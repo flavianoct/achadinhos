@@ -106,24 +106,23 @@ export function paginaDaBio(ofertas: OfertaAvaliada[], config: Config, agora: Da
   const porNumero = blocoDoNumero(numeradas);
   const blog = https(config.blog.url ? `${config.blog.url}/` : undefined);
   const telegram = https(config.blog.telegramLink);
-  // O canal do Telegram é o destino principal: quem entra recebe cada oferta na hora, sem depender do Instagram.
-  const chamada = telegram
-    ? `<section class="chamada">
-    <p class="chamada-titulo">As melhores ofertas chegam primeiro no Telegram</p>
-    <p class="chamada-texto">Entre no canal grátis e receba o aviso na hora. Os preços baixos costumam acabar rápido.</p>
-    <a class="botao telegram" href="${esc(telegram)}" target="_blank" rel="noopener">Entrar no canal do Telegram</a>
-    <p class="chamada-mini">Grátis. Você pode sair quando quiser.</p>
-  </section>`
-    : '';
   const chamadaFinal = telegram
     ? `<a class="botao telegram fim" href="${esc(telegram)}" target="_blank" rel="noopener">Quero receber as ofertas no Telegram</a>`
     : '';
   const whatsapp = https(config.blog.whatsappLink);
   // O canal do WhatsApp (BLOG_WHATSAPP) e, se houver, o grupo (um link chat.whatsapp.com em WHATSAPP_DESTINOS).
   const grupo = https(config.whatsapp.destinos.find((d) => /chat\.whatsapp\.com\//i.test(d)));
-  const botaoWhatsapp = [whatsapp ? `<a class="botao whatsapp" href="${esc(whatsapp)}" target="_blank" rel="noopener">Receber no WhatsApp (canal)</a>` : '', grupo ? `<a class="botao whatsapp" href="${esc(grupo)}" target="_blank" rel="noopener">Entrar no grupo do WhatsApp</a>` : ''].filter(Boolean).join('\n  ');
-  const botoes: string[] = [];
-  if (blog) botoes.push(`<a class="botao blog" href="${esc(blog)}">Ver o blog com guias de compra</a>`);
+  // No topo, os dois canais lado a lado, pequenos. O Telegram vem primeiro: é nele que as ofertas chegam primeiro.
+  const atalhos = [
+    telegram ? `<a class="botao telegram" href="${esc(telegram)}" target="_blank" rel="noopener">Telegram<small>⚡ ofertas chegam primeiro</small></a>` : '',
+    whatsapp ? `<a class="botao whatsapp" href="${esc(whatsapp)}" target="_blank" rel="noopener">WhatsApp<small>canal de ofertas</small></a>` : '',
+  ].filter(Boolean).join('\n    ');
+  // No fim da lista: o grupo, o convite do Telegram e o blog.
+  const rodape = [
+    grupo ? `<a class="botao whatsapp" href="${esc(grupo)}" target="_blank" rel="noopener">Entrar no grupo do WhatsApp</a>` : '',
+    chamadaFinal,
+    blog ? `<a class="botao blog" href="${esc(blog)}">Ver o blog com guias de compra</a>` : '',
+  ].filter(Boolean).join('\n    ');
 
   const cartoes = ofertas
     .map((o, i) => {
@@ -177,9 +176,7 @@ h1{font-size:26px;margin:0;font-weight:400}
 .botao.telegram{background:var(--tg);color:#041018}
 .botao.blog{background:var(--cor);color:#0E0E10}
 .botao.whatsapp{background:#25D366;color:#06120A}
-.chamada{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:11px 12px;margin:0 0 10px}
-.chamada-titulo{font-size:15px;font-weight:800;line-height:1.25;margin:0 0 4px;text-align:center}.chamada-texto{font-size:12px;color:var(--mut);margin:0 0 8px;text-align:center}.chamada-mini{font-size:12px;color:var(--mut);margin:0;text-align:center}
-.chamada .botao{margin-bottom:5px}
+.atalhos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin:0 0 12px}.atalhos .botao{margin:0;flex-direction:column;font-size:15px;line-height:1.2;padding:8px 6px}.atalhos small{display:block;font-size:11px;font-weight:700}
 h2{font-size:16px;margin:14px 0 8px}
 ul{list-style:none;margin:0;padding:0}
 .oferta{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0 0 10px}
@@ -207,14 +204,18 @@ ul{list-style:none;margin:0;padding:0}
     <h1>${nomeDaMarca(esc(nome))}</h1>
   </header>
   ${porNumero.html}
-  ${chamada}
-  ${botaoWhatsapp}
-  ${botoes.join('\n  ')}
-  <h2>Ofertas em destaque</h2>
+  ${atalhos ? `<nav class="atalhos" aria-label="Receber as ofertas">
+    ${atalhos}
+  </nav>` : ''}
   ${cartoes ? buscador : ''}
-  ${cartoes ? `<ul id="lista">\n${cartoes}\n</ul>` : vazio}
+  <h2>Ofertas em destaque</h2>
+  ${cartoes ? `<ul id="lista">
+${cartoes}
+</ul>` : vazio}
   ${cartoes ? semResultado : ''}
-  ${chamadaFinal}
+  ${rodape ? `<div class="fim">
+    ${rodape}
+  </div>` : ''}
   <p class="nota">Publi: os links são de afiliado e o site pode ganhar uma comissão, sem custo extra para você. Preços e estoque podem mudar a qualquer momento. Atualizado em ${esc(atualizado)}.</p>
 </main>
 ${porNumero.script}

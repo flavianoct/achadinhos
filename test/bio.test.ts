@@ -16,7 +16,7 @@ test('bio: página leva botões do blog e do Telegram, ofertas com link de afili
   assert.match(h, /href="https:\/\/flavianoct\.github\.io\/achadinhos\/"/);
   assert.match(h, /href="https:\/\/t\.me\/topfera_achadinhos"/);
   assert.match(h, /matt_word=topfera/);
-  assert.match(h, /Entrar no canal do Telegram/);
+  assert.match(h, /ofertas chegam primeiro/);
   assert.equal(h.split('href="https://t.me/topfera_achadinhos"').length - 1, 3, 'Telegram no topo, no fim e na mensagem de busca sem resultado');
   assert.match(h, /Publi:/);
   assert.match(h, /noindex/);
@@ -27,7 +27,7 @@ test('bio: sem ofertas mostra aviso amigável e ignora links que não são https
   const h = paginaDaBio([], config, new Date());
   assert.match(h, /estão chegando/);
   const semBlog = paginaDaBio([], lerConfig({}), new Date());
-  assert.ok(!semBlog.includes('Entrar no canal do Telegram'));
+  assert.ok(!semBlog.includes('ofertas chegam primeiro'));
 });
 
 test('config: BLOG_INSTAGRAM aceita @, nome ou endereço https e rejeita o resto', () => {
@@ -75,8 +75,8 @@ test('whatsapp: BLOG_WHATSAPP só aceita endereço https do WhatsApp; a bio most
   const comWhats = lerConfig({ BLOG_URL: 'https://flavianoct.github.io/achadinhos', BLOG_TELEGRAM: 'https://t.me/topfera_achadinhos', BLOG_WHATSAPP: canal });
   const h = paginaDaBio([oferta], comWhats, new Date());
   assert.match(h, new RegExp(`class="botao whatsapp" href="${canal}"`));
-  assert.match(h, /Receber no WhatsApp/);
-  assert.ok(!paginaDaBio([oferta], config, new Date()).includes('Receber no WhatsApp'), 'sem o valor, o botão não aparece');
+  assert.match(h, /WhatsApp<small>/);
+  assert.ok(!paginaDaBio([oferta], config, new Date()).includes('WhatsApp<small>'), 'sem o valor, o botão não aparece');
 });
 test('whatsapp: WHATSAPP_DESTINOS aceita canal e grupo, limpa parâmetros do link, tira repetidos e descarta o que não é do WhatsApp', () => {
   const canal = 'https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W';
@@ -98,7 +98,15 @@ test('instagram e bio avisam do WhatsApp: legenda com a linha, bio com os botõe
   assert.ok(!/WhatsApp|grupo/i.test(semZap), 'sem WhatsApp configurado, a legenda não promete grupo');
   assert.match(semZap, /O preço de agora está no link da bio/);
   const h = paginaDaBio([oferta], completo, new Date());
-  assert.match(h, new RegExp(`href="${canal}"[^>]*>Receber no WhatsApp \\(canal\\)`));
+  assert.match(h, new RegExp(`href="${canal}"[^>]*>WhatsApp<small>canal de ofertas`));
   assert.match(h, new RegExp(`href="${grupo}"[^>]*>Entrar no grupo do WhatsApp`));
   assert.ok(!paginaDaBio([oferta], lerConfig({ BLOG_WHATSAPP: canal }), new Date()).includes('Entrar no grupo'), 'sem grupo configurado não aparece o botão do grupo');
+});
+
+test('bio: a ordem é número, atalhos dos canais, busca e ofertas; o grupo e o blog ficam depois das ofertas', () => {
+  const completo = lerConfig({ BLOG_URL: 'https://flavianoct.github.io/achadinhos', BLOG_TELEGRAM: 'https://t.me/topfera_achadinhos', BLOG_WHATSAPP: 'https://whatsapp.com/channel/abc', WHATSAPP_DESTINOS: 'https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw' });
+  const h = paginaDaBio([oferta], completo, new Date(), [{ numero: 247, titulo: 'Fone', link: 'https://s.shopee.com.br/a' }]);
+  const ordem = ['id="numero"', 'class="atalhos"', 'id="busca"', 'id="lista"', 'Entrar no grupo do WhatsApp', 'Ver o blog com guias'].map((x) => h.indexOf(x));
+  assert.ok(ordem.every((p) => p > 0), String(ordem));
+  assert.deepEqual(ordem, [...ordem].sort((a, b) => a - b));
 });
