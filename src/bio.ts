@@ -173,14 +173,14 @@ main{max-width:520px;margin:0 auto;padding:10px 16px 48px}
 /* Cabeçalho numa linha só: no celular, quem chega precisa ver logo a caixa do número. */
 .marca{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.logo{display:block;flex:none}
 h1{font-size:26px;margin:0;font-weight:400}
-.botao{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:800;font-size:17px;padding:16px;border-radius:14px;margin:0 0 10px;box-shadow:0 6px 18px rgba(16,24,40,.12)}
+.botao{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:800;font-size:14px;padding:10px 12px;border-radius:12px;margin:0 0 7px;box-shadow:0 6px 18px rgba(16,24,40,.12)}
 .botao.telegram{background:var(--tg);color:#041018}
 .botao.blog{background:var(--cor);color:#0E0E10}
 .botao.whatsapp{background:#25D366;color:#06120A}
-.chamada{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:0 0 18px}
-.chamada-titulo{font-size:17px;font-weight:800;line-height:1.25;margin:0 0 4px;text-align:center}.chamada-texto{font-size:14px;color:var(--mut);margin:0 0 14px;text-align:center}.chamada-mini{font-size:12px;color:var(--mut);margin:0;text-align:center}
-.chamada .botao{margin-bottom:8px}
-h2{font-size:17px;margin:26px 0 10px}
+.chamada{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:11px 12px;margin:0 0 10px}
+.chamada-titulo{font-size:15px;font-weight:800;line-height:1.25;margin:0 0 4px;text-align:center}.chamada-texto{font-size:12px;color:var(--mut);margin:0 0 8px;text-align:center}.chamada-mini{font-size:12px;color:var(--mut);margin:0;text-align:center}
+.chamada .botao{margin-bottom:5px}
+h2{font-size:16px;margin:14px 0 8px}
 ul{list-style:none;margin:0;padding:0}
 .oferta{display:flex;gap:12px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin:0 0 10px}
 .oferta img,.semfoto{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
@@ -189,7 +189,7 @@ ul{list-style:none;margin:0;padding:0}
 .preco{margin:0 0 8px;font-size:15px}.preco strong{font-size:22px;color:var(--cor2)}.preco s{color:var(--mut);font-size:13px;text-decoration-color:var(--cor)}
 .selo{display:inline-block;background:var(--cor);color:#0E0E10;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px}
 .selo.verde{background:var(--okbg);color:var(--ok)}
-.ver{display:block;text-align:center;background:var(--lar);color:#0E0E10;text-decoration:none;font-weight:700;padding:11px 10px;border-radius:10px}
+.ver{display:block;text-align:center;background:var(--lar);color:#0E0E10;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px}
 .fim{margin-top:20px}
 .busca{margin:0 0 14px}.busca label{display:block;font-weight:700;margin:0 0 6px}.busca input{width:100%;font:inherit;padding:13px 14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}.busca input:focus{outline:none;border-color:var(--cor)}.busca-info{font-size:13px;color:var(--mut);margin:6px 2px 0;min-height:1.2em}
 .extra{display:none}.achou .extra{display:flex}.escondido,.achou .escondido{display:none}
