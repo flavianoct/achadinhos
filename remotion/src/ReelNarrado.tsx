@@ -123,7 +123,7 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
         {p.vozDoFim ? <Audio src={staticFile(p.vozDoFim)} /> : null}
       </Sequence>
 
-      {p.musica ? <Audio src={staticFile(p.musica)} volume={(q) => interpolate(q, [0, 10, p.quadros, p.quadros + 10, total - 20, total], [0, 1, 1, 0.7, 0.7, 0], travar) * (p.volumeDaMusica ?? 0.1)} /> : null}
+      {p.musica ? <Audio src={staticFile(p.musica)} volume={(q) => interpolate(q, [0, 10, p.quadros, p.quadros + 10, total - 20, total], [0, 1, 1, p.vozDoFim ? 0.7 : 2.4, p.vozDoFim ? 0.7 : 2.4, 0], travar) * (p.volumeDaMusica ?? 0.1)} /> : null}
     </AbsoluteFill>
   );
 };
