@@ -25,6 +25,8 @@ export interface ReelAgendado {
   /** Foto do produto, para a busca por número da página da bio. */
   imagem?: string;
   loja?: string;
+  /** Legenda sem o convite "manda EU QUERO no direct" (o link vai escrito na legenda; serve para o post cruzado no Facebook). */
+  semEuQuero?: boolean;
 }
 
 /** Reserva o número que já está desenhado no vídeo, antes de o Reel sair. Número ou link já usados ficam como estão. */

@@ -299,7 +299,7 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
   const api = cliente ?? new Instagram(ig.token, ig.userId, fetchFn);
   const comentaQuero = comentaQueroAtivo(banco, config, agora);
   // "Oferta nº 247 · link na bio" na legenda (INSTAGRAM_CODIGO_NA_BIO): funciona mesmo quando o direct não chega.
-  const codificar = (legenda: string, produtos: ProdutoNumerado[]) => (ig.codigoNaBio ? comCodigo(legenda, produtos, banco, agora, ig.directEuQuero) : legenda);
+  const codificar = (legenda: string, produtos: ProdutoNumerado[], direct = ig.directEuQuero) => (ig.codigoNaBio ? comCodigo(legenda, produtos, banco, agora, direct) : legenda);
   const ontem = linhaDeOntem(numerosDoGrupo(banco, agora));
   const todos = banco
     .socialRecentes(HORAS_DO_SOCIAL, 50, agora)
@@ -382,7 +382,7 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
         }
       }
       try {
-        const id = await api.publicarReel(video, codificar(ag.legenda, [{ titulo: ag.titulo, link: ag.link }]), ag.capaMs);
+        const id = await api.publicarReel(video, codificar(ag.legenda, [{ titulo: ag.titulo, link: ag.link }], ag.semEuQuero ? false : undefined), ag.capaMs);
         banco.salvarTexto(`agendado:${ag.id}`, agora.toISOString(), agora);
         if (id) {
           banco.registrarMidiaDoInstagram(id, 'reel', ag.titulo, ag.link, agora);
