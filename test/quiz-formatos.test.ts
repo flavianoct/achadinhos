@@ -96,6 +96,7 @@ test('quiz sombra: usa 3 produtos de foto de fundo branco, mostra só a silhueta
   const legenda = legendaDoQuiz(dados, config);
   assert.ok(!legenda.includes('Produto Bom Numero'), 'a legenda não entrega a resposta');
   assert.match(legenda, /Quantos produtos você adivinhou\?/);
+  for (const r of rodadas) assert.ok(legenda.indexOf(r.oferta.link) > legenda.indexOf('Publi:'), 'os links vão no fim, depois do aviso');
   assert.match(legenda, /Publi: links de afiliado/);
 });
 
@@ -132,6 +133,7 @@ test('quiz prefere: duelos de dois produtos da mesma categoria e preço parecido
   const legenda = legendaDoQuiz(dados, config);
   assert.match(legenda, /Comenta A ou B/);
   assert.match(legenda, / x /, 'lista os duelos');
+  for (const r of dados.rodadas as RodadaDoPrefere[]) assert.ok(legenda.includes(`🅰️ ${r.a.oferta.link}`) && legenda.includes(`🅱️ ${r.b.oferta.link}`), 'link de cada lado');
   for (const s of svgs.slice(1, -1)) for (const y of [...s.matchAll(/<text[^>]* y="(\d+)"/g)].map((m) => Number(m[1]))) assert.ok(y <= 1520, `texto em y=${y}`);
 });
 

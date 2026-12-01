@@ -6,8 +6,8 @@ import { diaDe, horaDe } from './db.ts';
 import { CHAVE_DIRECT_BLOQUEADO, HORAS_DO_SOCIAL, comentaQueroAtivo, marcaDoToken, textoAlternativo, arquivoDaArte, arquivosDoCarrossel, legendaDoCarrossel, montarLegenda, totalDeImagens, type DadosDoCarrossel, type Fetch } from './social.ts';
 import { Telegram } from './telegram.ts';
 import { legendaDoQuiz, legendaParaTikTokEShorts, type DadosDoQuiz } from './quiz.ts';
-import { arquivoNoSite, lerReelsAgendados, reelsNaHora, reservarNumerosDosAgendados } from './agendados.ts';
-import { arquivoDoReel, legendaDoDestaque, legendaDoReel, type DadosDoDestaque, type DadosDoReel } from './reel.ts';
+import { arquivoNoSite, comLinkDoProduto, lerReelsAgendados, reelsNaHora, reservarNumerosDosAgendados } from './agendados.ts';
+import { arquivoDoReel, legendaDoDestaque, legendaDoReel, linkNaLegenda, type DadosDoDestaque, type DadosDoReel } from './reel.ts';
 import { linhaDeChegada, linhaDeOntem, numerosDoGrupo } from './grupo.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { ganchoDoReel } from './ganchos.ts';
@@ -382,7 +382,8 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
         }
       }
       try {
-        const id = await api.publicarReel(video, codificar(ag.legenda, [{ titulo: ag.titulo, link: ag.link }], ag.semEuQuero ? false : undefined), ag.capaMs);
+        const legenda = linkNaLegenda(config) ? comLinkDoProduto(ag.legenda, ag.link) : ag.legenda;
+        const id = await api.publicarReel(video, codificar(legenda, [{ titulo: ag.titulo, link: ag.link }], ag.semEuQuero ? false : undefined), ag.capaMs);
         banco.salvarTexto(`agendado:${ag.id}`, agora.toISOString(), agora);
         if (id) {
           banco.registrarMidiaDoInstagram(id, 'reel', ag.titulo, ag.link, agora);

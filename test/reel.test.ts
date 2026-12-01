@@ -51,7 +51,12 @@ test('reel: cria um por dia com 3 produtos bons e a legenda não traz preço', a
   assert.equal(dados.itens.length, 3);
   const legenda = legendaDoReel(dados, config);
   assert.match(legenda, /Qual você levaria\? 3 achados de hoje/);
-  assert.match(legenda, /O preço de agora está no link da bio/);
+  assert.match(legenda, /O preço de agora está no link de cada um/);
+  // O link de cada produto vai escrito na legenda (no post cruzado para o Facebook ele fica clicável).
+  for (const it of dados.itens) assert.ok(legenda.includes(`🛒 ${it.oferta.link}`), 'link do produto na legenda');
+  const semLink = legendaDoReel(dados, lerConfig({ ...base, REEL_LINK_NA_LEGENDA: '0' }));
+  assert.match(semLink, /O preço de agora está no link da bio/);
+  assert.ok(!semLink.includes('https://'), 'REEL_LINK_NA_LEGENDA=0 tira os links');
   assert.match(legenda, /Publi:/);
   assert.ok(!/R\$/.test(legenda), 'o preço não vai na legenda: fica no grupo');
   assert.equal(await prepararReel(bancoComProdutos(), lerConfig({ ...base, INSTAGRAM_REELS_POR_DIA: '0' }), AGORA, foto), false, 'desligado');
@@ -361,6 +366,7 @@ test('destaque: o Reel de destaque é um produto só (dos nichos escolhidos), co
   assert.equal(dados.item.oferta.categoria, 'beleza', 'só moda ou beleza');
   const legenda = legendaDoDestaque(dados, config, true);
   assert.match(legenda, /Comenta EU QUERO que eu te mando o link no direct/);
+  assert.ok(legenda.includes(`🛒 Link: ${dados.item.oferta.link}`), 'link do produto na legenda');
   assert.doesNotMatch(legenda, /R\$/);
   const svgs = svgsDoDestaque(dados, true);
   assert.equal(svgs.length, 2);
@@ -521,4 +527,14 @@ test('música: a batida forte toca no 1º e no 2º Reel do dia, e o 3º varia co
   for (const chave of ['reel-2026-11-29', 'reel-2026-11-29-1', 'reel-2026-11-29-2', 'reel-2026-11-30-2']) assert.equal(faixaDoReel(chave, lista), 'forte-funk-1.mp3', chave);
   assert.notEqual(faixaDoReel('reel-2026-11-29-3', lista), 'forte-funk-1.mp3');
   assert.ok(lista.includes(faixaDoReel('reel-2026-11-29-3', ['pop-leve-1.mp3', 'house-suave-1.mp3'].concat(lista))));
+});
+
+test('reel agendado: a legenda ganha o link do produto quando a ficha não o traz (e não repete quando já traz)', async () => {
+  const { comLinkDoProduto } = await import('../src/agendados.ts');
+  const link = 'https://s.shopee.com.br/abc';
+  const legenda = 'Gancho? #publi\n\nDescrição do produto.\n⭐ Nota 4,9\n\n💬 Conta aqui 👇\n\nPubli: link de afiliado.';
+  const com = comLinkDoProduto(legenda, link);
+  assert.equal(com, 'Gancho? #publi\n\nDescrição do produto.\n⭐ Nota 4,9\n\n🛒 Link: https://s.shopee.com.br/abc\n\n💬 Conta aqui 👇\n\nPubli: link de afiliado.');
+  assert.equal(comLinkDoProduto(com, link), com, 'não repete');
+  assert.equal(comLinkDoProduto('Só uma linha #publi', link), 'Só uma linha #publi\n\n🛒 Link: https://s.shopee.com.br/abc');
 });

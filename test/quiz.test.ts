@@ -127,6 +127,7 @@ test('quiz: legenda desafia, lista os produtos, avisa que o preço muda e leva o
   assert.match(legenda, /^🎯 Preço certo: acerte o preço de 3 achados/);
   assert.match(legenda, /Quantos você acertou\?/);
   assert.match(legenda, /1\. Produto Bom Numero/);
+  assert.match(legenda, /\n🛒 https:\/\//, 'link de cada produto na legenda');
   assert.match(legenda, /podem mudar a qualquer momento/);
   assert.match(legenda, /Publi: links de afiliado/);
   assert.ok(!/R\$/.test(legenda), 'a legenda não entrega os preços: eles estão no vídeo');

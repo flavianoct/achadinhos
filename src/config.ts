@@ -175,7 +175,7 @@ export interface Config {
   /** Arte de Story, legenda e roteiro de vídeo das ofertas postadas (aparecem no painel). */
   social: { ativo: boolean };
   /** Publicação automática no Instagram (conta profissional). Token e ID ficam nos Secrets. */
-  instagram: { ativo: boolean; token: string; userId: string; feedPorDia: number; storiesPorDia: number; intervaloFeedMin: number; intervaloStoryMin: number; notaMinima: number; vendasMinimas: number; palavrasBloqueadas: string[]; carrosselPorDia: number; carrosselItens: number; carrosselTetos: number[]; dicasDias: number[]; perguntaDias: number[]; horariosFeed: number[]; horariosStories: number[]; reelsPorDia: number; horariosReels: number[]; resumoHora: number; dataHora: number; grupoDias: number[]; tokenData: string; comentaQuero: boolean; codigoNaBio: boolean; directEuQuero: boolean; queroIgnorar: string[]; palavrasDoComentario: string[]; respostasPorRodada: number; reelRemotion: boolean; reelEstilo: 'achados' | 'impacto' | 'oferta'; reelPreco: boolean; reelVoz: boolean; reelNomeIa: boolean; reelSoDeUmProduto: boolean; destaqueNichos: string[]; reelsDeDestaque: number; destaquePrefere: string[]; soNosReels: string[]; reelsDeRoupa: number; destaqueMinFotos: number; nichos: string[]; problemas: boolean };
+  instagram: { ativo: boolean; token: string; userId: string; feedPorDia: number; storiesPorDia: number; intervaloFeedMin: number; intervaloStoryMin: number; notaMinima: number; vendasMinimas: number; palavrasBloqueadas: string[]; carrosselPorDia: number; carrosselItens: number; carrosselTetos: number[]; dicasDias: number[]; perguntaDias: number[]; horariosFeed: number[]; horariosStories: number[]; reelsPorDia: number; horariosReels: number[]; resumoHora: number; dataHora: number; grupoDias: number[]; tokenData: string; comentaQuero: boolean; codigoNaBio: boolean; directEuQuero: boolean; queroIgnorar: string[]; palavrasDoComentario: string[]; respostasPorRodada: number; reelRemotion: boolean; reelEstilo: 'achados' | 'impacto' | 'oferta'; reelPreco: boolean; reelVoz: boolean; reelNomeIa: boolean; reelSoDeUmProduto: boolean; reelLinkNaLegenda: boolean; destaqueNichos: string[]; reelsDeDestaque: number; destaquePrefere: string[]; soNosReels: string[]; reelsDeRoupa: number; destaqueMinFotos: number; nichos: string[]; problemas: boolean };
   painel: { porta: number };
   /** O tema do dia que está valendo hoje (nome para mostrar), se houver. */
   temaDoDia?: string;
@@ -607,6 +607,8 @@ function lerConfigBase(env: Env): Config {
       reelVoz: ligado(env, 'REEL_VOZ', true),
       reelNomeIa: ligado(env, 'REEL_NOME_DA_IA', true),
       reelSoDeUmProduto: ligado(env, 'REEL_SO_DE_UM_PRODUTO', false),
+      // O link de afiliado de cada produto escrito na legenda do Reel: no post cruzado para o Facebook o link fica clicável na descrição.
+      reelLinkNaLegenda: ligado(env, 'REEL_LINK_NA_LEGENDA', true),
       // Reel de destaque (um produto só, "comenta EU QUERO"): os nichos que vendem pelo olho. Ocupa o 2º Reel do dia. Vazio = nunca.
       destaqueNichos: lista(env.INSTAGRAM_DESTAQUE_NICHOS === undefined ? 'todos' : env.INSTAGRAM_DESTAQUE_NICHOS).map((n) => n.toLowerCase()),
       // Quantos dos Reels do dia são de destaque (um produto só). Os outros são de 3 achados.

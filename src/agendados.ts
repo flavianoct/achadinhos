@@ -29,6 +29,17 @@ export interface ReelAgendado {
   semEuQuero?: boolean;
 }
 
+/**
+ * A legenda do Reel agendado com o link do produto escrito (para o post cruzado no Facebook, onde o link fica clicável). Se a ficha
+ * já traz o link, fica como está; se não, entra "🛒 Link: ..." depois do segundo parágrafo (a descrição do produto), como na ficha da máscara.
+ */
+export function comLinkDoProduto(legenda: string, link: string): string {
+  if (!/^https:\/\//i.test(link) || legenda.includes(link)) return legenda;
+  const paragrafos = legenda.split('\n\n');
+  const onde = Math.min(2, paragrafos.length);
+  return [...paragrafos.slice(0, onde), `🛒 Link: ${link}`, ...paragrafos.slice(onde)].join('\n\n');
+}
+
 /** Reserva o número que já está desenhado no vídeo, antes de o Reel sair. Número ou link já usados ficam como estão. */
 export function reservarNumerosDosAgendados(banco: Pick<Banco, 'reservarNumero'>, agora: Date, reels: ReelAgendado[] = lerReelsAgendados()): void {
   for (const r of reels) {

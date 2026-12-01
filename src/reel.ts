@@ -153,6 +153,7 @@ export async function prepararDestaque(banco: Banco, config: Config, agora: Date
 /** Legenda do destaque: o pedido do comentário logo no começo, as provas e o aviso de publi. Nunca preço em reais. */
 export function legendaDoDestaque(d: DadosDoDestaque, config: Config, comentaQuero = false, ontem?: string): string {
   const o = d.item.oferta;
+  const comLink = linkNaLegenda(config);
   const provas = [o.nota && o.nota >= 4 ? `⭐ nota ${o.nota.toFixed(1).replace('.', ',')}` : '', o.vendas && o.vendas >= 100 ? `${formatarVendas(o.vendas)} vendidos` : '', o.freteGratis ? 'frete grátis' : ''].filter(Boolean).join(' · ');
   return [
     // Vender a solução: com o problema comprovado pelo título, a legenda abre com ele.
@@ -160,11 +161,12 @@ export function legendaDoDestaque(d: DadosDoDestaque, config: Config, comentaQue
       const problema = config.instagram.problemas ? problemaDoProduto(o) : undefined;
       return problema ? `${problema.pergunta} ${problema.resposta} #publi` : `✨ ${d.nome || o.titulo.split(/\s+/).slice(0, 8).join(' ')} #publi`;
     })(),
-    comentaQuero ? '💬 Comenta EU QUERO que eu te mando o link no direct' : '💬 Gostou? O link está na bio',
+    comentaQuero ? '💬 Comenta EU QUERO que eu te mando o link no direct' : comLink ? '💬 Gostou? O link está aqui na legenda 👇' : '💬 Gostou? O link está na bio',
     linhaDeAssunto(o.categoria, temWhatsapp(config)),
     '',
     ...(provas ? [`✅ ${provas}`, ''] : []),
-    comentaQuero ? '💰 O preço de agora vai junto com o link, no seu direct.' : '💰 O preço de agora está no link da bio.',
+    ...(comLink ? [`🛒 Link: ${o.link}`, ''] : []),
+    comentaQuero ? '💰 O preço de agora vai junto com o link, no seu direct.' : comLink ? '💰 O preço de agora está no link.' : '💰 O preço de agora está no link da bio.',
     'Salva para não perder e manda para quem vai gostar 💾',
     ...(ontem ? [ontem] : []),
     '',
@@ -297,10 +299,14 @@ ${textoSvg(540, 1630, 24, MARCA.suave, 'Publi · link de afiliado · preço pode
 </svg>`;
 }
 
+/** O link de cada produto vai escrito na legenda do Reel (REEL_LINK_NA_LEGENDA, ligado se não disser nada): no Facebook fica clicável. */
+export const linkNaLegenda = (config: Config) => config.instagram.reelLinkNaLegenda !== false;
+
 /** Legenda do Reel: a escolha e o pedido de comentário logo no começo, os nomes numerados, o aviso de publi. Nunca preço em reais. */
 export function legendaDoReel(dados: DadosDoReel, config: Config, comentaQuero = false, ontem?: string): string {
   const curto = (t: string) => t.split(/\s+/).slice(0, 7).join(' ').replace(/[,;:-]+$/, '');
-  const linhas = dados.itens.map((it, i) => `${i + 1}. ${curto(it.oferta.titulo)}`);
+  const comLink = linkNaLegenda(config);
+  const linhas = dados.itens.map((it, i) => `${i + 1}. ${curto(it.oferta.titulo)}${comLink ? `\n🛒 ${it.oferta.link}` : ''}`);
   const numeros = dados.itens.map((_, i) => i + 1).join(', ').replace(/, (\d+)$/, ' ou $1');
   // Com os produtos todos do mesmo assunto, a linha de assunto e as hashtags falam dele; misturados, só de promoções.
   const assunto = new Set(dados.itens.map((it) => it.oferta.categoria)).size === 1 ? dados.itens[0]!.oferta.categoria : 'geral';
@@ -312,7 +318,7 @@ export function legendaDoReel(dados: DadosDoReel, config: Config, comentaQuero =
     '',
     ...linhas,
     '',
-    comentaQuero ? '💰 O preço de agora vai junto com o link, no seu direct.' : '💰 O preço de agora está no link da bio.',
+    comentaQuero ? '💰 O preço de agora vai junto com o link, no seu direct.' : comLink ? '💰 O preço de agora está no link de cada um.' : '💰 O preço de agora está no link da bio.',
     `Salva para não perder e manda para quem vai gostar 💾${telegram}${temWhatsapp(config) ? '\n💬 Também no WhatsApp: canal e grupo, link na bio' : ''}`,
     ...(ontem ? [ontem] : []),
     '',
