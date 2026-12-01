@@ -7,7 +7,7 @@ import { diaDe, horaDe, type Banco } from './db.ts';
 import { passaNoFiltroDoInstagram } from './instagram.ts';
 import { formatarPreco } from './mensagem.ts';
 import type { Efeito } from './musica.ts';
-import { duracaoTotal, ehVezDoQuiz, iniciosDasTelas, moldura, montarVideo, texto } from './reel.ts';
+import { duracaoTotal, ehVezDoQuiz, iniciosDasTelas, linkNaLegenda, moldura, montarVideo, texto } from './reel.ts';
 import { esc, MARCA } from './moldes.ts';
 import { criarSilhueta } from './silhueta.ts';
 import { baixarImagemComoDataUri, temWhatsapp, type Fetch } from './social.ts';
@@ -383,12 +383,17 @@ export function legendaDoQuiz(dados: DadosDoQuiz, config: Config): string {
   const tipo = tipoDoQuiz(dados);
   const curto = (t: string) => t.split(/\s+/).slice(0, 7).join(' ').replace(/[,;:-]+$/, '');
   const telegram = config.blog.telegramLink ? '\n📲 Ofertas na hora no Telegram (link na bio)' : '\n🔗 Link na bio';
+  // O link de cada produto na legenda (REEL_LINK_NA_LEGENDA): no post cruzado para o Facebook ele fica clicável.
+  const comLink = linkNaLegenda(config);
+  const link = (o: OfertaAvaliada, rotulo = '🛒') => (comLink ? `\n${rotulo} ${o.link}` : '');
   const lista =
     tipo === 'preco'
-      ? [...(dados.rodadas as RodadaDoQuiz[]).map((r, i) => `${i + 1}. ${curto(r.oferta.titulo)}`), '']
+      ? [...(dados.rodadas as RodadaDoQuiz[]).map((r, i) => `${i + 1}. ${curto(r.oferta.titulo)}${link(r.oferta)}`), '']
       : tipo === 'prefere'
-        ? [...(dados.rodadas as RodadaDoPrefere[]).map((r, i) => `${i + 1}. ${curto(r.a.oferta.titulo)} x ${curto(r.b.oferta.titulo)}`), '']
+        ? [...(dados.rodadas as RodadaDoPrefere[]).map((r, i) => `${i + 1}. ${curto(r.a.oferta.titulo)} x ${curto(r.b.oferta.titulo)}${link(r.a.oferta, '🅰️')}${link(r.b.oferta, '🅱️')}`), '']
         : [];
+  // A sombra não lista os nomes (seria entregar a resposta): os links vão no fim, depois do aviso de publi.
+  const linksDaSombra = tipo === 'sombra' && comLink ? ['', '🛒 Links dos produtos (é a resposta, hein 😉):', ...(dados.rodadas as RodadaDaSombra[]).map((r, i) => `${i + 1}. ${r.oferta.link}`)] : [];
   const pedido = tipo === 'prefere' ? 'Qual você escolhe em cada duelo? Comenta A ou B 👇' : tipo === 'sombra' ? 'Quantos produtos você adivinhou? Comenta o seu placar 👇' : 'Quantos você acertou? Comenta o seu placar 👇';
   const hashtags = tipo === 'prefere' ? '#quiz #qualprefere #achadinhos #ofertas #desafio' : tipo === 'sombra' ? '#quiz #adivinhe #achadinhos #ofertas #desafio' : '#quiz #precocerto #achadinhos #ofertas #desafio';
   return [
@@ -399,6 +404,7 @@ export function legendaDoQuiz(dados: DadosDoQuiz, config: Config): string {
     `Salva e manda para quem acha que sabe tudo 😄${telegram}${temWhatsapp(config) ? '\n💬 Também no WhatsApp: canal e grupo, link na bio' : ''}`,
     '',
     'Publi: links de afiliado. Os preços são os de hoje e podem mudar a qualquer momento.',
+    ...linksDaSombra,
     '',
     hashtags,
   ].join('\n');
