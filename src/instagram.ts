@@ -1,5 +1,5 @@
 import { contemPalavra, normalizar } from './categoria.ts';
-import { comCodigo, type ProdutoNumerado } from './codigo.ts';
+import { comCodigo, comLinkNaLegenda, type ProdutoNumerado } from './codigo.ts';
 import type { Config } from './config.ts';
 import type { Banco } from './db.ts';
 import { diaDe, horaDe } from './db.ts';
@@ -299,7 +299,11 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
   const api = cliente ?? new Instagram(ig.token, ig.userId, fetchFn);
   const comentaQuero = comentaQueroAtivo(banco, config, agora);
   // "Oferta nº 247 · link na bio" na legenda (INSTAGRAM_CODIGO_NA_BIO): funciona mesmo quando o direct não chega.
-  const codificar = (legenda: string, produtos: ProdutoNumerado[], direct = ig.directEuQuero) => (ig.codigoNaBio ? comCodigo(legenda, produtos, banco, agora, direct) : legenda);
+  // INSTAGRAM_LINK_NA_LEGENDA: o link de afiliado do produto também vai escrito na legenda ("🛒 Link: ...").
+  const codificar = (legenda: string, produtos: ProdutoNumerado[], direct = ig.directEuQuero) => {
+    const comNumero = ig.codigoNaBio ? comCodigo(legenda, produtos, banco, agora, direct) : legenda;
+    return ig.linkNaLegenda ? comLinkNaLegenda(comNumero, produtos) : comNumero;
+  };
   const ontem = linhaDeOntem(numerosDoGrupo(banco, agora));
   const todos = banco
     .socialRecentes(HORAS_DO_SOCIAL, 50, agora)

@@ -54,3 +54,12 @@ test('reel agendado: o número desenhado no vídeo é reservado para o link, e o
   assert.equal(banco.numeroDaOferta(reel, AGORA), 7777);
   assert.equal(banco.numeroDaOferta({ titulo: 'Panela', link: 'https://s.shopee.com.br/b' }, AGORA), 7778);
 });
+
+test('link na legenda: o link do produto entra depois das linhas do número, sem repetir e sem links que não são produto', async () => {
+  const { comLinkNaLegenda } = await import('../src/codigo.ts');
+  const um = comLinkNaLegenda(['Gancho #publi', '🔎 Oferta nº 247 · link na bio (digite o número)', '📩 Ou manda EU QUERO no nosso direct que o link chega lá', 'Texto'].join('\n'), [{ titulo: 'Fone', link: 'https://s.shopee.com.br/a' }]);
+  assert.deepEqual(um.split('\n'), ['Gancho #publi', '🔎 Oferta nº 247 · link na bio (digite o número)', '📩 Ou manda EU QUERO no nosso direct que o link chega lá', '🛒 Link: https://s.shopee.com.br/a', 'Texto']);
+  assert.equal(comLinkNaLegenda(um, [{ titulo: 'Fone', link: 'https://s.shopee.com.br/a' }]), um, 'já tem o link: não repete');
+  assert.equal(comLinkNaLegenda('A\nB', [{ titulo: 'Canal', link: 'https://whatsapp.com/channel/x' }]), 'A\nB', 'convite de canal não é produto');
+  assert.deepEqual(comLinkNaLegenda('A\nB', [{ titulo: 'x', link: 'https://s.shopee.com.br/a' }, { titulo: 'y', link: 'https://s.shopee.com.br/b' }]).split('\n'), ['A', '🛒 Links:', '1) https://s.shopee.com.br/a', '2) https://s.shopee.com.br/b', 'B']);
+});

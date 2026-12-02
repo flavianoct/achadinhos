@@ -23,6 +23,21 @@ export function linhaDoCodigo(numeros: number[], direct = false): string {
 }
 
 /**
+ * Escreve o link do produto na legenda ("🛒 Link: ..."), logo depois das linhas do número. No Instagram o link da legenda não é clicável
+ * (quem quiser copia), mas vale no Facebook (post cruzado) e para quem não abre a bio. Com vários produtos, uma linha numerada para cada.
+ * Se a legenda já traz o link (escrito à mão), não repete.
+ */
+export function comLinkNaLegenda(legenda: string, produtos: ProdutoNumerado[]): string {
+  const links = [...new Set(produtos.map((p) => p.link).filter((l) => !naoEhProduto(l)))].filter((l) => !legenda.includes(l));
+  if (!links.length) return legenda;
+  const linhas = legenda.split('\n');
+  let i = 1;
+  while (i < linhas.length && /^(🔎 Ofertas? nº|📩 Ou manda)/.test(linhas[i]!)) i++;
+  const novas = links.length === 1 ? [`🛒 Link: ${links[0]}`] : ['🛒 Links:', ...links.map((l, n) => `${n + 1}) ${l}`)];
+  return [...linhas.slice(0, i), ...novas, ...linhas.slice(i)].join('\n');
+}
+
+/**
  * A legenda com a linha do código logo depois da primeira linha (que aparece antes do "mais"). Dá o número a cada produto (o mesmo link
  * sempre recebe o mesmo número). Sem produto, devolve a legenda como veio.
  */
