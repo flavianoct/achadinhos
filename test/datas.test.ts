@@ -264,7 +264,7 @@ function apiFalsa() {
 }
 
 test('datas grandes: o Instagram publica o Story da data uma vez por dia, a partir de INSTAGRAM_DATA_HORA, só em data grande', async () => {
-  const config = lerConfig({ INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', DATAS_ARQUIVO: join(mkdtempSync(join(tmpdir(), 'ig-')), 'sem.json'), INSTAGRAM_HORARIOS_STORIES: '' });
+  const config = lerConfig({ INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', DATAS_ARQUIVO: join(mkdtempSync(join(tmpdir(), 'ig-')), 'sem.json'), INSTAGRAM_HORARIOS_STORIES: '', INSTAGRAM_CONVITE_STORIES: '0' });
   const banco = new Banco(':memory:');
   const { f, chamadas } = apiFalsa();
   const api = new Instagram('tok', '1789', f, 0);
@@ -283,7 +283,7 @@ test('datas grandes: o Instagram publica o Story da data uma vez por dia, a part
   await publicarNoInstagram(banco, config, em('2026-10-20', '12:00'), f, api);
   assert.equal(stories().length, 1);
   // Desligado por INSTAGRAM_DATA_HORA=0.
-  const desligado = lerConfig({ INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', INSTAGRAM_DATA_HORA: '0', INSTAGRAM_HORARIOS_STORIES: '' });
+  const desligado = lerConfig({ INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', INSTAGRAM_DATA_HORA: '0', INSTAGRAM_HORARIOS_STORIES: '', INSTAGRAM_CONVITE_STORIES: '0' });
   await publicarNoInstagram(new Banco(':memory:'), desligado, em('2026-11-11', '12:00'), f, api);
   assert.equal(stories().length, 1);
 });

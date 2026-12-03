@@ -506,6 +506,61 @@ ${corpo}
 </svg>`;
 }
 
+export interface CanalDoConvite {
+  tipo: 'telegram' | 'whatsapp';
+  /** Linha de baixo do cartão: o @ do Telegram (para quem quiser procurar) ou a vantagem do canal do WhatsApp. */
+  detalhe: string;
+}
+
+export interface DadosDoConviteAosCanais {
+  /** O gatilho, grande e amarelo ("OFERTA BOA ACABA RÁPIDO"). */
+  gatilho: string;
+  /** Até duas linhas curtas que explicam o gatilho. */
+  apoio: string[];
+  /** Os canais configurados (só os que existem: nenhum link inventado). */
+  canais: CanalDoConvite[];
+}
+
+/** Ícone do canal: avião de papel azul (Telegram) ou balão verde (WhatsApp), desenhados à mão (a fonte da arte não desenha emoji nem logo). */
+function iconeDoCanal(tipo: CanalDoConvite['tipo'], cx: number, cy: number, r: number): string {
+  if (tipo === 'telegram') {
+    const p = (dx: number, dy: number) => `${Math.round(cx + dx * r)},${Math.round(cy + dy * r)}`;
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#229ED9"/><polygon points="${p(-0.55, -0.02)} ${p(0.5, -0.45)} ${p(0.3, 0.5)} ${p(0.02, 0.22)} ${p(-0.12, 0.42)} ${p(-0.14, 0.14)}" fill="${MARCA.branco}"/>`;
+  }
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#25D366"/><circle cx="${cx}" cy="${cy - r * 0.04}" r="${r * 0.5}" fill="none" stroke="${MARCA.branco}" stroke-width="${Math.round(r * 0.11)}"/><polygon points="${Math.round(cx - r * 0.5)},${Math.round(cy + r * 0.52)} ${Math.round(cx - r * 0.38)},${Math.round(cy + r * 0.18)} ${Math.round(cx - r * 0.18)},${Math.round(cy + r * 0.38)}" fill="${MARCA.branco}"/>`;
+}
+
+/**
+ * Story de convite aos canais (1080x1920): um gatilho verdadeiro, a explicação curta, um cartão por canal (Telegram e canal do WhatsApp)
+ * e a chamada "TOQUE NO LINK DA BIO" (Story publicado pela API não aceita o adesivo de link). Sem preço, sem foto de produto e sem emoji.
+ */
+export function svgDoConviteAosCanais(d: DadosDoConviteAosCanais): string {
+  const titulo = perguntaGrande(d.gatilho.toUpperCase(), 380, 140);
+  const yApoio = 380 + titulo.altura + 100;
+  const apoio = d.apoio.slice(0, 2).map((l, i) => textoLeve(540, yApoio + i * 60, 46, MARCA.branco, l)).join('\n');
+  const yCartoes = yApoio + Math.max(1, d.apoio.length) * 60 + 50;
+  const altura = 170;
+  const cartoes = d.canais
+    .slice(0, 2)
+    .map((c, i) => {
+      const y = yCartoes + i * (altura + 30);
+      const nome = c.tipo === 'telegram' ? 'Canal no Telegram' : 'Canal no WhatsApp';
+      return `<rect x="90" y="${y}" width="900" height="${altura}" rx="40" fill="${MARCA.branco}" fill-opacity="0.09"/>
+${iconeDoCanal(c.tipo, 185, y + altura / 2, 58)}
+${textoEsq(275, y + 78, 52, MARCA.branco, nome)}
+<text x="275" y="${y + 130}" font-size="36" font-weight="400" fill="${MARCA.suave}" text-anchor="start">${esc(c.detalhe)}</text>`;
+    })
+    .join('\n');
+  const corpo = `${fundo(1080, 1920, d.canais.length === 1 && d.canais[0]!.tipo === 'whatsapp' ? MARCA.verde : MARCA.vermelho)}
+${texto(540, 330, 40, MARCA.suave, 'OFERTAS DIRETO NO SEU CELULAR', ' letter-spacing="4"')}
+${titulo.svg}
+${apoio}
+${cartoes}
+${chamadaLimpa(Y_FAIXA_DO_STORY, STORY_BASE_SEGURA - Y_FAIXA_DO_STORY, 64, 'TOQUE NO LINK DA BIO', 'É GRÁTIS · SAI QUANDO QUISER')}
+${marca(540, 1760, 48, 'centro')}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920" font-family="${FONTE}">\n${corpo}\n</svg>`;
+}
+
 export interface DadosDaDataEspecial {
   nome: string;
   /** Data de um dia só ("HOJE É 10.10") ou período ("ESTÁ NO AR: SEMANA DO DIA DAS MÃES"). */
