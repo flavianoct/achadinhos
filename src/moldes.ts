@@ -1,6 +1,7 @@
 /**
  * Moldes das artes do Instagram, na marca Mata Preço.
- * Regra do formato: a arte NUNCA mostra preço em reais (o preço muda a toda hora; um valor velho na imagem seria propaganda enganosa).
+ * Os números da oferta (preço de agora, "de" riscado e desconto em %) vão na arte com INSTAGRAM_PRECO_NA_ARTE=1 (o padrão), sempre com o
+ * aviso "preço pode mudar". Com 0, vale a regra antiga: nada em reais, só o selo.
  * O que chama a atenção é o que é verdade por mais tempo: o produto grande, o selo (desconto em % só quando o nosso histórico confirma o
  * preço "de", menor preço, em alta), a prova real (nota, vendidos, frete) e a chamada "comenta QUERO", que leva o link e o preço ao direct.
  * Cada nicho tem a sua cor, para o perfil não parecer um catálogo.
@@ -65,6 +66,11 @@ export interface DadosDaArte {
   chamada?: { linha: string; apoio: string };
   /** O que o grupo entrega ("+80 ACHADOS POR DIA NO GRUPO"), para a linha pequena da chamada sem o comenta QUERO. */
   grupo?: string;
+  /**
+   * Os números da oferta (INSTAGRAM_PRECO_NA_ARTE=1): o preço de agora ("R$ 39,90"), o "de" riscado quando a loja informa e o desconto
+   * em % (só quando o "de" não é inflado). Com eles, o preço fica grande no lugar da chamada, e a chamada desce para a linha de baixo.
+   */
+  preco?: { preco: string; de?: string; desconto?: number };
 }
 
 /** Cor de cada nicho no brilho do fundo da arte. */
@@ -281,11 +287,12 @@ ${comEstrela ? estrela(x + 28 + tamanho * 0.55, yBase - h / 2, tamanho * 0.55) :
 /**
  * Arte do produto com o PRODUTO EM PRIMEIRO PLANO: a foto ocupa a parte de cima inteira, de ponta a ponta (sem cartão, sem margem
  * dupla), com o selo e a prova pequenos por cima; embaixo, só o nome curto e UMA chamada. Pouca coisa competindo com o produto: quem
- * passa o dedo entende em meio segundo o que é e por que vale olhar. Nunca preço em reais.
+ * passa o dedo entende em meio segundo o que é e por que vale olhar. Com os números da oferta, o pé vira o preço (arteComPreco).
  */
 function arteDoProduto(d: DadosDaArte, g: { largura: number; altura: number; yFoto: number; hFoto: number; margemFoto: number; yLogo: number; ySelo: number; passoDoTitulo: number; tamanhoDoTitulo: number; yChamada: number; tamanhoDaChamada: number; yAviso: number; tamanhoDaProva: number }): string {
   const yTitulo = g.yFoto + g.hFoto + 30 + g.tamanhoDoTitulo;
   const chamada = d.chamada ?? { linha: 'LINK NA BIO', apoio: d.grupo ?? 'VEJA O PREÇO DE AGORA' };
+  if (d.preco) return arteComPreco(d, d.preco, chamada, g, yTitulo);
   const tamanhoDaChamada = Math.min(g.tamanhoDaChamada, Math.floor(900 / (chamada.linha.length * 0.7)));
   const tamanhoDoApoio = Math.min(28, Math.floor(980 / (chamada.apoio.length * 0.72)));
   // Simplificado: fundo com brilho amarelo (a cor da marca) e sem a pílula de nota/vendas/frete sobre a foto; ficam o produto, um selo e a chamada.
@@ -297,6 +304,56 @@ ${seloDaFoto(d, g.largura - 16, g.ySelo)}
 ${linhasDoTitulo(d, 540, yTitulo, g.passoDoTitulo, g.tamanhoDoTitulo, MARCA.branco)}
 ${texto(540, g.yChamada, tamanhoDaChamada, MARCA.amarelo, chamada.linha, ' font-style="italic"')}
 ${texto(540, g.yChamada + Math.round(tamanhoDaChamada * 0.8), tamanhoDoApoio, MARCA.branco, chamada.apoio, ' letter-spacing="2"')}
+${aviso(g.yAviso, 22)}`;
+}
+
+/** A arte com os números: o mesmo topo (foto, logo, selo e nome) e, no pé, o "de" riscado com o desconto, o preço grande e a chamada. */
+function arteComPreco(d: DadosDaArte, p: NonNullable<DadosDaArte['preco']>, chamada: { linha: string; apoio: string }, g: Parameters<typeof arteDoProduto>[1], yTitulo: number): string {
+  // O bloco (o "de", o preço e a chamada) fica centrado entre a última linha do nome e o aviso, sem encostar em nenhum dos dois.
+  const tamanhoDoDe = Math.round(g.tamanhoDaChamada * 0.5);
+  const temDe = Boolean(p.de || p.desconto);
+  // Sem espaço para o preço no tamanho cheio (o Story, com o nome em 2 linhas), a foto encolhe um pouco (até 90 px) em vez de o preço apertar.
+  const linhasDoNome = (Math.max(1, d.titulo.length) - 1) * g.passoDoTitulo + 34;
+  const precisa = (temDe ? tamanhoDoDe * 1.25 : 0) + Math.round(g.tamanhoDaChamada * 1.3) * 1.62 + 8;
+  const falta = Math.min(90, Math.max(0, Math.ceil(precisa - (g.yAviso - 34 - yTitulo - linhasDoNome))));
+  if (falta) {
+    g = { ...g, hFoto: g.hFoto - falta };
+    yTitulo -= falta;
+  }
+  const fimDoTitulo = yTitulo + linhasDoNome;
+  const espaco = g.yAviso - 34 - fimDoTitulo;
+  const tamanhoDoPreco = Math.min(Math.round(g.tamanhoDaChamada * 1.3), Math.floor((espaco - (temDe ? tamanhoDoDe * 1.25 : 0) - 8) / 1.62));
+  const altura = (temDe ? tamanhoDoDe * 1.25 : 0) + tamanhoDoPreco * 1.62;
+  const topo = fimDoTitulo + Math.max(0, (espaco - altura) / 2);
+  const yDe = Math.round(topo + tamanhoDoDe);
+  const yPreco = Math.round(topo + (temDe ? tamanhoDoDe * 1.25 : 0) + tamanhoDoPreco * 0.92);
+  const yLinha = Math.round(yPreco + tamanhoDoPreco * 0.62);
+  // O desconto já vai junto do preço: o círculo de "-45%" no canto da foto seria repetido.
+  const selo = d.selo?.tipo === 'desconto' ? undefined : d.selo;
+  let linhaDoDe = '';
+  const pctTexto = p.desconto ? `-${p.desconto}%` : '';
+  const lPct = pctTexto ? Math.round(pctTexto.length * tamanhoDoDe * 0.68 + 40) : 0;
+  if (p.de) {
+    const lDe = Math.round(`de ${p.de}`.length * tamanhoDoDe * 0.5);
+    const total = lDe + (lPct ? lPct + 20 : 0);
+    const x0 = 540 - total / 2;
+    linhaDoDe = `<text x="${x0}" y="${yDe}" font-size="${tamanhoDoDe}" font-weight="400" fill="${MARCA.suave}" text-anchor="start">${esc(`de ${p.de}`)}</text>
+<rect x="${x0}" y="${yDe - Math.round(tamanhoDoDe * 0.34)}" width="${lDe}" height="3" fill="${MARCA.suave}"/>`;
+    if (lPct) linhaDoDe += `\n${pilula(x0 + lDe + 20 + lPct / 2, yDe - Math.round(tamanhoDoDe * 1.05), Math.round(tamanhoDoDe * 1.4), lPct, MARCA.vermelho, tamanhoDoDe, pctTexto)}`;
+  } else if (lPct) {
+    linhaDoDe = pilula(540, yDe - Math.round(tamanhoDoDe * 1.05), Math.round(tamanhoDoDe * 1.4), lPct, MARCA.vermelho, tamanhoDoDe, pctTexto);
+  }
+  const linha = `${chamada.linha} · ${chamada.apoio}`;
+  const tamanhoDaLinha = Math.min(30, Math.floor(980 / (linha.length * 0.66)));
+  return `${fundo(g.largura, g.altura, MARCA.amarelo)}
+<rect x="0" y="${g.yFoto}" width="${g.largura}" height="${g.hFoto}" fill="${MARCA.branco}"/>
+${foto(d, g.margemFoto, g.yFoto + g.margemFoto, g.largura - 2 * g.margemFoto, g.hFoto - 2 * g.margemFoto, 56)}
+${logoNaFoto(28, g.yLogo)}
+${seloDaFoto({ ...d, selo }, g.largura - 16, g.ySelo)}
+${linhasDoTitulo(d, 540, yTitulo, g.passoDoTitulo, g.tamanhoDoTitulo, MARCA.branco)}
+${linhaDoDe}
+${texto(540, yPreco, tamanhoDoPreco, MARCA.amarelo, p.preco)}
+${texto(540, yLinha, tamanhoDaLinha, MARCA.branco, linha, ' letter-spacing="1"')}
 ${aviso(g.yAviso, 22)}`;
 }
 

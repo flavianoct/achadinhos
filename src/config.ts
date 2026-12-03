@@ -175,7 +175,7 @@ export interface Config {
   /** Arte de Story, legenda e roteiro de vídeo das ofertas postadas (aparecem no painel). */
   social: { ativo: boolean };
   /** Publicação automática no Instagram (conta profissional). Token e ID ficam nos Secrets. */
-  instagram: { ativo: boolean; token: string; userId: string; feedPorDia: number; storiesPorDia: number; intervaloFeedMin: number; intervaloStoryMin: number; notaMinima: number; vendasMinimas: number; palavrasBloqueadas: string[]; carrosselPorDia: number; carrosselItens: number; carrosselTetos: number[]; dicasDias: number[]; perguntaDias: number[]; horariosFeed: number[]; horariosStories: number[]; reelsPorDia: number; horariosReels: number[]; resumoHora: number; dataHora: number; grupoDias: number[]; tokenData: string; comentaQuero: boolean; codigoNaBio: boolean; linkNaLegenda: boolean; directEuQuero: boolean; queroIgnorar: string[]; palavrasDoComentario: string[]; respostasPorRodada: number; reelRemotion: boolean; reelEstilo: 'achados' | 'impacto' | 'oferta'; reelPreco: boolean; reelVoz: boolean; reelNomeIa: boolean; reelSoDeUmProduto: boolean; destaqueNichos: string[]; reelsDeDestaque: number; destaquePrefere: string[]; soNosReels: string[]; reelsDeRoupa: number; destaqueMinFotos: number; nichos: string[]; problemas: boolean };
+  instagram: { ativo: boolean; token: string; userId: string; feedPorDia: number; storiesPorDia: number; intervaloFeedMin: number; intervaloStoryMin: number; notaMinima: number; vendasMinimas: number; palavrasBloqueadas: string[]; carrosselPorDia: number; carrosselItens: number; carrosselTetos: number[]; dicasDias: number[]; perguntaDias: number[]; horariosFeed: number[]; horariosStories: number[]; reelsPorDia: number; horariosReels: number[]; resumoHora: number; dataHora: number; grupoDias: number[]; tokenData: string; comentaQuero: boolean; codigoNaBio: boolean; linkNaLegenda: boolean; directEuQuero: boolean; queroIgnorar: string[]; palavrasDoComentario: string[]; respostasPorRodada: number; reelRemotion: boolean; reelEstilo: 'achados' | 'impacto' | 'oferta'; reelPreco: boolean; precoNaArte: boolean; reelVoz: boolean; reelNomeIa: boolean; reelSoDeUmProduto: boolean; destaqueNichos: string[]; reelsDeDestaque: number; destaquePrefere: string[]; soNosReels: string[]; reelsDeRoupa: number; destaqueMinFotos: number; nichos: string[]; problemas: boolean };
   painel: { porta: number };
   /** O tema do dia que está valendo hoje (nome para mostrar), se houver. */
   temaDoDia?: string;
@@ -605,6 +605,8 @@ function lerConfigBase(env: Env): Config {
       reelRemotion: ligado(env, 'REEL_REMOTION', true),
       reelEstilo: opcao(env, 'REEL_ESTILO', ['achados', 'impacto', 'oferta'] as const, 'achados'),
       reelPreco: ligado(env, 'REEL_PRECO', false),
+      // Os números da oferta (preço de agora, "de" riscado e desconto em %) na arte do feed e do Story. 0 = só o selo, sem valores.
+      precoNaArte: ligado(env, 'INSTAGRAM_PRECO_NA_ARTE', true),
       reelVoz: ligado(env, 'REEL_VOZ', true),
       reelNomeIa: ligado(env, 'REEL_NOME_DA_IA', true),
       reelSoDeUmProduto: ligado(env, 'REEL_SO_DE_UM_PRODUTO', false),

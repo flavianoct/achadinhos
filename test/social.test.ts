@@ -5,7 +5,8 @@ import { GATILHOS_DE_EXCLUSIVIDADE, GATILHOS_DE_URGENCIA, baixarImagemComoDataUr
 import { CORES_DO_NICHO, linhasDaPergunta, MARCA } from '../src/moldes.ts';
 import type { OfertaAvaliada } from '../src/types.ts';
 
-const config = lerConfig({ BLOG_TELEGRAM: 'https://t.me/topfera_achadinhos' });
+// Estes testes conferem a arte sem valores (INSTAGRAM_PRECO_NA_ARTE=0); a arte com o preço está em preco-na-arte.test.ts.
+const config = lerConfig({ BLOG_TELEGRAM: 'https://t.me/topfera_achadinhos', INSTAGRAM_PRECO_NA_ARTE: '0' });
 const oferta: OfertaAvaliada = {
   loja: 'mercadolivre', idProduto: 'MLB1', titulo: 'Chaleira Elétrica 1,8L 1200W <INMA> & Cia', preco: 34.41, precoOriginal: 80, desconto: 57,
   link: 'https://exemplo/x', nota: 4.8, vendas: 5000, freteGratis: true, categoria: 'casa', pontos: 10,
