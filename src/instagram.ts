@@ -145,8 +145,17 @@ export class Instagram {
    * A capa é o quadro de 1 segundo (e não o primeiro, em que o produto ainda está entrando e o texto, transparente): a frase do gancho já
    * está inteira e nítida.
    */
-  publicarReel(urlDoVideo: string, legenda: string, capaMs: number = CAPA_DO_REEL_MS): Promise<string> {
-    return this.publicar({ media_type: 'REELS', video_url: urlDoVideo, caption: legenda, share_to_feed: 'true', thumb_offset: String(Math.max(0, Math.round(capaMs))) }, 60);
+  async publicarReel(urlDoVideo: string, legenda: string, capaMs: number = CAPA_DO_REEL_MS, teste = false): Promise<string> {
+    const base = { media_type: 'REELS', video_url: urlDoVideo, caption: legenda, thumb_offset: String(Math.max(0, Math.round(capaMs))) };
+    if (!teste) return this.publicar({ ...base, share_to_feed: 'true' }, 60);
+    // Reel de teste: o Instagram mostra primeiro só para quem NÃO segue a conta e, se for bem (SS_PERFORMANCE), libera para os
+    // seguidores sozinho. Se a conta ou a API não aceitarem o teste, sai como Reel normal (o Reel do dia não pode parar por isso).
+    try {
+      return await this.publicar({ ...base, trial_params: JSON.stringify({ graduation_strategy: 'SS_PERFORMANCE' }) }, 60);
+    } catch (e) {
+      if (e instanceof ErroInstagram && !e.fatal && /trial|graduation|param/i.test(e.message)) return this.publicar({ ...base, share_to_feed: 'true' }, 60);
+      throw e;
+    }
   }
 
   /** Comentários de um post (só os de primeiro nível; as respostas não entram). */
@@ -410,7 +419,7 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
           const dadosDoReel = JSON.parse(reel.dados) as DadosDoReel | DadosDoQuiz | DadosDoDestaque;
           const legenda = dadosDoReel.formato === 'quiz' ? legendaDoQuiz(dadosDoReel, config) : dadosDoReel.formato === 'destaque' ? legendaDoDestaque(dadosDoReel, config, comentaQuero, ontem) : legendaDoReel(dadosDoReel, config, comentaQuero, ontem);
           const doReel = dadosDoReel.formato === 'destaque' ? [dadosDoReel.item.oferta] : dadosDoReel.formato === 'reel' ? dadosDoReel.itens.map((it) => it.oferta) : [];
-          const id = await api.publicarReel(video, codificar(legenda, doReel));
+          const id = await api.publicarReel(video, codificar(legenda, doReel), undefined, ig.reelDeTeste);
           banco.marcarReelPublicado(reel.chave, agora);
           if (id) {
             // Reel de produtos: guarda o nome e o link de cada um, na ordem (o "comenta 2" leva ao produto 2). O quiz leva à página da bio.

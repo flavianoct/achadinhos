@@ -436,3 +436,24 @@ test('comenta QUERO: um post apagado no Instagram não impede o link de ir para 
   assert.deepEqual(directs.sort(), ['c-ANTIGO', 'c-NOVO'], 'os dois posts existentes foram lidos, antes e depois do apagado');
   assert.match(r.avisos.join(' '), /1 post\(s\) sem leitura de comentários/);
 });
+
+test('instagram: Reel de teste vai com trial_params e, se a API recusar, sai como Reel normal', async () => {
+  const { Instagram } = await import('../src/instagram.ts');
+  const corpos: string[] = [];
+  const falso = (async (url: string, init?: RequestInit) => {
+    const corpo = String(init?.body ?? url);
+    const json = (o: unknown, ok = true) => ({ ok, status: ok ? 200 : 400, json: async () => o }) as Response;
+    if (url.endsWith('/media')) {
+      corpos.push(corpo);
+      if (corpo.includes('trial_params')) return json({ error: { code: 100, message: 'Invalid parameter trial_params' } }, false);
+      return json({ id: 'c1' });
+    }
+    if (url.includes('c1')) return json({ status_code: 'FINISHED' });
+    return json({ id: 'reel1' });
+  }) as unknown as typeof fetch;
+  assert.equal(await new Instagram('t', '1', falso, 0).publicarReel('https://x/v.mp4', 'legenda', 1000, true), 'reel1');
+  assert.match(decodeURIComponent(corpos[0]!), /trial_params=\{"graduation_strategy":"SS_PERFORMANCE"\}/);
+  assert.doesNotMatch(corpos[0]!, /share_to_feed/);
+  assert.match(corpos[1]!, /share_to_feed=true/);
+  assert.doesNotMatch(corpos[1]!, /trial_params/);
+});
