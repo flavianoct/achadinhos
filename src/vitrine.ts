@@ -4,8 +4,9 @@ import { nomeDoNicho, normalizar } from './categoria.ts';
 import type { Config } from './config.ts';
 import { diaDe, horaDe, type Banco } from './db.ts';
 import { campanhaDeHoje, carregarCampanhas, type Campanha } from './datas.ts';
-import { svgDaDataEspecial, svgDoQueVocePerdeu, svgDoResumoDoDia, type DadosDaApresentacao, type DadosDoResumo } from './moldes.ts';
+import { svgDaDataEspecial, svgDoConviteAosCanais, type CanalDoConvite, type DadosDoConviteAosCanais, svgDoQueVocePerdeu, svgDoResumoDoDia, type DadosDaApresentacao, type DadosDoResumo } from './moldes.ts';
 import { numerosDoGrupo } from './grupo.ts';
+import { linksDosCanais, sorteio } from './convite.ts';
 import { descontoParaArte, imagemParaPng, renderizarPng } from './social.ts';
 import type { OfertaAvaliada } from './types.ts';
 
@@ -140,5 +141,76 @@ export async function gravarDataEspecial(banco: Banco, config: Config, agora: Da
   const pasta = join(config.blog.pasta, 'social');
   mkdirSync(pasta, { recursive: true });
   writeFileSync(join(pasta, arquivoDaData(c, agora)), png);
+  return true;
+}
+
+// ───────────────────────── Stories de convite aos canais (Telegram e WhatsApp) ─────────────────────────
+
+/** Quantas horas depois da hora marcada o Story de convite ainda pode sair (depois disso fica para o próximo horário ou dia). */
+export const HORAS_DE_TOLERANCIA_DO_CONVITE = 3;
+
+/**
+ * Os gatilhos do Story de convite, todos verdadeiros: exclusividade (o canal recebe mais ofertas que o Instagram), curiosidade (o preço
+ * que a arte esconde está no canal), urgência (a oferta chega na hora), privacidade (canal do WhatsApp não mostra o número) e gratuidade.
+ * `so`: só entra quando aquele canal está configurado.
+ */
+const GATILHOS_DO_STORY: Array<{ gatilho: string; apoio: string[]; so?: CanalDoConvite['tipo'] }> = [
+  { gatilho: 'Tem oferta que não chega aqui', apoio: ['No canal sai muito mais oferta', 'do que aqui no Instagram.'] },
+  { gatilho: 'Viu a arte e quer o preço?', apoio: ['O preço de agora e o link', 'estão no canal.'] },
+  { gatilho: 'Oferta boa acaba rápido', apoio: ['No canal ela chega na hora,', 'direto no seu celular.'] },
+  { gatilho: 'Não curte grupo?', apoio: ['No canal do WhatsApp ninguém vê', 'o seu número e não tem conversa.'], so: 'whatsapp' },
+  { gatilho: 'De graça e sem pegadinha', apoio: ['Você compra direto na loja', 'e sai do canal quando quiser.'] },
+];
+
+/** Os canais que o Story mostra, na ordem Telegram e WhatsApp. Só os configurados (BLOG_TELEGRAM ou TELEGRAM_CHAT_ID com @, BLOG_WHATSAPP ou canal em WHATSAPP_DESTINOS). */
+export function canaisDoStory(config: Config): CanalDoConvite[] {
+  const links = linksDosCanais(config);
+  const canais: CanalDoConvite[] = [];
+  const telegram = links.find((l) => /t\.me\//i.test(l.link) || /telegram/i.test(l.rotulo));
+  if (telegram) {
+    const nome = /t\.me\/([A-Za-z0-9_]{4,})\/?$/i.exec(telegram.link)?.[1];
+    canais.push({ tipo: 'telegram', detalhe: nome ? `ou procure @${nome}` : 'todas as ofertas do dia' });
+  }
+  if (links.some((l) => /whatsapp/i.test(l.link))) canais.push({ tipo: 'whatsapp', detalhe: 'sem mostrar o seu número' });
+  return canais;
+}
+
+/** Qual dos horários do dia (0 ou 1) está valendo agora, ou undefined fora deles. */
+export function conviteDaVez(config: Config, agora: Date): number | undefined {
+  const hora = horaDe(agora);
+  const i = config.instagram.conviteHoras.findLastIndex((h) => hora >= h && hora < h + HORAS_DE_TOLERANCIA_DO_CONVITE);
+  return i >= 0 ? i : undefined;
+}
+
+/** O texto do Story de convite número `numero` do dia: os gatilhos se alternam, sem repetir no mesmo dia. */
+export function dadosDoConviteDoStory(config: Config, agora: Date, numero: number): DadosDoConviteAosCanais | undefined {
+  const canais = canaisDoStory(config);
+  if (!canais.length) return undefined;
+  const opcoes = GATILHOS_DO_STORY.filter((g) => !g.so || canais.some((c) => c.tipo === g.so));
+  const inicio = Math.floor(sorteio(`convite-story:${diaDe(agora)}`)() * opcoes.length);
+  const g = opcoes[(inicio + numero) % opcoes.length]!;
+  return { gatilho: g.gatilho, apoio: g.apoio, canais };
+}
+
+/** Nome do PNG do Story de convite (um por horário e dia). */
+export const arquivoDoConviteDoStory = (agora: Date, numero: number) => `convite-${diaDe(agora)}-${numero}.png`;
+
+/** Chave que marca o Story de convite daquele horário como publicado. */
+export const chaveDoConviteDoStory = (agora: Date, numero: number) => `ig-convite:${diaDe(agora)}:${numero}`;
+
+/** Grava em blog/social/ o Story de convite do próximo horário, a partir de uma hora antes dele (assim ele já está no ar na hora de publicar). */
+export async function gravarConviteDoStory(config: Config, agora: Date): Promise<boolean> {
+  const ig = config.instagram;
+  if (!config.social.ativo || !ig.ativo || !ig.conviteHoras.length) return false;
+  const daquiAUmaHora = new Date(agora.getTime() + 3_600_000);
+  const numero = conviteDaVez(config, agora) ?? conviteDaVez(config, daquiAUmaHora);
+  if (numero === undefined) return false;
+  const dados = dadosDoConviteDoStory(config, agora, numero);
+  if (!dados) return false;
+  const png = await renderizarPng(svgDoConviteAosCanais(dados), 1080);
+  if (!png) return false;
+  const pasta = join(config.blog.pasta, 'social');
+  mkdirSync(pasta, { recursive: true });
+  writeFileSync(join(pasta, arquivoDoConviteDoStory(agora, numero)), png);
   return true;
 }
