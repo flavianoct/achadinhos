@@ -119,6 +119,8 @@ export const CAMPOS: Campo[] = [
   { grupo: 'Instagram', chave: 'INSTAGRAM_INTERVALO_STORY_MIN', rotulo: 'Intervalo entre Stories (min)', tipo: 'numero', padrao: '60' },
   { grupo: 'Instagram', chave: 'INSTAGRAM_HORARIOS_FEED', rotulo: 'Horários do feed', tipo: 'texto', padrao: '', ajuda: 'Horas separadas por vírgula. Ex.: 12,18,21' },
   { grupo: 'Instagram', chave: 'INSTAGRAM_HORARIOS_STORIES', rotulo: 'Horários dos Stories', tipo: 'texto', padrao: '' },
+  { grupo: 'Instagram', chave: 'INSTAGRAM_CONVITE_STORIES', rotulo: 'Stories de convite ao Telegram e ao canal do WhatsApp', tipo: 'simnao', padrao: '1', ajuda: 'Arte com gatilho e "toque no link da bio". Só mostra os canais com link (BLOG_TELEGRAM ou @ do Telegram, BLOG_WHATSAPP).' },
+  { grupo: 'Instagram', chave: 'INSTAGRAM_CONVITE_STORIES_HORAS', rotulo: 'Horários dos Stories de convite', tipo: 'texto', padrao: '12,20', ajuda: 'No máximo 2 por dia. Não contam na cota dos Stories de produto.' },
   { grupo: 'Instagram', chave: 'INSTAGRAM_HORARIOS_REELS', rotulo: 'Horários dos Reels', tipo: 'texto', padrao: '' },
   { grupo: 'Instagram', chave: 'INSTAGRAM_NOTA_MINIMA', rotulo: 'Nota mínima no Instagram', tipo: 'numero', padrao: '4.6' },
   { grupo: 'Instagram', chave: 'INSTAGRAM_VENDAS_MINIMAS', rotulo: 'Vendas mínimas no Instagram', tipo: 'numero', padrao: '300' },

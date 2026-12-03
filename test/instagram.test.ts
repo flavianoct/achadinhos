@@ -11,7 +11,7 @@ import type { OfertaAvaliada } from '../src/types.ts';
 
 // 12h em Brasília
 const AGORA = new Date('2026-10-03T15:00:00Z');
-const base = { INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok-secreto', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', INSTAGRAM_HORARIOS_FEED: '', INSTAGRAM_HORARIOS_STORIES: '' };
+const base = { INSTAGRAM_ATIVO: '1', INSTAGRAM_TOKEN: 'tok-secreto', INSTAGRAM_USER_ID: '1789', BLOG_URL: 'https://fulano.github.io/achadinhos', HORA_INICIO: '8', HORA_FIM: '23', INSTAGRAM_HORARIOS_FEED: '', INSTAGRAM_HORARIOS_STORIES: '', INSTAGRAM_CONVITE_STORIES: '0' };
 const oferta = (id: string, pontos: number): OfertaAvaliada => ({
   loja: 'mercadolivre', idProduto: id, titulo: `Produto ${id}`, preco: 50, precoOriginal: 100, desconto: 50, link: 'https://x/' + id, categoria: 'casa', pontos, freteGratis: true, nota: 4.8, vendas: 1000,
 });

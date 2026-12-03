@@ -12,7 +12,7 @@ import { linhaDeChegada, linhaDeOntem, numerosDoGrupo } from './grupo.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { ganchoDoReel } from './ganchos.ts';
 import { campanhaDeHoje, carregarCampanhas } from './datas.ts';
-import { arquivoDaData, arquivoDoResumo, chaveDaDataPublicada, chaveDoResumoPublicado } from './vitrine.ts';
+import { arquivoDaData, arquivoDoConviteDoStory, arquivoDoResumo, chaveDaDataPublicada, chaveDoConviteDoStory, chaveDoResumoPublicado, conviteDaVez } from './vitrine.ts';
 
 const BASE = 'https://graph.instagram.com/v23.0';
 /**
@@ -457,6 +457,18 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
       if (await noAr(arte)) {
         await etapa('Story "Hoje no grupo"', () => api.publicarStory(arte));
         banco.salvarTexto(chaveDoResumoPublicado(agora), arte, agora);
+        resumo.stories++;
+        await pausa(2000);
+      }
+    }
+    // Story de convite ao Telegram e ao canal do WhatsApp: nas horas de INSTAGRAM_CONVITE_STORIES_HORAS (no máximo 2 por dia), fora da cota
+    // dos Stories de produto. Não sai junto com outro Story na mesma rodada; se a rodada já teve um, fica para a próxima.
+    const convite = conviteDaVez(config, agora);
+    if (convite !== undefined && resumo.stories === 0 && !banco.textoSalvo(chaveDoConviteDoStory(agora, convite), 1, agora)) {
+      const arte = `${config.blog.url}/social/${arquivoDoConviteDoStory(agora, convite)}`;
+      if (await noAr(arte)) {
+        await etapa('Story de convite aos canais', () => api.publicarStory(arte));
+        banco.salvarTexto(chaveDoConviteDoStory(agora, convite), arte, agora);
         resumo.stories++;
         await pausa(2000);
       }
