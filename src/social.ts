@@ -382,9 +382,21 @@ export function seloDaOferta(o: OfertaAvaliada): DadosDaArte['selo'] {
   return undefined;
 }
 
-function dadosDaArte(o: OfertaAvaliada, imagem: string | undefined, larguraDoTitulo: number, comentaQuero = false, grupo?: string): DadosDaArte {
+/** Os números da oferta para a arte: preço de agora, o "de" da loja (pelo menos 5% maior) e o desconto em % (nunca com "de" inflado). */
+export function precoParaArte(o: OfertaAvaliada): DadosDaArte['preco'] {
+  if (!(o.preco > 0)) return undefined;
+  const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const confiavel = descontoConfiavel(o);
+  const de = confiavel && o.precoOriginal && o.precoOriginal >= o.preco * 1.05 ? reais(o.precoOriginal) : undefined;
+  const desconto = descontoParaArte(o);
+  return { preco: reais(o.preco), ...(de ? { de } : {}), ...(desconto >= 5 && desconto < 95 ? { desconto } : {}) };
+}
+
+function dadosDaArte(o: OfertaAvaliada, imagem: string | undefined, larguraDoTitulo: number, comentaQuero = false, grupo?: string, comPreco = false): DadosDaArte {
   const g = ganchoDaOferta(o);
+  const preco = comPreco ? precoParaArte(o) : undefined;
   return {
+    ...(preco ? { preco } : {}),
     cor: CORES_DO_NICHO[o.categoria] ?? CORES_DO_NICHO.geral,
     selo: seloDaOferta(o),
     chamada: comentaQuero ? { linha: 'COMENTA "QUERO"', apoio: 'QUE EU TE MANDO O LINK NO DIRECT' } : undefined,
@@ -405,15 +417,15 @@ function dadosDaArte(o: OfertaAvaliada, imagem: string | undefined, larguraDoTit
 }
 
 /** Arte do Story, 1080x1920, em SVG. A imagem do produto vai embutida (data URI) para o painel virar PNG no navegador. */
-export function montarSvgDoStory(o: OfertaAvaliada, imagem: string | undefined, _config?: Config, _comentaQuero = false, grupo?: string): string {
+export function montarSvgDoStory(o: OfertaAvaliada, imagem: string | undefined, config?: Config, _comentaQuero = false, grupo?: string): string {
   // Story não tem comentário: quem responde manda direct, e o robô só lê comentários de posts. Por isso o Story nunca pede "comenta
   // QUERO" (seria uma promessa que ninguém cumpre); a chamada é o link da bio, com o que o grupo entrega.
-  return svgDoStory(dadosDaArte(o, imagem, 32, false, grupo));
+  return svgDoStory(dadosDaArte(o, imagem, 32, false, grupo, Boolean(config?.instagram.precoNaArte)));
 }
 
 /** Versão 4:5 (1080x1350) para o feed: o feed do Instagram não aceita imagem em pé 9:16. */
-export function montarSvgDoFeed(o: OfertaAvaliada, imagem: string | undefined, _config?: Config, comentaQuero = false, grupo?: string): string {
-  return svgDoFeed(dadosDaArte(o, imagem, 33, comentaQuero, grupo));
+export function montarSvgDoFeed(o: OfertaAvaliada, imagem: string | undefined, config?: Config, comentaQuero = false, grupo?: string): string {
+  return svgDoFeed(dadosDaArte(o, imagem, 33, comentaQuero, grupo, Boolean(config?.instagram.precoNaArte)));
 }
 
 
