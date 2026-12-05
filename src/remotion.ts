@@ -12,7 +12,7 @@ import { CORES_DO_NICHO } from './moldes.ts';
 import { estiloDaMusica, sintetizarEfeitos, sintetizarMusica, type Efeito } from './musica.ts';
 import { prepararMusica } from './musicas.ts';
 import { problemaDoProduto, type ProblemaDoProduto } from './problemas.ts';
-import { seloDaOferta, tituloParaArte, type Fetch } from './social.ts';
+import { descontoParaArte, seloDaOferta, tituloParaArte, type Fetch } from './social.ts';
 import type { OfertaAvaliada } from './types.ts';
 
 const executar = promisify(execFile);
@@ -71,6 +71,70 @@ export function vozesDoImpacto(chave: string, itens: number, pastaDoRemotion: st
   const fim = 'vozes/f2.mp3';
   const todas = [gancho, fim];
   return todas.every((a) => existsSync(join(pastaDoRemotion, 'public', a))) ? { gancho, itens: [], fim } : undefined;
+}
+
+/** Como o Reel de um produto vai ser editado (REEL_VARIADO): o mesmo formato, mas com enquadramento, câmera e cortes trocando a cada vídeo. */
+export interface VariacaoDoReel {
+  /** cartao = foto num cartão branco; cheia = o produto ocupa a tela toda, em fundo branco; polaroid = a foto numa moldura branca inclinada, flutuando. */
+  enquadramento: 'cartao' | 'cheia' | 'polaroid';
+  /** Um movimento de câmera por cena, na ordem. */
+  cameras: Array<'aproxima' | 'afasta' | 'esquerda' | 'direita' | 'sobe' | 'desce'>;
+  /** A passagem de uma cena para a outra. */
+  corte: 'flash' | 'deslize' | 'zoom' | 'cortina';
+  /** A cor de destaque dos textos (nome, chips e ficha). */
+  destaque: string;
+}
+
+const CAMERAS: VariacaoDoReel['cameras'] = ['aproxima', 'afasta', 'esquerda', 'direita', 'sobe', 'desce'];
+const DESTAQUES = ['#FFD60A', '#25D366', '#FF5A5F', '#4CC9F0', '#FF9F1C'];
+
+/**
+ * Sorteia a edição do Reel pela chave (a mesma chave sempre dá o mesmo vídeo; chaves diferentes, edições diferentes): 3 enquadramentos x
+ * 4 cortes x 5 cores x a ordem das câmeras = centenas de combinações, então dois Reels seguidos quase nunca saem iguais.
+ */
+export function variacaoDoReel(chave: string): VariacaoDoReel {
+  let semente = [...chave].reduce((t, c) => (t * 131 + c.charCodeAt(0)) >>> 0, 2166136261);
+  const sorteio = (n: number) => {
+    semente = (Math.imul(semente ^ (semente >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
+    return semente % n;
+  };
+  const enquadramentos = ['cartao', 'cheia', 'polaroid'] as const;
+  const cortes = ['flash', 'deslize', 'zoom', 'cortina'] as const;
+  const cameras = [...CAMERAS];
+  for (let i = cameras.length - 1; i > 0; i--) {
+    const j = sorteio(i + 1);
+    [cameras[i], cameras[j]] = [cameras[j]!, cameras[i]!];
+  }
+  return { enquadramento: enquadramentos[sorteio(3)]!, corte: cortes[sorteio(4)]!, destaque: DESTAQUES[sorteio(DESTAQUES.length)]!, cameras };
+}
+
+const NOME_DA_LOJA: Record<string, string> = { shopee: 'Shopee', mercadolivre: 'Mercado Livre', amazon: 'Amazon' };
+
+/** Os números da tela final do Reel (REEL_FICHA_FINAL): preço de agora, o "de" e o % (só quando confiáveis), nota, vendas, frete e loja. */
+export interface FichaDaOferta {
+  preco?: string;
+  de?: string;
+  desconto?: number;
+  nota?: string;
+  vendas?: string;
+  frete?: boolean;
+  loja?: string;
+}
+
+export function fichaDaOferta(o: OfertaAvaliada): FichaDaOferta {
+  const reais = (n: number) => `R$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const desconto = descontoParaArte(o);
+  // "de" e % só com o preço "de" que não parece inflado (descontoParaArte devolve 0 nesse caso).
+  const de = desconto > 0 && o.precoOriginal && o.precoOriginal >= o.preco * 1.05 ? reais(o.precoOriginal) : undefined;
+  return {
+    ...(o.preco > 0 ? { preco: reais(o.preco) } : {}),
+    ...(de ? { de } : {}),
+    ...(desconto >= 5 && desconto < 95 ? { desconto } : {}),
+    ...(o.nota && o.nota >= 4 ? { nota: o.nota.toFixed(1).replace('.', ',') } : {}),
+    ...(o.vendas && o.vendas >= 50 ? { vendas: `${formatarVendas(o.vendas)} vendidos` } : {}),
+    ...(o.freteGratis ? { frete: true } : {}),
+    ...(NOME_DA_LOJA[o.loja] ? { loja: NOME_DA_LOJA[o.loja] } : {}),
+  };
 }
 
 /** Provas reais do produto, uma por chip. */
@@ -265,13 +329,18 @@ export const QUADROS_DO_DESTAQUE = { gancho: 57, detalhe: 50, fim: 105 };
 /** Galeria (3 fotos ou mais): os mesmos de QUADROS_DA_GALERIA em remotion/src/Destaque.tsx. */
 export const QUADROS_DA_GALERIA = { gancho: 52, foto: 20, fim: 90 };
 export const MAXIMO_DE_FOTOS = 7;
+/** A tela final com a ficha da oferta (REEL_FICHA_FINAL), em quadros; com ela, o "pedido" das fotos encurta para FIM_COM_FICHA. Iguais em remotion/src/Oferta.tsx. */
+export const QUADROS_DA_FICHA = 135;
+export const FIM_COM_FICHA = 30;
+/** A tela "link na bio" (FimNaBio) do estilo oferta, quando não há ficha. */
+const QUADROS_DO_FIM_NA_BIO = 105;
 
 /** Os efeitos do destaque: pop no carimbo do fato, whoosh em cada corte, pop em cada prova e ding no pedido de comentário. */
-export function efeitosDoDestaque(fotos = 0): Efeito[] {
+export function efeitosDoDestaque(fotos = 0, fimCurto?: number): Efeito[] {
   if (fotos >= 3) {
     // Galeria: um "pop" a cada foto (no ritmo da batida), o whoosh antes do pedido e o ding nele.
     const g = QUADROS_DA_GALERIA;
-    const cenas = [g.gancho, ...Array(Math.min(fotos, MAXIMO_DE_FOTOS)).fill(g.foto), g.fim].map((n) => n / FPS);
+    const cenas = [g.gancho, ...Array(Math.min(fotos, MAXIMO_DE_FOTOS)).fill(g.foto), fimCurto ?? g.fim].map((n) => n / FPS);
     const efeitos: Efeito[] = [{ t: 0.3, tipo: 'pop' }];
     let t = 0;
     cenas.forEach((d, i) => {
@@ -282,7 +351,7 @@ export function efeitosDoDestaque(fotos = 0): Efeito[] {
     return efeitos;
   }
   const q = QUADROS_DO_DESTAQUE;
-  const cenas = [q.gancho, q.detalhe, q.detalhe, q.detalhe, q.fim].map((n) => n / FPS);
+  const cenas = [q.gancho, q.detalhe, q.detalhe, q.detalhe, fimCurto ?? q.fim].map((n) => n / FPS);
   const efeitos: Efeito[] = [{ t: 0.3, tipo: 'pop' }];
   let t = 0;
   cenas.forEach((d, i) => {
@@ -348,8 +417,19 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
     const problema = config.instagram.problemas ? problemaDoProduto(item.oferta) : undefined;
     const q = QUADROS_DO_DESTAQUE;
     const g = QUADROS_DA_GALERIA;
-    const total = problema ? duracaoDaSolucao() : (fotos ? g.gancho + fotos.length * g.foto + g.fim : q.gancho + 3 * q.detalhe + q.fim) / FPS;
-    const efeitos = sintetizarEfeitos(total, problema ? efeitosDaSolucao() : efeitosDoDestaque(fotos?.length ?? 0));
+    // Estilo oferta: edição sorteada por Reel (REEL_VARIADO) e a ficha da oferta no fim (REEL_FICHA_FINAL).
+    const oferta = !problema && config.instagram.reelEstilo === 'oferta';
+    const variacao = oferta && config.reelFinal?.variado ? variacaoDoReel(chave) : undefined;
+    const ficha = oferta && config.reelFinal?.ficha ? fichaDaOferta(item.oferta) : undefined;
+    const fim = ficha ? FIM_COM_FICHA : fotos ? g.fim : q.fim;
+    const depois = !oferta ? 0 : ficha ? QUADROS_DA_FICHA : codigo ? QUADROS_DO_FIM_NA_BIO : 0;
+    const total = problema ? duracaoDaSolucao() : ((fotos ? g.gancho + fotos.length * g.foto : q.gancho + 3 * q.detalhe) + fim + depois) / FPS;
+    const efeitosDoVideo = problema ? efeitosDaSolucao() : efeitosDoDestaque(fotos?.length ?? 0, ficha ? FIM_COM_FICHA : undefined);
+    if (ficha) {
+      const inicioDaFicha = total - QUADROS_DA_FICHA / FPS;
+      efeitosDoVideo.push({ t: Math.max(0, inicioDaFicha - 0.12), tipo: 'whoosh' }, { t: inicioDaFicha + 0.25, tipo: 'pop' }, { t: inicioDaFicha + 0.9, tipo: 'ding' });
+    }
+    const efeitos = sintetizarEfeitos(total, efeitosDoVideo);
     const musicaDoFenaky = prepararMusica(chave, remotion.pasta);
     let mix = efeitos;
     if (!musicaDoFenaky) {
@@ -383,12 +463,15 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
       comentaQuero,
       ...(codigo ? { codigo, direct: config.instagram.directEuQuero } : {}),
       ...(config.instagram.reelEstilo !== 'achados' && config.instagram.reelPreco ? precoParaTela(o) : {}),
+      ...(variacao ? { variacao } : {}),
+      ...(ficha ? { ficha } : {}),
       audio,
       ...(musicaDoFenaky ? { musica: musicaDoFenaky } : {}),
       ...(fotos ? { fotos } : {}),
     };
     writeFileSync(arquivoDosProps, JSON.stringify(props));
     // Estilo impacto: a mesma tela do destaque, com a voz da biblioteca (a abertura e o "Gostou? Comenta QUERO"), se os arquivos existirem.
+    if (variacao) console.log(`[reel] edição (${chave}): ${variacao.enquadramento}, corte ${variacao.corte}, câmeras ${variacao.cameras.join('/')}${ficha ? ', com ficha final' : ''}`);
     if (config.instagram.reelEstilo === 'oferta') return await renderizar('Oferta');
     if (config.instagram.reelEstilo === 'impacto') {
       const v = vozesDoImpacto(chave, 1, remotion.pasta);
