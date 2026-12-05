@@ -434,6 +434,17 @@ export function efeitosDoReel(duracoes: number[]): Efeito[] {
   return efeitos;
 }
 
+const CHAVE_DAS_EDICOES = 'reel:edicoes';
+/** As assinaturas das últimas edições dos Reels (a mais nova no fim), guardadas no banco. */
+export function lerEdicoesRecentes(banco: Banco, agora: Date): string[] {
+  try {
+    const lista = JSON.parse(banco.textoSalvo(CHAVE_DAS_EDICOES, 30, agora) ?? '[]') as unknown;
+    return Array.isArray(lista) ? lista.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
 /** Duração de cada tela do Reel (s): gancho curto, 2,6 s por produto e o fim. No total, uns 10 segundos. */
 export const DURACOES_DO_REEL = { gancho: 1.6, item: 2.6, fim: 2.4 };
 /** Transição do Reel: desliza para o lado, rápida (o esmaecido deixava o vídeo lento). */
@@ -454,7 +465,10 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     const comentaQuero = comentaQueroAtivo(banco, config, agora);
     // O número do corte do fim é o mesmo da legenda (o mesmo link sempre tem o mesmo número).
     const codigo = config.instagram.codigoNaBio ? banco.numeroDaOferta(lido.item.oferta, agora) : undefined;
-    const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo);
+    // As últimas edições (REEL_VARIADO): a do próximo Reel não repete nenhum item da anterior nem a combinação das últimas 30.
+    const recentes = lerEdicoesRecentes(banco, agora);
+    const edicoes = { recentes, guardar: (assinatura: string) => banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...recentes, assinatura].slice(-30)), agora) };
+    const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo, edicoes);
     if (!animado) return undefined;
     console.log(`[reel] destaque animado não saiu (${animado}); montando o simples.`);
     return montarVideo({ svgs: svgsDoDestaque(lido, comentaQuero, codigo), duracoes: [6, 3.5], chave: pendente.chave, pasta, transicao: TRANSICAO_DO_REEL, zoom: 0.0016 });

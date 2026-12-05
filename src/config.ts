@@ -177,6 +177,9 @@ export interface Config {
   /** Publicação automática no Instagram (conta profissional). Token e ID ficam nos Secrets. */
   instagram: { ativo: boolean; token: string; userId: string; feedPorDia: number; storiesPorDia: number; intervaloFeedMin: number; intervaloStoryMin: number; notaMinima: number; vendasMinimas: number; palavrasBloqueadas: string[]; carrosselPorDia: number; carrosselItens: number; carrosselTetos: number[]; dicasDias: number[]; perguntaDias: number[]; horariosFeed: number[]; horariosStories: number[]; reelsPorDia: number; horariosReels: number[]; resumoHora: number; dataHora: number; /** Horas (Brasília) dos Stories de convite para o Telegram e o canal do WhatsApp (INSTAGRAM_CONVITE_STORIES / _HORAS). Vazio = desligado. No máximo 2 por dia. */ conviteHoras: number[]; grupoDias: number[]; tokenData: string; comentaQuero: boolean; codigoNaBio: boolean; linkNaLegenda: boolean; directEuQuero: boolean; queroIgnorar: string[]; palavrasDoComentario: string[]; respostasPorRodada: number; reelRemotion: boolean; reelEstilo: 'achados' | 'impacto' | 'oferta'; reelPreco: boolean; reelVoz: boolean; reelNomeIa: boolean; reelSoDeUmProduto: boolean; destaqueNichos: string[]; reelsDeDestaque: number; destaquePrefere: string[]; soNosReels: string[]; reelsDeRoupa: number; destaqueMinFotos: number; nichos: string[]; problemas: boolean };
   painel: { porta: number };
+  /** Reel de um produto (estilo oferta): REEL_VARIADO = cada Reel com enquadramento, câmera e cortes diferentes, focado no produto;
+   *  REEL_FICHA_FINAL = tela final com a ficha da oferta (número, preço, "de", %, nota, vendas, loja e onde está o link). */
+  reelFinal?: { variado: boolean; ficha: boolean };
   /** O tema do dia que está valendo hoje (nome para mostrar), se houver. */
   temaDoDia?: string;
 }
@@ -628,6 +631,7 @@ function lerConfigBase(env: Env): Config {
       destaquePrefere: lista(env.INSTAGRAM_DESTAQUE_PREFERE === undefined ? 'vestido,saia,conjunto feminino,blusa feminina,cropped,macacao feminino,biquini,body feminino' : env.INSTAGRAM_DESTAQUE_PREFERE).map((p) => p.toLowerCase()),
     },
     painel: { porta: numero(env, 'PAINEL_PORTA', 3210) },
+    reelFinal: { variado: ligado(env, 'REEL_VARIADO', true), ficha: ligado(env, 'REEL_FICHA_FINAL', true) },
   };
 }
 
