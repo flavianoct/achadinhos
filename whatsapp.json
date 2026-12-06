@@ -1,0 +1,815 @@
+{
+  "atualizadoEm": "2026-12-06T15:56:32.943Z",
+  "geral": {
+    "nichos": [],
+    "sem": []
+  },
+  "envio": {
+    "maximoPorHora": 16,
+    "esperaMinSeg": 60,
+    "esperaMaxSeg": 150,
+    "idadeMaximaMin": 45,
+    "maisNovaPrimeiro": true,
+    "horaInicio": 7,
+    "horaFim": 23
+  },
+  "destinos": [
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+      "nichos": [
+        "pet"
+      ]
+    }
+  ],
+  "mensagens": [
+    {
+      "id": "mercadolivre:MLB65661155:1796552733723",
+      "criadoEm": 1796552733723,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Tenis Flyer Runner Mesh Bdp Puma*\n\n~De R$ 349,99~\n💰 *Por R$ 199,99* (-43%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/tenis-flyer-runner-mesh-bdp-puma/p/MLB65661155?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/725259029117965269331194753650.png",
+      "link": "https://www.mercadolivre.com.br/tenis-flyer-runner-mesh-bdp-puma/p/MLB65661155?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:53717645713:1796552737400",
+      "criadoEm": 1796552737400,
+      "loja": "shopee",
+      "categoria": "pet",
+      "texto": "🔥 *Casinha De Cachorro N 4 ou 3 Para Cachorro Pequeno E Médio Porte Com Caminha De Cachorro*\n\n~De R$ 69,90~\n💰 *Por R$ 43,34* (-38%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 667 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/1BOT7T7V3E\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mc-mmc35w68b30k0e",
+      "link": "https://s.shopee.com.br/1BOT7T7V3E"
+    },
+    {
+      "id": "shopee:58264978490:1796552740751",
+      "criadoEm": 1796552740751,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Comedouro e Bebedouro Automático 2 em 1 para Hamster e Pequenos Roedores com Bico Inox*\n\n~De R$ 80,76~\n💰 *Por R$ 29,88* (-63%)\n⭐ 4,9 · 587 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2BH0JJpbnq\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l7-mr2pkvimkn460c",
+      "link": "https://s.shopee.com.br/2BH0JJpbnq"
+    },
+    {
+      "id": "shopee:58217930498:1796552743768",
+      "criadoEm": 1796552743768,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Tapete descanso e arranhador gato algodão com bola brinquedo*\n\n~De R$ 49,93~\n💰 *Por R$ 29,96* (-40%)\n📉 Menor preço em 24 dias\n⭐ 5,0 · 2,1 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/AAJHwu7XVG\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820md-mszcaua8sdmtbf",
+      "link": "https://s.shopee.com.br/AAJHwu7XVG"
+    },
+    {
+      "id": "mercadolivre:MLB62883857:1796552746781",
+      "criadoEm": 1796552746781,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Pistola De Pintura 400w Profissional Elétrica Pulverizadora 800ml*\n\n~De R$ 300,00~\n💰 *Por R$ 139,49* (-54%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/pistola-de-pintura-400w-profissional-eletrica-pulverizadora-800ml-regulacoes-de-spray-prevencao-de-refluxo-para-projetos-de-renovacao-domestica-colpaq/p/MLB62883857?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/652644915317965262588750976206.png",
+      "link": "https://www.mercadolivre.com.br/pistola-de-pintura-400w-profissional-eletrica-pulverizadora-800ml-regulacoes-de-spray-prevencao-de-refluxo-para-projetos-de-renovacao-domestica-colpaq/p/MLB62883857?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4699349997:1796552750464",
+      "criadoEm": 1796552750464,
+      "loja": "mercadolivre",
+      "categoria": "esporte",
+      "texto": "🔥 *Tenis De Corrida Duramo Rc2 adidas Branco 36 Br*\n\n~De R$ 379,99~\n💰 *Por R$ 191,99* (-49%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/tenis-de-corrida-duramo-rc2-adidas/up/MLBU3992931074?pdp_filters=item_id%3AMLB4699349997&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/905409854217964254734434179091.png",
+      "link": "https://www.mercadolivre.com.br/tenis-de-corrida-duramo-rc2-adidas/up/MLBU3992931074?pdp_filters=item_id%3AMLB4699349997&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB19148602:1796552753824",
+      "criadoEm": 1796552753824,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Cerveja Sol Pilsen 330ml 6 Garrafas*\n\n~De R$ 49,90~\n💰 *Por R$ 30,00* (-40%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/cerveja-sol-pilsen-330ml-6-garrafas/p/MLB19148602?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/568602264817965284105432467770.png",
+      "link": "https://www.mercadolivre.com.br/cerveja-sol-pilsen-330ml-6-garrafas/p/MLB19148602?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB1631473722:1796552757179",
+      "criadoEm": 1796552757179,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 2 Calças Jogger Sarja Punho Elástico*\n\n~De R$ 145,75~\n💰 *Por R$ 99,96* (-31%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-1631473722-kit-2-calcas-jeans-camuflada-masculina-jogger-c-punho-lycra-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/366529507017965267408303385660.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-1631473722-kit-2-calcas-jeans-camuflada-masculina-jogger-c-punho-lycra-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:23094703050:1796554457074",
+      "criadoEm": 1796554457074,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Blusa Halter Feminina Cropped Top Frente Única Costas Nua Para o Verão Tendencia Gringa*\n\n~De R$ 59,75~\n💰 *Por R$ 23,90* (-60%)\n⭐ 4,9 · 913 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/8VB3qyIIL1\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mb-mpmkoorq5fk186",
+      "link": "https://s.shopee.com.br/8VB3qyIIL1"
+    },
+    {
+      "id": "shopee:58255657495:1796554460704",
+      "criadoEm": 1796554460704,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Body Splash Afrodite Garden 200ml - AURA Beauty by. Jade Picon*\n\n~De R$ 118,84~\n💰 *Por R$ 82,00* (-31%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 2,7 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/70MG4DSkVw\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lv-mrhc4ue2rz0mba",
+      "link": "https://s.shopee.com.br/70MG4DSkVw"
+    },
+    {
+      "id": "shopee:23498791755:1796554463998",
+      "criadoEm": 1796554463998,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit Shampoo para Cachorro Neutro + Condicionador 500ml + Perfume 60ml Kit Banho Cachorro Shampoo Pet Cheiroso UP Clean*\n\n~De R$ 40,16~\n💰 *Por R$ 24,90* (-38%)\n⭐ 4,9 · 534 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/9KkAzK1IHG\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-md3i1q9a7582a8",
+      "link": "https://s.shopee.com.br/9KkAzK1IHG"
+    },
+    {
+      "id": "shopee:20399323829:1796554467016",
+      "criadoEm": 1796554467016,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Creatina Monohidratado Pura 600g Dark Lab - 100% Pura*\n\n~De R$ 119,02~\n💰 *Por R$ 49,99* (-58%)\n⭐ 4,9 · 5,1 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/70MGB4SJeB\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lz-ms0d4wq8sj5x7b",
+      "link": "https://s.shopee.com.br/70MGB4SJeB"
+    },
+    {
+      "id": "shopee:23998684746:1796554470492",
+      "criadoEm": 1796554470492,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Kit de Halteres Treino 20 Kg Bonafit 3 em 1 Musculação Ajustável Segurança e Durabilidade + Ebook*\n\n~De R$ 689,62~\n💰 *Por R$ 199,99* (-71%)\n⭐ 4,9 · 949 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/7pvN3kKpgx\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mbs7vymq0ztl64",
+      "link": "https://s.shopee.com.br/7pvN3kKpgx"
+    },
+    {
+      "id": "shopee:58254980367:1796554473801",
+      "criadoEm": 1796554473801,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *kit Jogo 7 Peças de aço Mini Disco Corte Serra circular Micro Retífica Furadeira profissional Alta Resistência*\n\n~De R$ 28,43~\n💰 *Por R$ 16,49* (-42%)\n📉 Menor preço em 23 dias\n⭐ 4,8 · 1,5 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/BVunUliRW\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-8262l-mkjs75gdrg8xa4",
+      "link": "https://s.shopee.com.br/BVunUliRW"
+    },
+    {
+      "id": "shopee:55706280428:1796554477109",
+      "criadoEm": 1796554477109,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Kit Jogo de Lençol Micropercal 400 fios 02 e 03 Peças Toque Macio com Fronhas Ponto Palito*\n\n~De R$ 33,31~\n💰 *Por R$ 16,99* (-49%)\n📉 Menor preço em 19 dias\n⭐ 4,9 · 4,2 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/6L6VGZRLyj\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mkce515ekn408e",
+      "link": "https://s.shopee.com.br/6L6VGZRLyj"
+    },
+    {
+      "id": "shopee:58266433606:1796555536197",
+      "criadoEm": 1796555536197,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Escova A Vapor Para Pets Elétrica 3 em 1 Escova, Limpa e Acaricia*\n\n~De R$ 49,69~\n💰 *Por R$ 15,90* (-68%)\n⭐ 4,9 · 921 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/70MCQGgsah\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-8258e-ms1n1e64u80809",
+      "link": "https://s.shopee.com.br/70MCQGgsah"
+    },
+    {
+      "id": "mercadolivre:MLB20317542:1796557178090",
+      "criadoEm": 1796557178090,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Nivea Kit Sun Protetor Solar Protect & Hidrata FPS50 200ml + Protect & Hidrata FPS50 100ml*\n\n~De R$ 85,40~\n💰 *Por R$ 49,42* (-42%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/kit-protetor-solar-protect-hidrata-fps50-200ml-protetor-solar-protect-hidrata-fps50-100ml-nivea-sun/p/MLB20317542?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/981607598117965560739975409984.png",
+      "link": "https://www.mercadolivre.com.br/kit-protetor-solar-protect-hidrata-fps50-200ml-protetor-solar-protect-hidrata-fps50-100ml-nivea-sun/p/MLB20317542?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB19508914:1796557181643",
+      "criadoEm": 1796557181643,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Protetor Solar Facial Isdin Fusion Water Sem Cor Fps 60 30ml*\n\n~De R$ 79,90~\n💰 *Por R$ 56,99* (-29%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/protetor-solar-facial-isdin-fusion-water-sem-cor-fps-60-30ml/p/MLB19508914?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/671851852217965565539879586842.png",
+      "link": "https://www.mercadolivre.com.br/protetor-solar-facial-isdin-fusion-water-sem-cor-fps-60-30ml/p/MLB19508914?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:23793172388:1796557184992",
+      "criadoEm": 1796557184992,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Relógio Smartwatch Original X9 Pro Série 45mm, GPS, NFC, Monitor de Pressão Arterial – São Paulo, Estoque Disponível*\n\n~De R$ 199,34~\n💰 *Por R$ 69,77* (-65%)\n⭐ 4,8 · 1,2 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/AKcdeMujEO\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdw5-ly4sik99nn6wf4",
+      "link": "https://s.shopee.com.br/AKcdeMujEO"
+    },
+    {
+      "id": "shopee:22893111141:1796557188320",
+      "criadoEm": 1796557188320,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Caixa De Armazenamento De Grande Capacidade Para Colchas E Roupas Domésticas 100L*\n\n~De R$ 39,51~\n💰 *Por R$ 16,99* (-57%)\n📉 Menor preço em 25 dias\n⭐ 4,7 · 8,8 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/6q2lb9To3I\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lwzzk5o3hhfa4e",
+      "link": "https://s.shopee.com.br/6q2lb9To3I"
+    },
+    {
+      "id": "shopee:58256596821:1796557191648",
+      "criadoEm": 1796557191648,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Kit 50 Cabides Veludo De Roupa Antideslizante Slim Adulto Gancho 360°*\n\n~De R$ 136,11~\n💰 *Por R$ 59,89* (-56%)\n📉 Menor preço em 25 dias\n⭐ 5,0 · 6,9 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/gSABdr6NC\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820ls-mlmd9hzb3bie1b",
+      "link": "https://s.shopee.com.br/gSABdr6NC"
+    },
+    {
+      "id": "shopee:51166938695:1796557194972",
+      "criadoEm": 1796557194972,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit Shampoo De Cavalo Good Horse Vitamina A 700ml + Touca De Banho Estampada*\n\n~De R$ 26,20~\n💰 *Por R$ 15,98* (-39%)\n📉 Menor preço em 24 dias\n⭐ 4,8 · 301 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/70MGD2AB12\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lz-mub2nimockqp95",
+      "link": "https://s.shopee.com.br/70MGD2AB12"
+    },
+    {
+      "id": "shopee:23493802700:1796558880214",
+      "criadoEm": 1796558880214,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Escova Pente Plástico Ferro Para Pentear e Remover Tirar Pelos Dos Pets Cães E Gatos*\n\n~De R$ 30,35~\n💰 *Por R$ 15,78* (-48%)\n📉 Menor preço em 25 dias\n⭐ 4,9 · 1,7 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/5qAF27lJxK\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m70fbu178xnrad",
+      "link": "https://s.shopee.com.br/5qAF27lJxK"
+    },
+    {
+      "id": "shopee:58206285278:1796558883237",
+      "criadoEm": 1796558883237,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Comedouro Bebedouro 2 em 1 para Cachorro e Gato Tigela Aço Inox Removível Antiderrapante*\n\n~De R$ 69,37~\n💰 *Por R$ 33,99* (-51%)\n⭐ 5,0 · 654 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/3LSxhSlAQh\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m8-mn2d1bbidn2a00",
+      "link": "https://s.shopee.com.br/3LSxhSlAQh"
+    },
+    {
+      "id": "mercadolivre:MLB63113031:1796558886257",
+      "criadoEm": 1796558886257,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Balança Bioimpedância Digital Preta Bluetooth App Gratuito P Android E Ios Cor Preto Antiderrapante*\n\n~De R$ 67,13~\n💰 *Por R$ 28,50* (-58%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/balanca-bioimpedancia-digital-preta-bluetooth-app-gratuito-p-android-e-ios-cor-preto-antiderrapante-inbody-pediatrica-profissional-academia-nutricionista/p/MLB63113031?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/471477899017965573391615787205.png",
+      "link": "https://www.mercadolivre.com.br/balanca-bioimpedancia-digital-preta-bluetooth-app-gratuito-p-android-e-ios-cor-preto-antiderrapante-inbody-pediatrica-profissional-academia-nutricionista/p/MLB63113031?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB66128478:1796558889708",
+      "criadoEm": 1796558889708,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Aspirador Vertical Wap Power Speed Max AZ20 1600W*\n\n~De R$ 348,00~\n💰 *Por R$ 197,10* (-43%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/aspirador-vertical-wap-power-speed-max-az20-1600w-de-potencia-sistema-360-com-tecnologia-cyclone-3-em-1-127v/p/MLB66128478?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/958421092117965570977541822782.png",
+      "link": "https://www.mercadolivre.com.br/aspirador-vertical-wap-power-speed-max-az20-1600w-de-potencia-sistema-360-com-tecnologia-cyclone-3-em-1-127v/p/MLB66128478?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB5127159545:1796558893360",
+      "criadoEm": 1796558893360,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 4 Blusa Nula Manga Feminina Elegante Franzido Assimétrico*\n\n~De R$ 99,99~\n💰 *Por R$ 61,90* (-38%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/kit-4-blusa-nula-manga-feminina-elegante-franzido-assimetric/up/MLBU4907585671?pdp_filters=item_id%3AMLB5127159545&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/259156939217965579341281448333.png",
+      "link": "https://www.mercadolivre.com.br/kit-4-blusa-nula-manga-feminina-elegante-franzido-assimetric/up/MLBU4907585671?pdp_filters=item_id%3AMLB5127159545&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB33326974:1796558896669",
+      "criadoEm": 1796558896669,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Air Fryer Bella Cuccina 12L 2 Grelhas 1700W*\n\n~De R$ 459,90~\n💰 *Por R$ 289,12* (-37%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/air-fryer-bella-cuccina-12l-2-grelhas-1700w-bcfr05/p/MLB33326974?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/447391189017965568542911052847.png",
+      "link": "https://www.mercadolivre.com.br/air-fryer-bella-cuccina-12l-2-grelhas-1700w-bcfr05/p/MLB33326974?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:58269411662:1796558899940",
+      "criadoEm": 1796558899940,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Mochila Maternidade Térmica Impermeável Grande Capacidade Porta Mamadeira Organizador de Fraldas Bebê Viagem*\n\n~De R$ 166,63~\n💰 *Por R$ 39,99* (-76%)\n⭐ 4,8 · 1,1 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2gDH8ADQ0q\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825af-murigiah5b0i26",
+      "link": "https://s.shopee.com.br/2gDH8ADQ0q"
+    },
+    {
+      "id": "shopee:58213548831:1796558903226",
+      "criadoEm": 1796558903226,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Tenis feminino casual meia promoção volta as aulas*\n\n~De R$ 99,97~\n💰 *Por R$ 29,99* (-70%)\n📉 Menor preço em 19 dias\n⭐ 4,8 · 2 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/6An4U3kAyU\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lw-mvlrs02qisqp10",
+      "link": "https://s.shopee.com.br/6An4U3kAyU"
+    },
+    {
+      "id": "mercadolivre:MLB3964737911:1796560567315",
+      "criadoEm": 1796560567315,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Gocase Bolsa Moove Essencial Dia A Dia*\n\n~De R$ 249,90~\n💰 *Por R$ 139,20* (-44%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-3964737911-gocase-bolsa-moove-essencial-dia-a-dia-academia-fitness-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/114093657217965589609180180989.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-3964737911-gocase-bolsa-moove-essencial-dia-a-dia-academia-fitness-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4719822447:1796560570818",
+      "criadoEm": 1796560570818,
+      "loja": "mercadolivre",
+      "categoria": "bebe",
+      "texto": "🔥 *Pista De Carrinhos Brinquedo Infantil Menino Estacionamento*\n\n~De R$ 79,99~\n💰 *Por R$ 48,99* (-39%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/pista-de-carrinhos-brinquedo-infantil-menino-estacionamento/up/MLBU4030292740?pdp_filters=item_id%3AMLB4719822447&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/180874246617965600974218883055.png",
+      "link": "https://www.mercadolivre.com.br/pista-de-carrinhos-brinquedo-infantil-menino-estacionamento/up/MLBU4030292740?pdp_filters=item_id%3AMLB4719822447&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB66584656:1796560574125",
+      "criadoEm": 1796560574125,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Batedeira Planetaria Britania 900w*\n\n~De R$ 444,15~\n💰 *Por R$ 269,00* (-39%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/batedeira-planetaria-britania-900w-bbp900a/p/MLB66584656?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/503692683117965599161301599129.png",
+      "link": "https://www.mercadolivre.com.br/batedeira-planetaria-britania-900w-bbp900a/p/MLB66584656?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB6544298816:1796560577540",
+      "criadoEm": 1796560577540,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit com 2 Sacos Para Lavar Sapatos na Máquina*\n\n~De R$ 47,90~\n💰 *Por R$ 29,69* (-38%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/kit-2-saco-para-lavar-sapatos-na-maquina-de-lavar-pratico/up/MLBU3869115439?pdp_filters=item_id%3AMLB6544298816&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/599461167617965594993977347640.png",
+      "link": "https://www.mercadolivre.com.br/kit-2-saco-para-lavar-sapatos-na-maquina-de-lavar-pratico/up/MLBU3869115439?pdp_filters=item_id%3AMLB6544298816&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB7906776554:1796560580826",
+      "criadoEm": 1796560580826,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Cozedor De Ovos Britânia 350w Capacidade 7 Ovos*\n\n~De R$ 229,90~\n💰 *Por R$ 145,82* (-37%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/cozedor-de-ovos-britania-350w-capacidade-7-ovos-bco02a/up/MLBU5691847103?pdp_filters=item_id%3AMLB7906776554&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/382433351617965601545408548711.png",
+      "link": "https://www.mercadolivre.com.br/cozedor-de-ovos-britania-350w-capacidade-7-ovos-bco02a/up/MLBU5691847103?pdp_filters=item_id%3AMLB7906776554&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:58265232307:1796560584126",
+      "criadoEm": 1796560584126,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Kit Whey Core 70% de Proteína Concentrada -900g + Pré-Treino Evoluition 300g + Creatina 150g -Soldiers Nutrition*\n\n~De R$ 221,06~\n💰 *Por R$ 145,90* (-34%)\n⭐ 4,9 · 2,4 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/5fqsacXOM3\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lb-mr8txu9fasxw63",
+      "link": "https://s.shopee.com.br/5fqsacXOM3"
+    },
+    {
+      "id": "shopee:58254736552:1796562240797",
+      "criadoEm": 1796562240797,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Arranhador Poste Gato Sisal Reforçado com 3 Bolinhas Divertidas Pet*\n\n~De R$ 69,00~\n💰 *Por R$ 29,67* (-57%)\n📉 Menor preço em 24 dias\n⭐ 4,9 · 1 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/8KrdnVmLlB\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lj-mris2a762aknac",
+      "link": "https://s.shopee.com.br/8KrdnVmLlB"
+    },
+    {
+      "id": "shopee:22994549045:1796562243828",
+      "criadoEm": 1796562243828,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Gato de pelúcia interativo realista, gatinho a pilha, brinquedo macio para animais de estimação*\n\n~De R$ 58,43~\n💰 *Por R$ 28,63* (-51%)\n📉 Menor preço em 18 dias\n⭐ 4,8 · 1,3 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2Vtqooaj40\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mg39iajhtjb47f",
+      "link": "https://s.shopee.com.br/2Vtqooaj40"
+    },
+    {
+      "id": "mercadolivre:MLB77579126:1796562246845",
+      "criadoEm": 1796562246845,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Caixa De Som Bluetooth Sem fio inova Com Despertador Rádio Fm Relógio Led Luz RGB*\n\n~De R$ 125,00~\n💰 *Por R$ 55,25* (-56%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/caixa-de-som-bluetooth-sem-fio-inova-com-despertador-radio-fm-relogio-led-luz-rgb/p/MLB77579126?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/899991096017965612354243727572.png",
+      "link": "https://www.mercadolivre.com.br/caixa-de-som-bluetooth-sem-fio-inova-com-despertador-radio-fm-relogio-led-luz-rgb/p/MLB77579126?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB19380821:1796562250352",
+      "criadoEm": 1796562250352,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Deo Colônia Natura Hoje Masculino 100ml*\n\n~De R$ 168,90~\n💰 *Por R$ 67,56* (-60%)\n📉 Menor preço em 30 dias\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/deo-colonia-natura-hoje-masculino-100ml/p/MLB19380821?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/773185343717965615389757037379.png",
+      "link": "https://www.mercadolivre.com.br/deo-colonia-natura-hoje-masculino-100ml/p/MLB19380821?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4054011533:1796562253645",
+      "criadoEm": 1796562253645,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Tênis Kappa Sparta*\n\n~De R$ 219,00~\n💰 *Por R$ 98,90* (-55%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-4054011533-tnis-kappa-sparta-unissex-original-confortavel-caminhada-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/516556851417965612346078581098.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-4054011533-tnis-kappa-sparta-unissex-original-confortavel-caminhada-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB69729503:1796562256951",
+      "criadoEm": 1796562256951,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Ar-condicionado Split Hw Inverter Agratto Zen 12k R32 Fr 220 Branco 220v*\n\n~De R$ 1.999,00~\n💰 *Por R$ 1.709,00* (-15%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/ar-condicionado-split-hi-wall-inverter-r-32-zen-agratto-12000-btus-quentefrio-220v-monofasico/p/MLB69729503?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/611369882717965606999935621058.png",
+      "link": "https://www.mercadolivre.com.br/ar-condicionado-split-hi-wall-inverter-r-32-zen-agratto-12000-btus-quentefrio-220v-monofasico/p/MLB69729503?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:22499056874:1796562260261",
+      "criadoEm": 1796562260261,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Smartwatch MINI 38MM PRO Com monitor De Frequência Cardíaca Do Computador São Paulo pronta entrega*\n\n~De R$ 203,81~\n💰 *Por R$ 52,99* (-74%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 1,6 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/60TeUPBE1S\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mg4sqr0e5nggcd",
+      "link": "https://s.shopee.com.br/60TeUPBE1S"
+    },
+    {
+      "id": "shopee:21897981294:1796562263580",
+      "criadoEm": 1796562263580,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Attracione Men (Perfume Masculino com Feromônios Ativados)*\n\n~De R$ 291,63~\n💰 *Por R$ 55,41* (-81%)\n⭐ 4,8 · 3,8 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/qlcisqE1L\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7repr-m2v3wdwedwcb1f",
+      "link": "https://s.shopee.com.br/qlcisqE1L"
+    },
+    {
+      "id": "shopee:18299029433:1796563987729",
+      "criadoEm": 1796563987729,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Pré Treino Prohibido 180g Com Fórmula Avançada Creatina, Beta Alanina, Taurina, Cafeína, Arginina E Palatinose*\n\n~De R$ 49,68~\n💰 *Por R$ 36,76* (-26%)\n📉 Menor preço em 17 dias\n⭐ 4,9 · 634 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/BVw2VsKWS\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lqoz622ti3gjd3",
+      "link": "https://s.shopee.com.br/BVw2VsKWS"
+    },
+    {
+      "id": "mercadolivre:MLB2765715868:1796563991322",
+      "criadoEm": 1796563991322,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Relogio Casio G-shock Digital*\n\n~De R$ 599,00~\n💰 *Por R$ 299,00* (-50%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/relogio-casio-masculino-g-shock-digital-preto-dw-5600bb-1dr/up/MLBU1431955641?pdp_filters=item_id%3AMLB2765715868&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/150115878417965636949929828995.png",
+      "link": "https://www.mercadolivre.com.br/relogio-casio-masculino-g-shock-digital-preto-dw-5600bb-1dr/up/MLBU1431955641?pdp_filters=item_id%3AMLB2765715868&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB25905607:1796563994650",
+      "criadoEm": 1796563994650,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Arginina Em Pó 500g 100% Pura Soldiers Nutrition*\n\n~De R$ 90,90~\n💰 *Por R$ 49,90* (-45%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/arginina-em-po-500g-100-pura-soldiers-nutrition/p/MLB25905607?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/284321336917965616535935910132.png",
+      "link": "https://www.mercadolivre.com.br/arginina-em-po-500g-100-pura-soldiers-nutrition/p/MLB25905607?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB67275824:1796563998020",
+      "criadoEm": 1796563998020,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Smart TV Philco 58\" 4K Roku*\n\n~De R$ 3.999,00~\n💰 *Por R$ 2.399,00* (-40%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/smart-tv-philco-58-p58vik-4k-uhd-led-roku-dolby-audio-wi-fi-hdr10-110220v/p/MLB67275824?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/378980304417965638827678621984.png",
+      "link": "https://www.mercadolivre.com.br/smart-tv-philco-58-p58vik-4k-uhd-led-roku-dolby-audio-wi-fi-hdr10-110220v/p/MLB67275824?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4021429915:1796564001371",
+      "criadoEm": 1796564001371,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Placa Mãe Asus Tuf Gaming B650m-e Wifi Amd Am5 Matx Ddr5 Preto*\n\n~De R$ 1.839,90~\n💰 *Por R$ 1.148,00* (-38%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/placa-mae-asus-tuf-gaming-b650m-e-wifi-amd-am5-matx-ddr5/up/MLBU3106176372?pdp_filters=item_id%3AMLB4021429915&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/928759367217965636367486398035.png",
+      "link": "https://www.mercadolivre.com.br/placa-mae-asus-tuf-gaming-b650m-e-wifi-amd-am5-matx-ddr5/up/MLBU3106176372?pdp_filters=item_id%3AMLB4021429915&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:23698517705:1796564004690",
+      "criadoEm": 1796564004690,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Escova Secadora 110V Alisador Elétrica Quente Cabelo Com 3 Em1 Hair Styler*\n\n~De R$ 99,98~\n💰 *Por R$ 40,99* (-59%)\n⭐ 4,8 · 5 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/6q2m5wODnB\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7ravk-ma1kw2axdoy9bb",
+      "link": "https://s.shopee.com.br/6q2m5wODnB"
+    },
+    {
+      "id": "shopee:23898504349:1796565700038",
+      "criadoEm": 1796565700038,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Coleira Guia Retrátil 3/5 Metros Pets Cachorro Cães Gatos Resistente Com Trava Até 11.33kg*\n\n~De R$ 33,00~\n💰 *Por R$ 19,80* (-40%)\n⭐ 4,9 · 521 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/80EnIqciqF\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rfgl-m9y26n8ognm7a3",
+      "link": "https://s.shopee.com.br/80EnIqciqF"
+    },
+    {
+      "id": "shopee:23535003648:1796565703058",
+      "criadoEm": 1796565703058,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Brinquedo para Gato Arranhador com Pena e Rampa Poste Sisal*\n\n~De R$ 64,34~\n💰 *Por R$ 39,89* (-38%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 690 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/9pgRaGgdia\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mhrp620eyj9f23",
+      "link": "https://s.shopee.com.br/9pgRaGgdia"
+    },
+    {
+      "id": "mercadolivre:MLB4161657131:1796565706079",
+      "criadoEm": 1796565706079,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 10 Cuecas Boxer Polo Wear*\n\n~De R$ 199,90~\n💰 *Por R$ 85,25* (-57%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-4161657131-kit-10-cuecas-masculinas-boxer-microfibra-polo-wear-sortido-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/919831365517965642954988387980.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-4161657131-kit-10-cuecas-masculinas-boxer-microfibra-polo-wear-sortido-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB73212051:1796565709652",
+      "criadoEm": 1796565709652,
+      "loja": "mercadolivre",
+      "categoria": "bebe",
+      "texto": "🔥 *Boneca Reborn Bebe Realista Vinil Siliconado Recem-nascida*\n\n~De R$ 219,80~\n💰 *Por R$ 78,90* (-64%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/boneca-reborn-bebe-realista-vinil-siliconado-recem-nascida/p/MLB73212051?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/296580532317965645351865549268.png",
+      "link": "https://www.mercadolivre.com.br/boneca-reborn-bebe-realista-vinil-siliconado-recem-nascida/p/MLB73212051?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB36980175:1796565712997",
+      "criadoEm": 1796565712997,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Perfume Black Caviar Woman Paris Elysees Feminino Intense 100ml*\n\n~De R$ 149,90~\n💰 *Por R$ 69,04* (-54%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/perfume-black-caviar-woman-paris-elysees-feminino-intense-100ml/p/MLB36980175?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/741309501717965649534670115598.png",
+      "link": "https://www.mercadolivre.com.br/perfume-black-caviar-woman-paris-elysees-feminino-intense-100ml/p/MLB36980175?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB23849747:1796565716349",
+      "criadoEm": 1796565716349,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Perfume Rabanne 1 Million Royal Parfum 50 ml masculino*\n\n~De R$ 699,00~\n💰 *Por R$ 355,00* (-49%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/perfume-rabanne-1-million-royal-parfum-50-ml-masculino/p/MLB23849747?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/564258330017965650223674200976.png",
+      "link": "https://www.mercadolivre.com.br/perfume-rabanne-1-million-royal-parfum-50-ml-masculino/p/MLB23849747?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB3865129407:1796565719696",
+      "criadoEm": 1796565719696,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Tênis Fila Vector*\n\n~De R$ 299,99~\n💰 *Por R$ 179,99* (-40%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-3865129407-tnis-fila-vector-masculino-lancamento-treino-academia-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/298261158617965648333033560507.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-3865129407-tnis-fila-vector-masculino-lancamento-treino-academia-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:21678240017:1796565723025",
+      "criadoEm": 1796565723025,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Creme Gel Regenerador Facial Gota de Colágeno Kokeshi 45g*\n\n~De R$ 63,83~\n💰 *Por R$ 41,49* (-35%)\n⭐ 4,9 · 13,2 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/LpMTg7FRt\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lp-mrvgs50iy8zr1f",
+      "link": "https://s.shopee.com.br/LpMTg7FRt"
+    },
+    {
+      "id": "shopee:10123516773:1796567452361",
+      "criadoEm": 1796567452361,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *NIVEA Hidratante Labial Amora Shine 4,8g*\n\n~De R$ 27,85~\n💰 *Por R$ 16,99* (-39%)\n⭐ 5,0 · 6,3 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/6q2qDciVGo\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-meeb6o4j6br49c",
+      "link": "https://s.shopee.com.br/6q2qDciVGo"
+    },
+    {
+      "id": "mercadolivre:MLB1971552076:1796567455901",
+      "criadoEm": 1796567455901,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Havaianas Top Branca Original*\n\n~De R$ 64,99~\n💰 *Por R$ 30,50* (-53%)\n🏬 Mercado Livre\n\n👉 https://produto.mercadolivre.com.br/MLB-1971552076-havaianas-top-branca-original-em-promoco-_JM?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/389794771117965661617328469675.png",
+      "link": "https://produto.mercadolivre.com.br/MLB-1971552076-havaianas-top-branca-original-em-promoco-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB77671293:1796567459208",
+      "criadoEm": 1796567459208,
+      "loja": "mercadolivre",
+      "categoria": "esporte",
+      "texto": "🔥 *Esteira Elétrica Ergométrica Dobravel e Inclinação com Controle Remoto para Treinos Fitness Corridas e Caminhadas R*\n\n~De R$ 1.599,00~\n💰 *Por R$ 594,91* (-63%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/esteira-eletrica-ergometrica-dobravel-e-inclinacao-com-controle-remoto-para-treinos-fitness-corridas-e-caminhadas-residencial-ate-100kg-bivolt-110220v-apfer/p/MLB77671293?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/241139118917965670577710372695.png",
+      "link": "https://www.mercadolivre.com.br/esteira-eletrica-ergometrica-dobravel-e-inclinacao-com-controle-remoto-para-treinos-fitness-corridas-e-caminhadas-residencial-ate-100kg-bivolt-110220v-apfer/p/MLB77671293?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB17003267:1796567462532",
+      "criadoEm": 1796567462532,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Cafeteira Nescafé Dolce Gusto Arno Genio 110v*\n\n~De R$ 1.099,99~\n💰 *Por R$ 494,99* (-55%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/cafeteira-nescafe-dolce-gusto-arno-genio-s-plus-preta-110v/p/MLB17003267?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/184643196817965662785150898945.png",
+      "link": "https://www.mercadolivre.com.br/cafeteira-nescafe-dolce-gusto-arno-genio-s-plus-preta-110v/p/MLB17003267?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB45184632:1796567465831",
+      "criadoEm": 1796567465831,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Aparelho Medidor Profissional Pressão Arterial Digital*\n\n~De R$ 79,90~\n💰 *Por R$ 36,79* (-54%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/aparelho-de-pressao-digital-medidor-de-pressao-arterial-de-braco-automatico-aparelho-de-medir-pressao-com-manguito-bracadeira-ajustavel-monitor-cardiaco-uso-domestico-para-adultos-ou-criancas-bahrein/p/MLB45184632?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/669189695817965662156375069273.png",
+      "link": "https://www.mercadolivre.com.br/aparelho-de-pressao-digital-medidor-de-pressao-arterial-de-braco-automatico-aparelho-de-medir-pressao-com-manguito-bracadeira-ajustavel-monitor-cardiaco-uso-domestico-para-adultos-ou-criancas-bahrein/p/MLB45184632?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:54359629558:1796567469138",
+      "criadoEm": 1796567469138,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Sérum Roll-On Área dos Olhos Adeus Olheiras 10ml Kokeshi*\n\n~De R$ 49,86~\n💰 *Por R$ 34,90* (-30%)\n⭐ 4,9 · 8,5 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/5VXSdAnZyQ\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m6-mrk8zl0quccnf3",
+      "link": "https://s.shopee.com.br/5VXSdAnZyQ"
+    },
+    {
+      "id": "shopee:58257139840:1796569137409",
+      "criadoEm": 1796569137409,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Compressor de Ar Portátil 4 em 1 Sem Fio + Auxiliar de Partida + Power Bank + Lanterna LED Carro Moto*\n\n~De R$ 458,95~\n💰 *Por R$ 178,99* (-61%)\n⭐ 4,9 · 3,5 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/40ieuKnaog\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820le-mlz1bgcccop350",
+      "link": "https://s.shopee.com.br/40ieuKnaog"
+    },
+    {
+      "id": "shopee:23598937960:1796569141133",
+      "criadoEm": 1796569141133,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Óleo Labial Rico SACE LADY Batom Ocheal Water-Light Dudu Hidratante E Sem Manchas*\n\n~De R$ 128,24~\n💰 *Por R$ 58,99* (-54%)\n⭐ 4,8 · 4,4 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/5qAJ1mmJIS\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820la-mv5gkgvk50xt62",
+      "link": "https://s.shopee.com.br/5qAJ1mmJIS"
+    },
+    {
+      "id": "mercadolivre:MLB4475276699:1796569144503",
+      "criadoEm": 1796569144503,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 2 Chinelos Antiderrapantes Polo Wear*\n\n~De R$ 119,99~\n💰 *Por R$ 44,99* (-63%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/kit-2-chinelos-antiderrapantes-polo-wear-original/up/MLBU3787539975?pdp_filters=item_id%3AMLB4475276699&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/653960029817965682718597431124.png",
+      "link": "https://www.mercadolivre.com.br/kit-2-chinelos-antiderrapantes-polo-wear-original/up/MLBU3787539975?pdp_filters=item_id%3AMLB4475276699&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB38650498:1796569147961",
+      "criadoEm": 1796569147961,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Caixa de Som Boombox Plus AIWA BBS-01-BG 200W*\n\n~De R$ 2.999,00~\n💰 *Por R$ 1.224,00* (-59%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/caixa-de-som-boombox-plus-aiwa-bbs-01-bg-200w-bluetooth-30h-ip66-usb-cinza/p/MLB38650498?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/792844375417965682085388798446.png",
+      "link": "https://www.mercadolivre.com.br/caixa-de-som-boombox-plus-aiwa-bbs-01-bg-200w-bluetooth-30h-ip66-usb-cinza/p/MLB38650498?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB78332514:1796569151312",
+      "criadoEm": 1796569151312,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Smart TV 75 4K NanoCell AI LG*\n\n~De R$ 8.999,00~\n💰 *Por R$ 4.599,00* (-49%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/smart-tv-lg-led-75-75nu855-4k-ultra-hd-nano-ai-magic-webos-26-hdr10-bluetooth-wi-fi-google-cast/p/MLB78332514?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/617824788717965683302535200936.png",
+      "link": "https://www.mercadolivre.com.br/smart-tv-lg-led-75-75nu855-4k-ultra-hd-nano-ai-magic-webos-26-hdr10-bluetooth-wi-fi-google-cast/p/MLB78332514?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB6863305224:1796569154662",
+      "criadoEm": 1796569154662,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Tenis Aramis Daily Knit*\n\n~De R$ 379,99~\n💰 *Por R$ 193,99* (-49%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/tenis-aramis-daily-knit-confortavel-macio-azul-marinho/up/MLBU4021983133?pdp_filters=item_id%3AMLB6863305224&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/652638874917965678316404865603.png",
+      "link": "https://www.mercadolivre.com.br/tenis-aramis-daily-knit-confortavel-macio-azul-marinho/up/MLBU4021983133?pdp_filters=item_id%3AMLB6863305224&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:58204753280:1796570815402",
+      "criadoEm": 1796570815402,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Arranhador com Brinquedo Interativo Divertido Com Bolinha Para Gato Pet*\n\n~De R$ 69,00~\n💰 *Por R$ 29,67* (-57%)\n📉 Menor preço em 24 dias\n⭐ 4,9 · 909 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/9AQkn2jB4O\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lr-mris2a763p53e6",
+      "link": "https://s.shopee.com.br/9AQkn2jB4O"
+    },
+    {
+      "id": "shopee:19097634743:1796570818418",
+      "criadoEm": 1796570818418,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit 3 Shampoo World Veterinária Dug's Clorexidina Cães & Gatos - 500 mL*\n\n~De R$ 66,99~\n💰 *Por R$ 45,55* (-32%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 788 vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2LaQeSRwTb\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mgi014tkac5j03",
+      "link": "https://s.shopee.com.br/2LaQeSRwTb"
+    },
+    {
+      "id": "shopee:22594246146:1796570821435",
+      "criadoEm": 1796570821435,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Carregador Portátil Bateria Power Bank 80000mah / 50000mah Turbo 22.5W*\n\n~De R$ 189,22~\n💰 *Por R$ 122,99* (-35%)\n📉 Menor preço em 20 dias\n⭐ 4,9 · 2,4 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2Vtr7ZtIrZ\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdx6-mcjbjhim9lnqfe",
+      "link": "https://s.shopee.com.br/2Vtr7ZtIrZ"
+    },
+    {
+      "id": "mercadolivre:MLB29024559:1796570825164",
+      "criadoEm": 1796570825164,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Eau de Toilette Shakira Dance Midnight Star 80 ml*\n\n~De R$ 219,00~\n💰 *Por R$ 87,67* (-60%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/eau-de-toilette-shakira-dance-midnight-star-de-80-ml/p/MLB29024559?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/251959779717965698766579441478.png",
+      "link": "https://www.mercadolivre.com.br/eau-de-toilette-shakira-dance-midnight-star-de-80-ml/p/MLB29024559?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4571772731:1796570828509",
+      "criadoEm": 1796570828509,
+      "loja": "mercadolivre",
+      "categoria": "bebe",
+      "texto": "🔥 *Brinquedo Blocos Cubo Montar Interativo*\n\n~De R$ 77,70~\n💰 *Por R$ 46,97* (-40%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/brinquedo-blocos-cubo-montar-interativo-presente-bebes-1-ano/up/MLBU3878724902?pdp_filters=item_id%3AMLB4571772731&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/824272017517965669351235537270.png",
+      "link": "https://www.mercadolivre.com.br/brinquedo-blocos-cubo-montar-interativo-presente-bebes-1-ano/up/MLBU3878724902?pdp_filters=item_id%3AMLB4571772731&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB81596755:1796570831873",
+      "criadoEm": 1796570831873,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Kit 10 Galhos de Azevinho Artificial 62cm*\n\n~De R$ 215,00~\n💰 *Por R$ 131,15* (-39%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/kit-10-galhos-de-azevinho-artificial-62cm-8-ramificacoes-por-galho-12-frutinhas-vermelhas-por-ramificacao-960-no-total-hastes-flexiveis-para-decoracao-de-natal-arvore-e-guirlanda/p/MLB81596755?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/506609134217965703133349930754.png",
+      "link": "https://www.mercadolivre.com.br/kit-10-galhos-de-azevinho-artificial-62cm-8-ramificacoes-por-galho-12-frutinhas-vermelhas-por-ramificacao-960-no-total-hastes-flexiveis-para-decoracao-de-natal-arvore-e-guirlanda/p/MLB81596755?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB37640138:1796570835232",
+      "criadoEm": 1796570835232,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Elixir de blush feminino Carolina Herrera Good Girl Edp 30 ml*\n\n~De R$ 548,90~\n💰 *Por R$ 349,00* (-36%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/elixir-de-blush-feminino-carolina-herrera-good-girl-edp-30-ml/p/MLB37640138?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/421121356617965605757723817724.png",
+      "link": "https://www.mercadolivre.com.br/elixir-de-blush-feminino-carolina-herrera-good-girl-edp-30-ml/p/MLB37640138?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4381756949:1796570838565",
+      "criadoEm": 1796570838565,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Perfume Árabe Salvo Intense 100ml*\n\n~De R$ 277,90~\n💰 *Por R$ 183,51* (-34%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/perfume-masculino-arabe-salvo-intense-100ml-original-c-nf/up/MLBU3392665458?pdp_filters=item_id%3AMLB4381756949&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/859199061717965632705130872809.png",
+      "link": "https://www.mercadolivre.com.br/perfume-masculino-arabe-salvo-intense-100ml-original-c-nf/up/MLBU3392665458?pdp_filters=item_id%3AMLB4381756949&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:22898980977:1796572524743",
+      "criadoEm": 1796572524743,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Principia Kit Duo c/ 2 Protetores Solares Faciais - PS-01 FPS 60*\n\n~De R$ 107,99~\n💰 *Por R$ 80,99* (-25%)\n⭐ 4,9 · 7,7 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/2gDHFxyMid\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m0-mm1wtgtq87408a",
+      "link": "https://s.shopee.com.br/2gDHFxyMid"
+    },
+    {
+      "id": "shopee:22494941454:1796572528300",
+      "criadoEm": 1796572528300,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Kit Facial Kokeshi Completo 3 Passos Hidratação e Colágeno*\n\n~De R$ 92,26~\n💰 *Por R$ 59,97* (-35%)\n⭐ 4,9 · 11,4 mil vendidos\n🏬 Shopee\n\n👉 https://s.shopee.com.br/gSCsI5ylv\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lx-mqbygibr40sg7a",
+      "link": "https://s.shopee.com.br/gSCsI5ylv"
+    },
+    {
+      "id": "mercadolivre:MLB8021235484:1796572531598",
+      "criadoEm": 1796572531598,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Legging Hydefit Adaptiv*\n\n~De R$ 249,90~\n💰 *Por R$ 123,00* (-51%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/legging-hydefit-adaptiv/up/MLBU5976159974?pdp_filters=item_id%3AMLB8021235484&matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/340157261317965710133439969773.png",
+      "link": "https://www.mercadolivre.com.br/legging-hydefit-adaptiv/up/MLBU5976159974?pdp_filters=item_id%3AMLB8021235484&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB79372972:1796572534901",
+      "criadoEm": 1796572534901,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Árvore De Natal Tradicional Pinheiro Luxo 1.80m 627 Galhos*\n\n~De R$ 241,90~\n💰 *Por R$ 139,90* (-42%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/arvore-de-natal-180-metros-627-galhos-grande-cheia-pinheiro-verde-escuro-luxo-realista-tradicional-180cm-bargas/p/MLB79372972?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/270939950117965710757666869476.png",
+      "link": "https://www.mercadolivre.com.br/arvore-de-natal-180-metros-627-galhos-grande-cheia-pinheiro-verde-escuro-luxo-realista-tradicional-180cm-bargas/p/MLB79372972?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB70577035:1796572538268",
+      "criadoEm": 1796572538268,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Smart Tv Tcl 55 Polegadas Qled 4k P7l Wifi Bluetooth Google Tv Hdr10+ 120 Hz Vrr Aipq 55p7l*\n\n~De R$ 4.699,00~\n💰 *Por R$ 2.889,00* (-39%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/smart-tv-tcl-55-polegadas-qled-4k-p7l-wifi-bluetooth-google-tv-hdr10-120-hz-vrr-aipq-55p7l/p/MLB70577035?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/829515183017965713129986325787.png",
+      "link": "https://www.mercadolivre.com.br/smart-tv-tcl-55-polegadas-qled-4k-p7l-wifi-bluetooth-google-tv-hdr10-120-hz-vrr-aipq-55p7l/p/MLB70577035?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB53888087:1796572541653",
+      "criadoEm": 1796572541653,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Jogo De Toalhas Buddemeyer Brisa Banho 4 Peças Cor Branco*\n\n~De R$ 229,90~\n💰 *Por R$ 144,41* (-37%)\n🏬 Mercado Livre\n\n👉 https://www.mercadolivre.com.br/jogo-de-toalhas-buddemeyer-brisa-banho-4-pecas-cor-branco/p/MLB53888087?matt_word=topfera&matt_tool=25960771\n\n_Preço pode mudar a qualquer momento._\n\nQuer seguir também?\n✈️ Telegram: t.me/topfera_achadinhos\n📸 Instagram: instagram.com/matapreco/",
+      "imagem": "https://i.promobit.com.br/651711653317965714305549559629.png",
+      "link": "https://www.mercadolivre.com.br/jogo-de-toalhas-buddemeyer-brisa-banho-4-pecas-cor-branco/p/MLB53888087?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "convite:2026-12-06:1",
+      "criadoEm": 1796572440000,
+      "loja": "convite",
+      "texto": "Boa tarde! 🔎 Chegou agora e não sabe o que perdeu? As principais ofertas de hoje estão no blog.\n\n👇 Confira:\n🌐 https://flavianoct.github.io/achadinhos",
+      "textos": {
+        "canal": "Boa tarde! 🔎 Chegou agora e não sabe o que perdeu? As principais ofertas de hoje estão no blog.\n\n👇 Confira:\n🌐 https://flavianoct.github.io/achadinhos",
+        "grupo": "Boa tarde! 🔎 Chegou agora e não sabe o que perdeu? As principais ofertas de hoje estão no blog.\n\n👇 Confira:\n🌐 https://flavianoct.github.io/achadinhos"
+      },
+      "imagem": "https://raw.githubusercontent.com/flavianoct/achadinhos/main/marca/blog/blog-ofertas.png",
+      "link": ""
+    }
+  ]
+}
