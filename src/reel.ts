@@ -466,8 +466,11 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     // O número do corte do fim é o mesmo da legenda (o mesmo link sempre tem o mesmo número).
     const codigo = config.instagram.codigoNaBio ? banco.numeroDaOferta(lido.item.oferta, agora) : undefined;
     // As últimas edições (REEL_VARIADO): a do próximo Reel não repete nenhum item da anterior nem a combinação das últimas 30.
-    const recentes = lerEdicoesRecentes(banco, agora);
-    const edicoes = { recentes, guardar: (assinatura: string) => banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...recentes, assinatura].slice(-30)), agora) };
+    // O mesmo Reel pode ser desenhado de novo em outra rodada (o vídeo não fica entre as rodadas): guarda "chave=assinatura" e troca a
+    // entrada do próprio Reel, para ele não contar como edição anterior de si mesmo nem ocupar duas vagas do histórico.
+    const todas = lerEdicoesRecentes(banco, agora).filter((e) => !e.startsWith(`${pendente.chave}=`));
+    const recentes = todas.map((e) => e.slice(e.indexOf('=') + 1));
+    const edicoes = { recentes, guardar: (assinatura: string) => banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...todas, `${pendente.chave}=${assinatura}`].slice(-30)), agora) };
     const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo, edicoes);
     if (!animado) return undefined;
     console.log(`[reel] destaque animado não saiu (${animado}); montando o simples.`);
