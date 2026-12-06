@@ -10,7 +10,7 @@
     "listar": "node enviador.mjs listar"
   },
   "dependencies": {
-    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "@whiskeysockets/baileys": "7.1.0",
     "link-preview-js": "^3.0.0",
     "pino": "^9.0.0",
     "sharp": "^0.34.0",
