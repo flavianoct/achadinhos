@@ -119,6 +119,11 @@ async function conectar(config = {}) {
   const { version } = await fetchLatestBaileysVersion();
   const numero = String(config.numero ?? '').replace(/\D/g, '');
   let ultimoCodigoEm = 0;
+  // Falhas seguidas ao conectar: se o WhatsApp recusa a conexão por muito tempo (ex.: erro 405, biblioteca desatualizada), avisa no Telegram
+  // (uma vez a cada 6 h) e espera cada vez mais entre as tentativas, para não martelar o WhatsApp (isso pode levar ao banimento do número).
+  let falhasSeguidas = 0;
+  let falhaDesde = 0;
+  let avisoDeFalhaEm = 0;
   return new Promise((resolve) => {
     let pronto = false;
     const abrir = async () => {
@@ -164,6 +169,10 @@ async function conectar(config = {}) {
           estadoZap.codigo = undefined;
           if (ultimoCodigoEm) await avisarNoTelegram(config, 'WhatsApp do robô conectado de novo. ✅');
           ultimoCodigoEm = 0;
+          if (avisoDeFalhaEm) await avisarNoTelegram(config, 'WhatsApp do robô voltou a conectar. ✅');
+          falhasSeguidas = 0;
+          falhaDesde = 0;
+          avisoDeFalhaEm = 0;
           sockAtual.sock = sock;
           sockAtual.aberto = true;
           if (!pronto) {
@@ -180,8 +189,17 @@ async function conectar(config = {}) {
             rmSync(PASTA_LOGIN, { recursive: true, force: true });
             setTimeout(abrir, 3000);
           } else {
-            log(`Conexão caiu (código ${codigo ?? '?'}). Reconectando em 5 s…`);
-            setTimeout(abrir, 5000);
+            falhasSeguidas++;
+            if (!falhaDesde) falhaDesde = Date.now();
+            // Até 10 falhas seguidas: 5 s. Depois a espera dobra a cada 10 falhas, até 5 minutos.
+            const espera = falhasSeguidas <= 10 ? 5 : Math.min(300, 5 * 2 ** Math.floor(falhasSeguidas / 10));
+            log(`Conexão caiu (código ${codigo ?? '?'}). Reconectando em ${espera} s…`);
+            if (falhasSeguidas >= 10 && Date.now() - avisoDeFalhaEm > 6 * 3_600_000) {
+              avisoDeFalhaEm = Date.now();
+              const minutos = Math.round((Date.now() - falhaDesde) / 60_000);
+              await avisarNoTelegram(config, `⚠️ O WhatsApp do robô não conecta há ${minutos} min (erro ${codigo ?? '?'}, ${falhasSeguidas} tentativas). As ofertas não estão indo para o WhatsApp. Se for erro 405, a biblioteca do WhatsApp (baileys) precisa de atualização.`);
+            }
+            setTimeout(abrir, espera * 1000);
           }
         }
       });
