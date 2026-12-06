@@ -25,6 +25,8 @@ export const COMANDOS_DO_MENU = [
   { command: 'menu', description: 'Abrir o menu com botões' },
   { command: 'temas', description: 'Ver os temas' },
   { command: 'status', description: 'Como o robô está' },
+  { command: 'corrigir', description: 'Atualizar e reiniciar o enviador do WhatsApp' },
+  { command: 'codigo', description: 'Gerar código para reconectar o WhatsApp' },
   { command: 'ajuda', description: 'Lista de comandos' },
 ];
 
@@ -35,7 +37,7 @@ export function menuPrincipal() {
   };
 }
 
-const AJUDA = ['Comandos do robô:', '/menu — abre o menu com botões', '/temas — lista os temas', '/tema vestidos — liga o tema HOJE', '/tema vestidos sexta — liga TODA sexta', '/tema desligar — desliga o tema', '/novotema calcas calça, jeans, legging — cria um tema', '/apagartema calcas — apaga um tema criado', '/status — como o robô está', '', 'O menu responde na hora; mudanças de tema valem na rodada seguinte do robô (até 30 min).'].join('\n');
+const AJUDA = ['Comandos do robô:', '/menu — abre o menu com botões', '/temas — lista os temas', '/tema vestidos — liga o tema HOJE', '/tema vestidos sexta — liga TODA sexta', '/tema desligar — desliga o tema', '/novotema calcas calça, jeans, legging — cria um tema', '/apagartema calcas — apaga um tema criado', '/status — como o robô está', '/whatsapp — estado do WhatsApp', '/corrigir — atualiza e reinicia o enviador (pede confirmação)', '/codigo — gera um código para reconectar o WhatsApp (pede confirmação)', '', 'O menu responde na hora; mudanças de tema valem na rodada seguinte do robô (até 30 min).'].join('\n');
 
 /** O estado que o robô publica no site (comandos.json): temas disponíveis e o tema de hoje. Sem ele, vale a lista de fábrica. */
 export function estadoOuPadrao(estado) {
@@ -64,7 +66,11 @@ export function respostaDeNavegacao(dado, estadoBruto, zap) {
   const [acao = '', a = ''] = String(dado).split(':');
   if (acao === 'menu') return menuPrincipal();
   if (acao === 'ajuda') return { texto: AJUDA, teclado: [[VOLTAR]] };
-  if (acao === 'whatsapp') return { texto: textoDoWhatsapp(zap), teclado: [[botao('🔄 Atualizar', 'whatsapp')], [VOLTAR]] };
+  if (acao === 'whatsapp') return { texto: textoDoWhatsapp(zap), teclado: [[botao('🔄 Atualizar', 'whatsapp'), botao('🔧 Corrigir', 'corrigir')], [botao('🔗 Gerar código de conexão', 'codigo')], [VOLTAR]] };
+  // Código de conexão: o WhatsApp do robô precisa estar DESCONECTADO (se estiver conectado, o enviador recusa e avisa).
+  if (acao === 'codigo') return { texto: '🔗 Gerar código de conexão\n\nUse só se o WhatsApp do robô estiver desconectado (🔌 WhatsApp mostra ❌). Vou guardar a sessão atual, reiniciar e mandar aqui um código de 8 letras (cerca de 1 minuto). No celular do robô: WhatsApp → Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone, e digite o código.\n\nConfirma?', teclado: [[botao('✅ Sim, gerar o código', 'codigo:sim')], [VOLTAR]] };
+  // Pede confirmação antes: reiniciar derruba o WhatsApp por cerca de 1 minuto.
+  if (acao === 'corrigir') return { texto: '🔧 Corrigir o WhatsApp\n\nVou buscar a versão mais nova do enviador no GitHub e reiniciar (leva cerca de 1 minuto; o WhatsApp fica fora do ar nesse tempo). Quando voltar, aviso aqui.\n\nConfirma?', teclado: [[botao('✅ Sim, corrigir agora', 'corrigir:sim')], [VOLTAR]] };
   if (acao === 'criar') {
     return { texto: '✍️ Para criar um tema, escreva no chat:\n\n/novotema NOME palavra1, palavra2, palavra3\n\nExemplo:\n/novotema calcas calça, jeans, legging\n\nDepois ele aparece aqui em "Tema do dia".', teclado: [[VOLTAR]] };
   }
@@ -81,6 +87,11 @@ export function respostaDeNavegacao(dado, estadoBruto, zap) {
   }
   return undefined;
 }
+
+/** O toque que confirma a correção do enviador (atualizar e reiniciar a VPS). */
+export const ehToqueQueCorrige = (dado) => String(dado) === 'corrigir:sim';
+/** O toque que confirma gerar um código novo de conexão. */
+export const ehToqueQueGeraCodigo = (dado) => String(dado) === 'codigo:sim';
 
 /** Toque que MUDA algo (o robô aplica na próxima rodada): a VPS só confirma o recebimento. */
 export function ehToqueQueMuda(dado) {
@@ -105,6 +116,8 @@ export function respostaDeTexto(texto, estadoBruto, zap) {
   if (comando === '/ajuda') return { tipo: 'navega', texto: AJUDA, teclado: [[VOLTAR]] };
   if (comando === '/status') return { tipo: 'navega', ...respostaDeNavegacao('status', estadoBruto) };
   if (comando === '/whatsapp') return { tipo: 'navega', ...respostaDeNavegacao('whatsapp', estadoBruto, zap) };
+  if (comando === '/codigo') return { tipo: 'navega', ...respostaDeNavegacao('codigo', estadoBruto, zap) };
+  if (comando === '/corrigir') return { tipo: 'navega', ...respostaDeNavegacao('corrigir', estadoBruto, zap) };
   if (comando === '/temas') {
     const estado = estadoOuPadrao(estadoBruto);
     return { tipo: 'navega', texto: ['Temas:', ...estado.temas.map((t) => `• ${t.chave} — ${t.nome}`), '', 'Ligar: /tema NOME   ou   /tema NOME sexta', 'Criar: /novotema NOME palavra1, palavra2, palavra3'].join('\n'), teclado: [[VOLTAR]] };
@@ -119,7 +132,7 @@ export function respostaDeTexto(texto, estadoBruto, zap) {
  * Liga o menu: de poucos em poucos segundos, lê o Telegram (sem confirmar) e responde o que é do dono. `vistosPath` guarda o último
  * update já respondido (para não responder duas vezes, mesmo depois de reiniciar). Nunca lança erro.
  */
-export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, vistosPath, log, fetchFn = fetch, intervaloMs = 4000 }) {
+export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, corrigir, gerarCodigo, vistosPath, log, fetchFn = fetch, intervaloMs = 4000 }) {
   if (!token || !/^-?\d{5,}$/.test(String(chat))) return () => undefined;
   const dono = String(chat);
   const base = `https://api.telegram.org/bot${token}`;
@@ -160,6 +173,18 @@ export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, vistosPath, 
           const doDono = cb.message?.chat?.type === 'private' && String(cb.message.chat.id) === dono && String(cb.from?.id) === dono;
           if (!doDono || !cb.data) continue;
           await chamar('answerCallbackQuery', { callback_query_id: cb.id });
+          if (ehToqueQueCorrige(cb.data) || ehToqueQueGeraCodigo(cb.data)) {
+            const acao = ehToqueQueCorrige(cb.data) ? corrigir : gerarCodigo;
+            // Só o dono chega aqui. A resposta vai antes de reiniciar; "corrigir" devolve o texto e agenda o reinício.
+            let texto = '🔧 Corrigindo… (isto só funciona na VPS)';
+            try {
+              texto = (await acao?.()) ?? texto;
+            } catch (e) {
+              texto = '❌ Não consegui corrigir: ' + String(e?.message ?? e).slice(0, 120);
+            }
+            await chamar('sendMessage', { chat_id: dono, text: texto, reply_markup: { inline_keyboard: [[VOLTAR]] } });
+            continue;
+          }
           const res = ehToqueQueMuda(cb.data) ? respostaDeRecebido(cb.data) : respostaDeNavegacao(cb.data, await lerEstado(), estadoDoWhatsapp?.());
           if (!res) continue;
           const editou = await chamar('editMessageText', { chat_id: dono, message_id: cb.message.message_id, text: res.texto, reply_markup: { inline_keyboard: res.teclado } });

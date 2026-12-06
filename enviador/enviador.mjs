@@ -3,7 +3,7 @@
 // Uso: node enviador.mjs            (fica rodando e enviando)
 //      node enviador.mjs listar     (mostra seus grupos e os códigos deles)
 import { execFile } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -53,6 +53,59 @@ async function procurarAtualizacao() {
   } catch (e) {
     log(`Não consegui atualizar sozinho (${e.message.split('\n')[0]}). Sigo com a versão atual; tento de novo mais tarde.`);
   }
+}
+
+/**
+ * "Corrigir" pelo Telegram (menu da VPS, só o dono): busca a main no GitHub, avança a pasta, reinstala as dependências se o package.json
+ * mudou e agenda o reinício (o systemd religa em 30 s). Devolve o texto que o menu manda ao dono antes de reiniciar.
+ */
+async function corrigirAgora() {
+  const raiz = join(aqui, '..');
+  if (!process.env.INVOCATION_ID || !existsSync(join(raiz, '.git'))) return 'Isto só funciona na VPS (serviço do systemd).';
+  let versao = '';
+  let detalhe = '';
+  try {
+    await executar('git', ['fetch', '--depth=1', 'origin', 'main'], raiz);
+    const atual = await executar('git', ['rev-parse', 'HEAD'], raiz);
+    const nova = await executar('git', ['rev-parse', 'FETCH_HEAD'], raiz);
+    versao = nova.slice(0, 7);
+    if (atual !== nova) {
+      const pacoteMudou = (await executar('git', ['diff', '--name-only', atual, nova], raiz)).split('\n').includes('enviador/package.json');
+      await executar('git', ['reset', '--keep', 'FETCH_HEAD'], raiz);
+      if (pacoteMudou) await executar('npm', ['install', '--omit=dev', '--no-audit', '--no-fund'], aqui);
+      detalhe = 'Atualizei para a versão ' + versao + ' do GitHub.';
+    } else {
+      detalhe = 'Já estava na versão mais nova (' + versao + ').';
+    }
+  } catch (err) {
+    detalhe = 'Não consegui atualizar (' + String(err.message).split('\n')[0].slice(0, 100) + '); reinicio mesmo assim.';
+  }
+  try {
+    writeFileSync(join(PASTA_DE_DADOS, 'corrigido.json'), JSON.stringify({ em: Date.now(), versao }));
+  } catch {
+    // sem o marcador, só não vem o aviso de "voltei"
+  }
+  log('Correção pedida pelo Telegram: ' + detalhe + ' Reiniciando…');
+  setTimeout(() => process.exit(0), 5000);
+  return '🔧 ' + detalhe + '\nEstou reiniciando agora (cerca de 1 minuto). Quando o WhatsApp conectar, aviso aqui.';
+}
+
+/**
+ * "Gerar código de conexão" pelo Telegram (só o dono): guarda a sessão atual numa pasta de reserva e reinicia. Sem sessão, o enviador
+ * pede o código de 8 letras ao WhatsApp e manda no Telegram (conexão por número). Recusa se o WhatsApp já está conectado.
+ */
+async function gerarCodigoAgora(config) {
+  if (!process.env.INVOCATION_ID) return 'Isto só funciona na VPS (serviço do systemd).';
+  if (sockAtual.aberto) return 'O WhatsApp já está conectado ✅. Não precisa de código. (Se o envio estiver travado, use 🔧 Corrigir.)';
+  if (!String(config.numero ?? '').replace(/\D/g, '')) return 'Falta o "numero" do robô no config.json da VPS: sem ele não dá para gerar o código.';
+  try {
+    if (existsSync(PASTA_LOGIN)) renameSync(PASTA_LOGIN, PASTA_LOGIN + '.reserva-' + Date.now());
+  } catch (err) {
+    return '❌ Não consegui guardar a sessão atual (' + String(err.message).slice(0, 80) + '). Nada foi mudado.';
+  }
+  log('Código de conexão pedido pelo Telegram: sessão guardada, reiniciando…');
+  setTimeout(() => process.exit(0), 5000);
+  return '🔗 Guardei a sessão antiga e estou reiniciando (cerca de 1 minuto). O código de 8 letras chega aqui; digite no celular do robô: WhatsApp → Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone.';
 }
 
 function lerConfig() {
@@ -170,6 +223,17 @@ async function conectar(config = {}) {
           if (ultimoCodigoEm) await avisarNoTelegram(config, 'WhatsApp do robô conectado de novo. ✅');
           ultimoCodigoEm = 0;
           if (avisoDeFalhaEm) await avisarNoTelegram(config, 'WhatsApp do robô voltou a conectar. ✅');
+          // Depois de uma correção pedida pelo Telegram: avisa que o enviador voltou.
+          try {
+            const marcador = join(PASTA_DE_DADOS, 'corrigido.json');
+            if (existsSync(marcador)) {
+              const c = JSON.parse(readFileSync(marcador, 'utf8'));
+              rmSync(marcador, { force: true });
+              if (Date.now() - Number(c.em) < 15 * 60_000) await avisarNoTelegram(config, '✅ Enviador reiniciado' + (c.versao ? ' (versão ' + c.versao + ')' : '') + ' e WhatsApp conectado.');
+            }
+          } catch {
+            // o aviso é só um extra
+          }
           falhasSeguidas = 0;
           falhaDesde = 0;
           avisoDeFalhaEm = 0;
@@ -585,7 +649,7 @@ async function rodar() {
   log(`Pronto. Deixe este serviço rodando. Ctrl+C para parar.`);
   // Menu do Telegram respondido na hora (só liga com "telegram" no config.json). Isolado: se falhar, o WhatsApp segue normal.
   import('./menu-telegram.mjs')
-    .then((m) => m.iniciar({ token: config.telegram?.token, chat: config.telegram?.chat, urlDoSite: config.urlDoSite, estadoDoWhatsapp: () => ({ aberto: sockAtual.aberto, ...estadoZap }), vistosPath: join(PASTA_DE_DADOS, 'telegram-vistos.json'), log }))
+    .then((m) => m.iniciar({ token: config.telegram?.token, chat: config.telegram?.chat, urlDoSite: config.urlDoSite, estadoDoWhatsapp: () => ({ aberto: sockAtual.aberto, ...estadoZap }), corrigir: corrigirAgora, gerarCodigo: () => gerarCodigoAgora(config), vistosPath: join(PASTA_DE_DADOS, 'telegram-vistos.json'), log }))
     .catch((e) => log(`Menu do Telegram não ligou (${e.message}). O envio do WhatsApp segue normal.`));
 
   await ligarEspelho(config, sock);

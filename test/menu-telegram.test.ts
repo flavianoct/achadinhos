@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { lerComandosDoTelegram } from '../src/comandos.ts';
 import { Banco } from '../src/db.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
-import { ehToqueQueMuda, iniciar, menuPrincipal, respostaDeNavegacao, respostaDeRecebido, respostaDeTexto } from '../enviador/menu-telegram.mjs';
+import { ehToqueQueCorrige, ehToqueQueGeraCodigo, ehToqueQueMuda, iniciar, menuPrincipal, respostaDeNavegacao, respostaDeRecebido, respostaDeTexto } from '../enviador/menu-telegram.mjs';
 
 const sexta = new Date('2026-11-06T15:00:00-03:00');
 
@@ -90,4 +90,26 @@ test('menu da VPS: botão do WhatsApp mostra conectado, desconectado e o código
   assert.match(textoDoWhatsapp(undefined), /indisponível/);
   assert.match(respostaDeTexto('/whatsapp', undefined, { aberto: true, ultimoEnvioEm: 0 }).texto, /conectado/);
   assert.match(respostaDeNavegacao('whatsapp', undefined, { aberto: false, ultimoEnvioEm: 0 }).texto, /desconectado/);
+});
+
+test('menu da VPS: corrigir pede confirmação antes, e só o toque de confirmação reinicia', () => {
+  const pedido = respostaDeTexto('/corrigir', undefined);
+  assert.equal(pedido.tipo, 'navega');
+  assert.deepEqual(pedido.teclado.flat().map((b: any) => b.callback_data), ['corrigir:sim', 'menu']);
+  assert.equal(ehToqueQueCorrige('corrigir'), false, 'abrir a tela não reinicia');
+  assert.equal(ehToqueQueCorrige('corrigir:sim'), true);
+  assert.equal(ehToqueQueMuda('corrigir:sim'), false);
+  assert.ok(respostaDeNavegacao('whatsapp', undefined, { aberto: false }).teclado.flat().some((b: any) => b.callback_data === 'corrigir'));
+  assert.ok(respostaDeNavegacao('corrigir', undefined).teclado.flat().every((b: any) => Buffer.byteLength(b.callback_data) <= 64));
+});
+
+test('menu da VPS: o código de conexão também pede confirmação, e o menu do WhatsApp oferece os dois botões', () => {
+  const pedido = respostaDeTexto('/codigo', undefined);
+  assert.equal(pedido.tipo, 'navega');
+  assert.deepEqual(pedido.teclado.flat().map((b: any) => b.callback_data), ['codigo:sim', 'menu']);
+  assert.equal(ehToqueQueGeraCodigo('codigo'), false, 'abrir a tela não gera nada');
+  assert.equal(ehToqueQueGeraCodigo('codigo:sim'), true);
+  assert.equal(ehToqueQueCorrige('codigo:sim'), false);
+  const zap = respostaDeNavegacao('whatsapp', undefined, { aberto: false }).teclado.flat().map((b: any) => b.callback_data);
+  assert.ok(zap.includes('corrigir') && zap.includes('codigo'));
 });
