@@ -699,6 +699,51 @@ ${texto(640, 668, 30, MARCA.branco, 'ACESSE O BLOG')}`;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="${FONTE}">\n${corpo}\n</svg>`;
 }
 
+/** Uma oferta no banner da página da bio: foto (data URI), preço já formatado e, se houver, o "de" e o desconto. */
+export interface ItemDoBannerDaBio {
+  foto?: string;
+  preco: string;
+  de?: string;
+  desconto?: number;
+}
+
+/**
+ * Banner da mensagem "perdeu alguma oferta hoje?" que leva à página da bio (e prévia do link da página): a pergunta, quantas ofertas
+ * saíram nas últimas 24 horas e até 4 delas de verdade, com foto, preço e desconto. Refeito a cada rodada (1280x720).
+ */
+export function svgDoBannerDaBio(itens: ItemDoBannerDaBio[], total: number): string {
+  const lista = itens.slice(0, 4);
+  const w = 272, h = 318, gap = 22, y = 262;
+  const x0 = (1280 - (lista.length * w + Math.max(0, lista.length - 1) * gap)) / 2;
+  const cartoes = lista
+    .map((it, i) => {
+      const x = Math.round(x0 + i * (w + gap));
+      const foto = it.foto && /^data:image\/(png|jpe?g);base64,/.test(it.foto)
+        ? `<image href="${it.foto}" x="${x + 16}" y="${y + 14}" width="${w - 32}" height="176" preserveAspectRatio="xMidYMid meet" clip-path="url(#c${i})"/>`
+        : '';
+      const desconto = it.desconto && it.desconto >= 5
+        ? `<rect x="${x + w - 98}" y="${y + 12}" width="86" height="40" rx="20" fill="${MARCA.vermelho}"/>${texto(x + w - 55, y + 41, 26, MARCA.branco, `-${Math.round(it.desconto)}%`)}`
+        : '';
+      return `<clipPath id="c${i}"><rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="188" rx="14"/></clipPath>
+<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="#17171B" stroke="#2E2E36" stroke-width="2"/>
+<rect x="${x + 10}" y="${y + 10}" width="${w - 20}" height="188" rx="14" fill="#ffffff"/>
+${foto}
+${desconto}
+${it.de ? `${texto(x + w / 2, y + 236, 24, MARCA.suave, `de ${it.de}`)}<line x1="${x + w / 2 - it.de.length * 6.5 - 14}" y1="${y + 228}" x2="${x + w / 2 + it.de.length * 6.5 + 14}" y2="${y + 228}" stroke="${MARCA.vermelho}" stroke-width="3"/>` : ''}
+${texto(x + w / 2, y + (it.de ? 290 : 272), 46, MARCA.amarelo, it.preco)}`;
+    })
+    .join('\n');
+  const contagem = total > 0 ? `${total} ${total === 1 ? 'OFERTA SAIU' : 'OFERTAS SAÍRAM'} NAS ÚLTIMAS 24 HORAS` : 'AS OFERTAS DE HOJE EM UMA PÁGINA SÓ';
+  const corpo = `${fundo(1280, 720)}
+${marca(640, 76, 30, 'centro')}
+<text x="640" y="160" font-size="66" font-weight="700" text-anchor="middle" fill="${MARCA.branco}">PERDEU ALGUMA <tspan fill="${MARCA.amarelo}">OFERTA HOJE?</tspan></text>
+${texto(640, 226, 36, MARCA.amarelo, contagem)}
+${cartoes}
+<rect x="370" y="616" width="540" height="70" rx="35" fill="${MARCA.vermelho}"/>
+${texto(640, 663, 32, MARCA.branco, 'VEJA TODAS NA PÁGINA')}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" font-family="${FONTE}">\n${corpo}\n</svg>`;
+}
+
 // ───────────────────────── Story "O que você perdeu ontem" (1080x1920) ─────────────────────────
 
 export interface DadosDoQueVocePerdeu {
