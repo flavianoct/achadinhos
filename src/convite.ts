@@ -23,7 +23,7 @@ export interface Convite {
    * whatsappGrupo: grupo do WhatsApp, convida para os dois.
    */
   textos: { telegram: string; whatsappCanal: string; whatsappGrupo: string };
-  /** Só no convite do blog: o banner (endereço público) e o endereço do blog, para o Telegram mandar foto com botão. */
+  /** Só no convite do blog: o banner (endereço público) e o endereço da página da bio, para o Telegram mandar foto com botão. */
   imagem?: string;
   blogUrl?: string;
 }
@@ -31,6 +31,14 @@ export interface Convite {
 /** O banner da mensagem do blog: PNG do repositório (marca/blog, gerado por `npm run banner-blog`), que o Telegram e o enviador baixam do GitHub. */
 export function urlDoBannerDoBlog(repositorio: string = process.env.GITHUB_REPOSITORY || 'flavianoct/achadinhos'): string {
   return `https://raw.githubusercontent.com/${repositorio}/main/marca/blog/blog-ofertas.png`;
+}
+
+/**
+ * O banner que o robô refaz a cada rodada na pasta do blog (bio-ofertas.png): as ofertas de verdade das últimas 24 horas, com foto e preço.
+ * `versao` muda o endereço a cada convite, para o Telegram e o WhatsApp não reaproveitarem uma imagem antiga guardada.
+ */
+export function urlDoBannerDaBio(config: Config, versao: number): string {
+  return /^https:\/\//.test(config.blog.url) ? `${config.blog.url.replace(/\/+$/, '')}/bio-ofertas.png?v=${versao}` : '';
 }
 
 /** Onde o convite aparece. */
@@ -124,7 +132,7 @@ export function conviteDaBioAgora(config: Config, criadoEm: number): Convite | u
   const texto = textoDoBlog(config, Math.floor(criadoEm / 60_000), hora, 'bio');
   if (!texto) return undefined;
   const dia = diaDe(new Date(criadoEm));
-  return { id: `convite:agora:${criadoEm}`, dia, numero: -1, criadoEm, textos: { telegram: '', whatsappCanal: texto, whatsappGrupo: texto }, imagem: urlDoBannerDoBlog(), blogUrl: config.blog.url };
+  return { id: `convite:agora:${criadoEm}`, dia, numero: -1, criadoEm, textos: { telegram: '', whatsappCanal: texto, whatsappGrupo: texto }, imagem: urlDoBannerDaBio(config, criadoEm), blogUrl: linkDaBio(config) };
 }
 
 /** Bom dia, boa tarde ou boa noite, pela hora de Brasília. */
@@ -229,18 +237,17 @@ export function convitesDeHoje(config: Config, agora: Date): Convite[] {
     if (agora.getTime() < criadoEm || agora.getTime() >= criadoEm + HORAS_DE_VALIDADE_DO_CONVITE * 3_600_000) return;
     const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
     const variante = ordem[numero % ordem.length]!;
-    const doBlog = config.convite.tipo === 'blog' ? textoDoBlog(config, variante, hora) : '';
-    // No WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas); no Telegram, ao blog.
-    const daBio = doBlog ? textoDoBlog(config, variante, hora, 'bio') : '';
+    // No Telegram e no WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas).
+    const doBlog = config.convite.tipo === 'blog' ? textoDoBlog(config, variante, hora, 'bio') : '';
     const textos = doBlog
-      ? { telegram: doBlog, whatsappCanal: daBio, whatsappGrupo: daBio }
+      ? { telegram: doBlog, whatsappCanal: doBlog, whatsappGrupo: doBlog }
       : {
           telegram: textoDoConvite(config, variante, hora, 'telegram'),
           whatsappCanal: textoDoConvite(config, variante, hora, 'whatsapp-canal'),
           whatsappGrupo: textoDoConvite(config, variante, hora, 'whatsapp-grupo'),
         };
     if (!textos.telegram && !textos.whatsappCanal) return;
-    lista.push({ id: `convite:${dia}:${numero}`, dia, numero, criadoEm, textos, ...(doBlog ? { imagem: urlDoBannerDoBlog(), blogUrl: config.blog.url } : {}) });
+    lista.push({ id: `convite:${dia}:${numero}`, dia, numero, criadoEm, textos, ...(doBlog ? { imagem: urlDoBannerDaBio(config, criadoEm), blogUrl: linkDaBio(config) } : {}) });
   });
   return lista;
 }

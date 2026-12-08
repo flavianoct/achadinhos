@@ -164,6 +164,11 @@ export function paginaDaBio(ofertas: OfertaAvaliada[], config: Config, agora: Da
 <link rel="icon" href="${ICONE}">
 ${FONTES}
 <title>${esc(nome)}: ofertas de hoje</title>
+${blog ? `<meta property="og:title" content="${esc(`${nome}: todas as ofertas das últimas 24 horas`)}">
+<meta property="og:description" content="${esc(`${ofertas.length} ofertas com preço, em páginas e com busca.`)}">
+<meta property="og:image" content="${esc(`${blog}${ARQUIVO_DO_BANNER_DA_BIO}?v=${Math.floor(agora.getTime() / 3_600_000)}`)}">
+<meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
+<meta name="twitter:card" content="summary_large_image">` : ''}
 <style>
 :root{color-scheme:dark;--fundo:#0E0E10;--bg:#0E0E10;--card:#17171B;--tx:#fff;--mut:#A9A9B3;--bd:#2A2A31;--cor:#FFD60A;--cor2:#FFD60A;--ok:#4cd694;--okbg:#10281e;--lar:#FFD60A;--tg:#2AABEE}
 ${estiloDaMarca()}
@@ -289,6 +294,50 @@ ${porNumero.script}
 </body>
 </html>
 `;
+}
+
+/** Nome do banner da página da bio, refeito a cada rodada na pasta do blog (vai na mensagem "perdeu alguma oferta?" e na prévia do link). */
+export const ARQUIVO_DO_BANNER_DA_BIO = 'bio-ofertas.png';
+
+/**
+ * Grava blog/bio-ofertas.png: a pergunta, quantas ofertas saíram nas últimas 24 horas e as 4 de maior desconto, com foto e preço.
+ * Devolve false se o conversor de imagens faltar (a mensagem então usa o banner fixo).
+ */
+export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Date): Promise<boolean> {
+  if (!config.blog.ativo) return false;
+  const { renderizarPng, imagemParaPng, descontoParaArte } = await import('./social.ts');
+  const { svgDoBannerDaBio } = await import('./moldes.ts');
+  const total = ofertasDaBio(banco, agora).length;
+  const vistos = new Set<string>();
+  const candidatos: Array<{ o: OfertaAvaliada; foto: string }> = [];
+  for (const l of banco.socialRecentes(HORAS_DA_BIO, MAXIMO_NA_BIO * 3, agora)) {
+    if (!l.imagem) continue;
+    let o: OfertaAvaliada;
+    try {
+      o = JSON.parse(l.dados) as OfertaAvaliada;
+    } catch {
+      continue;
+    }
+    const id = `${o.loja}:${o.idProduto}`;
+    if (vistos.has(id) || !https(o.link)) continue;
+    vistos.add(id);
+    candidatos.push({ o, foto: l.imagem });
+  }
+  // As de maior desconto chamam mais atenção; em empate, a mais recente (a lista já vem da mais nova para a mais antiga). Desconto com
+  // preço "de" inflado (o histórico prova que nunca custou aquilo) e acima de 80% (quase sempre "de" de fantasia) não contam.
+  const escolhidas = candidatos
+    .map((c, i) => ({ ...c, i, d: c.o.precoOriginal && c.o.precoOriginal > c.o.preco && descontoParaArte(c.o) <= 80 ? descontoParaArte(c.o) : 0 }))
+    .sort((a, b) => b.d - a.d || a.i - b.i)
+    .slice(0, 4);
+  const itens = [];
+  for (const c of escolhidas) {
+    itens.push({ foto: await imagemParaPng(c.foto), preco: formatarPreco(c.o.preco), de: c.d ? formatarPreco(c.o.precoOriginal!) : undefined, desconto: c.d || undefined });
+  }
+  const png = await renderizarPng(svgDoBannerDaBio(itens, total), 1280);
+  if (!png) return false;
+  mkdirSync(config.blog.pasta, { recursive: true });
+  writeFileSync(join(config.blog.pasta, ARQUIVO_DO_BANNER_DA_BIO), png);
+  return true;
 }
 
 /** Grava blog/bio.html. Devolve quantas ofertas entraram. */

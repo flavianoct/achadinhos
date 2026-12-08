@@ -126,3 +126,15 @@ test('bio: a ordem é número, atalhos dos canais, busca e ofertas; o grupo e o 
   assert.ok(ordem.every((p) => p > 0), String(ordem));
   assert.deepEqual(ordem, [...ordem].sort((a, b) => a - b));
 });
+
+test('bio: banner com a contagem e as ofertas de maior desconto (sem "de" inflado), e prévia do link apontando para ele', async () => {
+  const { svgDoBannerDaBio } = await import('../src/moldes.ts');
+  const svg = svgDoBannerDaBio([{ foto: 'data:image/jpeg;base64,AAAA', preco: 'R$ 69,99', de: 'R$ 299,00', desconto: 77 }, { preco: 'R$ 16,99' }], 137);
+  assert.match(svg, /137 OFERTAS SAÍRAM NAS ÚLTIMAS 24 HORAS/);
+  assert.match(svg, /-77%/);
+  assert.equal(svg.split('<image ').length - 1, 1, 'só a oferta com foto leva imagem');
+  assert.ok(!svgDoBannerDaBio([{ foto: 'javascript:x', preco: 'R$ 1,00' }], 1).includes('<image'), 'só data URI de imagem entra');
+  assert.match(svgDoBannerDaBio([], 1), /1 OFERTA SAIU/);
+  const h = paginaDaBio([oferta], config, new Date('2026-10-03T15:00:00Z'));
+  assert.match(h, /<meta property="og:image" content="https:\/\/flavianoct\.github\.io\/achadinhos\/bio-ofertas\.png\?v=\d+">/);
+});

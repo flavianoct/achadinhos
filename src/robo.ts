@@ -218,7 +218,13 @@ export class Robo {
         // Convite do blog: banner com a mensagem inteira (com o link escrito) na legenda e o botão "Ver as ofertas de hoje". Sem foto ou sem botão, vai o texto de sempre.
         if (convite.imagem && convite.blogUrl && this.publicador.publicarAviso) {
           const legenda = escaparHtml(convite.textos.telegram);
-          await this.publicador.publicarAviso({ texto: legenda, botao: '🌐 Ver as ofertas de hoje', url: convite.blogUrl, imagem: convite.imagem });
+          try {
+            await this.publicador.publicarAviso({ texto: legenda, botao: '🌐 Ver todas as ofertas de hoje', url: convite.blogUrl, imagem: convite.imagem });
+          } catch (e) {
+            // O banner ainda não publicado (ou fora do ar) não pode segurar o convite: vai o texto, com o link escrito.
+            this.log(`banner do convite falhou (${(e as Error).message}); postando só o texto.`);
+            await this.publicador.publicarTexto(convite.textos.telegram);
+          }
         } else await this.publicador.publicarTexto(convite.textos.telegram);
       } catch (e) {
         this.log(`ERRO ao postar o convite: ${(e as Error).message}`);

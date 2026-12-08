@@ -14,7 +14,7 @@ import { gravarQuiz, prepararQuiz } from './quiz.ts';
 import { copiarReelsAgendados } from './agendados.ts';
 import { gravarReel, prepararReel } from './reel.ts';
 import { comentaQueroAtivo, gravarPngs, prepararSocial } from './social.ts';
-import { gravarBio } from './bio.ts';
+import { gravarBannerDaBio, gravarBio } from './bio.ts';
 import { avisosNoTelegram, previaDeCampanhas } from './avisos-telegram.ts';
 import { enviarCandidatosDeCupom } from './cupons-aprovacao.ts';
 import { lerComandosDoTelegram } from './comandos.ts';
@@ -297,6 +297,7 @@ async function modoNuvem(): Promise<void> {
     }
     publicarControle(robo.banco, robo.config, rodada, new Date());
     const naBio = gravarBio(robo.banco, robo.config, new Date());
+    if (!(await gravarBannerDaBio(robo.banco, robo.config, new Date()).catch(() => false)) && robo.config.blog.ativo) dizer('- Aviso: não consegui gerar o banner da página da bio (bio-ofertas.png).');
     if (robo.config.blog.url) dizer(`- Página do link da bio: ${robo.config.blog.url}/bio.html (${naBio} ofertas).`);
     if (artes) dizer(`- Redes sociais: ${artes} artes de Story novas.`);
     if (robo.config.whatsapp.ativo) dizer(`- WhatsApp: ${robo.banco.mensagensDoWhatsapp(12, new Date()).length} mensagens na fila do enviador.`);
