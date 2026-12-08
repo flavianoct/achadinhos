@@ -70,7 +70,13 @@ export function montarMensagem(o: OfertaAvaliada): string {
 export function rodapeDoWhatsapp(config: Config): string {
   if (!config.whatsapp.rodape) return '';
   const curto = (l: string) => l.replace(/^https:\/\/(www\.)?/, '');
+  // Todos os lugares onde dá para acompanhar, um por linha (link sozinho na linha é o que o WhatsApp deixa tocável).
+  const destinos = [config.blog.whatsappLink, ...config.whatsapp.destinos].filter((d) => /^https:\/\//i.test(d ?? ''));
+  const canal = destinos.find((d) => /whatsapp\.com\/channel\//i.test(d));
+  const grupo = destinos.find((d) => /chat\.whatsapp\.com\//i.test(d));
   const linhas: string[] = [];
+  if (canal) linhas.push(`📢 Canal do WhatsApp: ${curto(canal)}`);
+  if (grupo) linhas.push(`👥 Grupo do WhatsApp: ${curto(grupo)}`);
   if (config.blog.telegramLink) linhas.push(`✈️ Telegram: ${curto(config.blog.telegramLink)}`);
   if (config.blog.instagramLink) linhas.push(`📸 Instagram: ${curto(config.blog.instagramLink)}`);
   return linhas.length ? `Quer seguir também?\n${linhas.join('\n')}` : '';

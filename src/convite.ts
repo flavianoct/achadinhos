@@ -216,6 +216,12 @@ export function linhasDosNichos(config: Config, variante: number): string[] {
   return linhas;
 }
 
+/** No misto: o convite nº `numero` (de `total` no dia) é dos que chamam para os canais? Os `canal` ficam espalhados, nunca no 1º. */
+export function ehConviteDeCanal(numero: number, total: number, canal: number): boolean {
+  const c = Math.min(canal, Math.max(0, total - 1));
+  return Array.from({ length: c }, (_, k) => Math.floor(((k + 1) * total) / (c + 1))).includes(numero);
+}
+
 /** Os horários sorteados do dia (ms), um em cada faixa igual do horário de postagem, com pelo menos 1 hora de folga nas pontas. */
 export function horariosDosConvites(config: Config, dia: string): number[] {
   const n = Math.min(MAXIMO_DE_CONVITES_POR_DIA, Math.max(0, config.convite.porDia));
@@ -246,8 +252,8 @@ export function convitesDeHoje(config: Config, agora: Date): Convite[] {
     const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
     const variante = ordem[numero % ordem.length]!;
     // No Telegram e no WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas).
-    // misto: o 1º convite do dia leva à página da bio, o 2º convida para os outros canais, e assim por diante.
-    const tipo = config.convite.tipo === 'misto' ? (numero % 2 === 0 ? 'blog' : 'canal') : config.convite.tipo;
+    // misto: CONVITES_CANAL_POR_DIA dos convites chamam para os outros canais, espalhados no dia; os outros levam à página da bio.
+    const tipo = config.convite.tipo === 'misto' ? (ehConviteDeCanal(numero, horarios.length, config.convite.canalPorDia) ? 'canal' : 'blog') : config.convite.tipo;
     const doBlog = tipo === 'blog' ? textoDoBlog(config, variante, hora, 'bio') : '';
     const textos = doBlog
       ? { telegram: doBlog, whatsappCanal: doBlog, whatsappGrupo: doBlog }

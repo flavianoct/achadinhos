@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { convitesDeHoje, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
+import { convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
 import { textoParaDestino } from '../enviador/logica.mjs';
 import { lerConfig } from '../src/config.ts';
@@ -95,10 +95,10 @@ test('convite: só aparece na hora sorteada e até 3 horas depois; desligado nã
   assert.equal(new Set(textos).size, 3);
 });
 
-test('rodapé: cada oferta do WhatsApp termina com duas linhas curtas (Telegram e Instagram), depois do link da oferta', () => {
+test('rodapé: cada oferta do WhatsApp termina com os lugares para seguir (canal, grupo, Telegram e Instagram), depois do link da oferta', () => {
   const o: OfertaAvaliada = { loja: 'shopee', idProduto: '1', titulo: 'Produto', preco: 10, link: 'https://s.shopee.com.br/x', categoria: 'casa', pontos: 1 };
   const config = lerConfig(base);
-  assert.equal(rodapeDoWhatsapp(config), 'Quer seguir também?\n✈️ Telegram: t.me/canal\n📸 Instagram: instagram.com/perfil/');
+  assert.equal(rodapeDoWhatsapp(config), `Quer seguir também?\n📢 Canal do WhatsApp: ${canal.replace('https://', '')}\n👥 Grupo do WhatsApp: ${grupo.replace('https://', '')}\n✈️ Telegram: t.me/canal\n📸 Instagram: instagram.com/perfil/`);
   const msg = montarMensagemWhatsapp(o, rodapeDoWhatsapp(config));
   assert.ok(msg.trimEnd().endsWith('📸 Instagram: instagram.com/perfil/'), 'o rodapé fica no fim');
   assert.ok(msg.indexOf('https://s.shopee.com.br/x') < msg.indexOf('Quer seguir também?'), 'o link da oferta vem primeiro (a prévia do link usa o primeiro)');
@@ -239,7 +239,10 @@ test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a mensagem leva o nº da oferta logo
 });
 
 test('convite misto: alterna página da bio e convite aos canais; o grupo entra como opção no Telegram e no canal do WhatsApp', () => {
-  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3' });
+  assert.deepEqual([0, 1, 2, 3, 4].filter((n) => ehConviteDeCanal(n, 5, 2)), [1, 3], '5 no dia, 2 de canal: bio, canais, bio, canais, bio');
+  assert.deepEqual([0, 1, 2].filter((n) => ehConviteDeCanal(n, 3, 1)), [1]);
+  assert.deepEqual([0].filter((n) => ehConviteDeCanal(n, 1, 2)), [], 'com 1 só, é a bio');
+  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3', CONVITES_CANAL_POR_DIA: '1' });
   assert.equal(linkDoGrupo(config), grupo);
   const horarios = horariosDosConvites(config, DIA);
   const convites = horarios.map((h) => convitesDeHoje(config, new Date(h + 60_000)).at(-1)!);
