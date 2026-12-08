@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { convitesDeHoje, horariosDosConvites, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
+import { convitesDeHoje, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
 import { textoParaDestino } from '../enviador/logica.mjs';
 import { lerConfig } from '../src/config.ts';
@@ -236,4 +236,17 @@ test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a mensagem leva o nº da oferta logo
   assert.equal(linhas[0], '🔥 *Fone Bluetooth*', 'o título continua na 1ª linha (prévia do link)');
   assert.equal(linhas[1], '🏷️ Oferta nº 247');
   assert.ok(!montarMensagemWhatsapp(o).includes('Oferta nº'), 'sem número, nada muda');
+});
+
+test('convite misto: alterna página da bio e convite aos canais; o grupo entra como opção no Telegram e no canal do WhatsApp', () => {
+  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3' });
+  assert.equal(linkDoGrupo(config), grupo);
+  const horarios = horariosDosConvites(config, DIA);
+  const convites = horarios.map((h) => convitesDeHoje(config, new Date(h + 60_000)).at(-1)!);
+  assert.ok(convites[0]!.textos.telegram.includes('/bio.html') && convites[2]!.textos.telegram.includes('/bio.html'), '1º e 3º levam à bio');
+  const canais = convites[1]!;
+  assert.ok(!canais.textos.telegram.includes('/bio.html') && !canais.imagem, '2º convida para os canais, só texto');
+  assert.ok(canais.textos.telegram.includes(canal) && canais.textos.telegram.includes(`👥 Prefere grupo?`) && canais.textos.telegram.includes(grupo), 'Telegram: canal do WhatsApp e o grupo');
+  assert.ok(canais.textos.whatsappCanal.includes('t.me/canal') && canais.textos.whatsappCanal.includes(grupo), 'canal do WhatsApp: Telegram e o grupo');
+  assert.ok(!canais.textos.whatsappGrupo.includes('Prefere grupo'), 'o grupo não convida para ele mesmo');
 });
