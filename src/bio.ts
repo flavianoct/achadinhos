@@ -7,10 +7,10 @@ import type { OfertaAvaliada } from './types.ts';
 import { formatarPreco } from './mensagem.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo } from './marca.ts';
 
-/** Quantas horas para trás a página "link da bio" olha, e quantas ofertas mostra no máximo. */
-export const HORAS_DA_BIO = 48;
-/** Quantas ofertas a página guarda (para a busca achar mais) e quantas aparecem antes de alguém digitar. */
-export const MAXIMO_NA_BIO = 60;
+/** Quantas horas para trás a página "link da bio" olha: TODAS as ofertas postadas nesse tempo entram, em páginas. */
+export const HORAS_DA_BIO = 24;
+/** Teto de segurança de ofertas na página (o dia normal fica bem abaixo disso) e quantas aparecem em cada página. */
+export const MAXIMO_NA_BIO = 600;
 export const MOSTRAR_NA_BIO = 12;
 
 const NOME_DA_LOJA: Record<string, string> = { shopee: 'Shopee', mercadolivre: 'Mercado Livre', amazon: 'Amazon' };
@@ -28,11 +28,11 @@ function https(url: string | undefined): string | undefined {
   return url && /^https:\/\//i.test(url) ? url : undefined;
 }
 
-/** Ofertas postadas nas últimas horas, sem repetir produto, as mais recentes primeiro. */
-export function ofertasDaBio(banco: Banco, agora: Date): OfertaAvaliada[] {
+/** Ofertas postadas nas últimas `horas`, sem repetir produto, as mais recentes primeiro (no máximo `maximo`). */
+export function ofertasDaBio(banco: Banco, agora: Date, horas = HORAS_DA_BIO, maximo = MAXIMO_NA_BIO): OfertaAvaliada[] {
   const vistos = new Set<string>();
   const lista: OfertaAvaliada[] = [];
-  for (const l of banco.socialRecentes(HORAS_DA_BIO, 200, agora)) {
+  for (const l of banco.socialRecentes(horas, maximo * 3, agora)) {
     let o: OfertaAvaliada;
     try {
       o = JSON.parse(l.dados) as OfertaAvaliada;
@@ -45,7 +45,7 @@ export function ofertasDaBio(banco: Banco, agora: Date): OfertaAvaliada[] {
     lista.push(o);
   }
   // As mais recentes primeiro (a lista já chega do mais novo para o mais antigo): a página muda a cada rodada e mostra o que acabou de sair.
-  return lista.slice(0, MAXIMO_NA_BIO);
+  return lista.slice(0, maximo);
 }
 
 export interface OfertaNumerada {
@@ -192,6 +192,8 @@ ul{list-style:none;margin:0;padding:0}
 .extra{display:none}.achou .extra{display:flex}.escondido,.achou .escondido{display:none}
 .semresultado{background:var(--card);border:1px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-size:14px}.semresultado.escondido{display:none}.semresultado a{color:var(--cor2);font-weight:700}
 .vazio{text-align:center;color:var(--mut)}
+.total{color:var(--mut);font-weight:600}
+.paginas{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:6px 0 4px}.paginas button{font:inherit;font-weight:800;font-size:15px;min-width:42px;height:42px;padding:0 10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}.paginas button[aria-current="page"]{background:var(--cor);border-color:var(--cor);color:#0E0E10}.paginas button:disabled{opacity:.35;cursor:default}.paginas .ret{color:var(--mut);padding:0 2px}.paginas .pag-info{flex-basis:100%;text-align:center;color:var(--mut);font-size:13px;margin:2px 0 0}
 .num{display:inline-block;background:var(--cor2);color:#0E0E10;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;margin:0 0 6px}.numero{background:var(--cor2);color:#0E0E10;border-radius:20px;padding:18px 14px;margin:0 0 18px;box-shadow:0 10px 30px rgba(255,214,10,.25)}.numero label{display:block;font-size:17px;line-height:1.35;text-align:center;margin:0 0 12px}.numero label strong{display:block;font-size:22px;font-weight:800}.numero input{width:100%;font:inherit;font-size:30px;font-weight:800;text-align:center;padding:14px;border-radius:14px;border:4px solid #0E0E10;background:#fff;color:#0E0E10}.numero input::placeholder{font-size:17px;font-weight:600;color:#6b6b75}.numero input:focus{outline:4px solid #fff}.numero .oferta .ver{background:#FFD60A}.numero .oferta{margin:12px 0 0}.numero .nao{color:#0E0E10;font-weight:700;text-align:center;margin:10px 0 0;font-size:14px}
 #achou .oferta .titulo{color:#fff}
 .nota{color:var(--mut);font-size:12px;text-align:center;margin-top:22px}
@@ -208,11 +210,12 @@ ul{list-style:none;margin:0;padding:0}
     ${atalhos}
   </nav>` : ''}
   ${cartoes ? buscador : ''}
-  <h2>Ofertas em destaque</h2>
+  <h2>${cartoes ? `Todas as ofertas das últimas 24 horas <span class="total">(${ofertas.length})</span>` : 'Ofertas de hoje'}</h2>
   ${cartoes ? `<ul id="lista">
 ${cartoes}
 </ul>` : vazio}
   ${cartoes ? semResultado : ''}
+  ${cartoes ? `<nav class="paginas" id="paginas" aria-label="Páginas de ofertas" hidden></nav>` : ''}
   ${rodape ? `<div class="fim">
     ${rodape}
   </div>` : ''}
@@ -221,22 +224,66 @@ ${cartoes}
 ${porNumero.script}
 <script>
 (function(){
-  var q=document.getElementById('q'),lista=document.getElementById('lista'),box=document.getElementById('busca');
+  var q=document.getElementById('q'),lista=document.getElementById('lista'),box=document.getElementById('busca'),nav=document.getElementById('paginas');
   if(!q||!lista)return;
   box.hidden=false;
+  var POR=${MOSTRAR_NA_BIO},pagina=1;
   var info=document.getElementById('info'),nada=document.getElementById('nada'),itens=[].slice.call(lista.children);
+  // Com JavaScript, quem decide o que aparece é a paginação: sai a classe "extra" (que, sem JavaScript, deixa só a 1ª página à mostra).
+  itens.forEach(function(li){li.classList.remove('extra');});
   function limpar(s){return s.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();}
-  function filtrar(){
-    var termos=limpar(q.value).split(/\\s+/).filter(Boolean),achados=0;
-    lista.className=termos.length?'achou':'';
+  function botao(texto,destino,atual,rotulo){
+    var b=document.createElement('button');b.type='button';b.textContent=texto;
+    if(rotulo)b.setAttribute('aria-label',rotulo);
+    if(atual)b.setAttribute('aria-current','page');
+    if(destino===null)b.disabled=true;else b.addEventListener('click',function(){ir(destino);});
+    return b;
+  }
+  function numeros(total){
+    var lista=[1],ini=Math.max(2,pagina-1),fim=Math.min(total-1,pagina+1);
+    if(pagina<=3)fim=Math.min(total-1,4);
+    if(pagina>=total-2)ini=Math.max(2,total-3);
+    // "…" só quando pula 2 ou mais páginas; se pula uma só, mostra o número dela.
+    if(ini===3)ini=2;else if(ini>3)lista.push(0);
+    if(fim===total-2)fim=total-1;
+    for(var i=ini;i<=fim;i++)lista.push(i);
+    if(fim<total-1)lista.push(0);
+    if(total>1)lista.push(total);
+    return lista;
+  }
+  function mostrar(){
+    var termos=limpar(q.value).split(/\\s+/).filter(Boolean),achados=[];
     itens.forEach(function(li){
       var ok=termos.every(function(t){return (li.getAttribute('data-b')||'').indexOf(t)>-1;});
-      li.classList.toggle('escondido',!ok);if(ok)achados++;
+      if(ok)achados.push(li);
     });
-    nada.classList.toggle('escondido',!(termos.length&&!achados));
-    info.textContent=termos.length&&achados?achados+(achados===1?' oferta encontrada':' ofertas encontradas'):'';
+    var total=Math.max(1,Math.ceil(achados.length/POR));
+    if(pagina>total)pagina=total;
+    var de=(pagina-1)*POR,ate=de+POR;
+    itens.forEach(function(li){li.classList.add('escondido');});
+    achados.forEach(function(li,i){if(i>=de&&i<ate)li.classList.remove('escondido');});
+    nada.classList.toggle('escondido',!(termos.length&&!achados.length));
+    info.textContent=termos.length&&achados.length?achados.length+(achados.length===1?' oferta encontrada':' ofertas encontradas'):'';
+    if(!nav)return;
+    nav.textContent='';
+    nav.hidden=total<2;
+    if(total<2)return;
+    nav.appendChild(botao('‹',pagina>1?pagina-1:null,false,'Página anterior'));
+    numeros(total).forEach(function(n){
+      if(n===0){var r=document.createElement('span');r.className='ret';r.textContent='…';nav.appendChild(r);}
+      else nav.appendChild(botao(String(n),n,n===pagina,'Página '+n));
+    });
+    nav.appendChild(botao('Próxima ›',pagina<total?pagina+1:null,false,'Próxima página'));
+    var p=document.createElement('p');p.className='pag-info';
+    p.textContent='Página '+pagina+' de '+total+' · ofertas '+(de+1)+' a '+Math.min(ate,achados.length)+' de '+achados.length;
+    nav.appendChild(p);
   }
-  q.addEventListener('input',filtrar);
+  function ir(n){
+    pagina=n;mostrar();
+    if(lista.scrollIntoView)lista.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  q.addEventListener('input',function(){pagina=1;mostrar();});
+  mostrar();
 })();
 </script>
 </body>

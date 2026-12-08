@@ -8,7 +8,7 @@ import { geralAceita } from './rotas.ts';
 import type { Banco } from './db.ts';
 import type { ResumoDaColeta } from './pipeline.ts';
 import type { ResumoDoInstagram } from './instagram.ts';
-import { convitesDeHoje } from './convite.ts';
+import { HORAS_DE_VALIDADE_DO_CONVITE, conviteDaBioAgora, convitesDeHoje } from './convite.ts';
 import { atualizarRodape } from './mensagem.ts';
 import { conteudoSocialRecente } from './social.ts';
 
@@ -175,11 +175,18 @@ export function montarWhatsapp(config: Config, mensagens: unknown[], agora: Date
  * Grava na pasta do blog o que o painel e o enviador do WhatsApp leem:
  * status.json, whatsapp.json e painel.html. Tudo público e sem segredos.
  */
-export function publicarControle(banco: Banco, config: Config, dados: DadosDaRodada, agora: Date, repo = process.env.GITHUB_REPOSITORY ?? ''): void {
+export function publicarControle(banco: Banco, config: Config, dados: DadosDaRodada, agora: Date, repo = process.env.GITHUB_REPOSITORY ?? '', pedidoAgora = process.env.CONVITE_AGORA === '1'): void {
   const pasta = config.blog.pasta;
   mkdirSync(pasta, { recursive: true });
   const status = montarStatus(banco, config, dados, agora, repo);
   const convites = config.whatsapp.ativo ? convitesDeHoje(config, agora) : [];
+  // "Mandar agora" (Run workflow com convite_agora): guarda a hora do pedido no banco, e o convite fica na fila até o enviador pegar.
+  if (pedidoAgora) banco.salvarTexto('convite:agora', String(agora.getTime()), agora);
+  const pedidoEm = Number(banco.textoSalvo('convite:agora', 1, agora));
+  if (config.whatsapp.ativo && pedidoEm && agora.getTime() - pedidoEm < HORAS_DE_VALIDADE_DO_CONVITE * 3_600_000) {
+    const avulso = conviteDaBioAgora(config, pedidoEm);
+    if (avulso) convites.push(avulso);
+  }
   const mensagens = config.whatsapp.ativo
     ? [
         ...banco.mensagensDoWhatsapp(HORAS_DO_WHATSAPP, agora).map((m) => ({ id: m.chave, criadoEm: m.criadoEm, loja: m.loja, categoria: m.categoria, soNicho: m.soNicho || undefined, texto: atualizarRodape(m.texto, config), imagem: m.imagem, link: m.link })),

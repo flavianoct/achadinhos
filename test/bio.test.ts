@@ -38,30 +38,46 @@ test('config: BLOG_INSTAGRAM aceita @, nome ou endereço https e rejeita o resto
   assert.equal(lerConfig({}).blog.instagramLink, '');
 });
 
-test('bio: busca no aparelho filtra por produto sem acento, guarda até 60 ofertas e mostra só 12 antes de digitar', async () => {
+test('bio: mostra todas as ofertas em páginas de 12, com busca sem acento sobre todas e botões de página', async () => {
   const muitas = Array.from({ length: 70 }, (_, i) => ({ ...oferta, idProduto: `MLB${i}`, titulo: i === 40 ? 'Tênis Corrida Masculino' : `Produto ${i}` }));
-  const h = paginaDaBio(muitas.slice(0, 60), config, new Date());
-  assert.equal(h.split('<li class="oferta').length - 1, 60);
-  assert.equal(h.split('class="oferta extra"').length - 1, 48, 'só 12 aparecem antes de digitar');
+  const h = paginaDaBio(muitas, config, new Date());
+  assert.equal(h.split('<li class="oferta').length - 1, 70, 'todas as ofertas entram na página');
+  assert.equal(h.split('class="oferta extra"').length - 1, 58, 'sem JavaScript, só a 1ª página aparece');
+  assert.match(h, /Todas as ofertas das últimas 24 horas <span class="total">\(70\)/);
+  assert.match(h, /id="paginas"/);
   assert.match(h, /id="q" type="search"/);
   assert.match(h, /data-b="[^"]*tenis corrida masculino[^"]*"/, 'texto de busca sem acento');
   assert.match(h, /split\(\/\\s\+\/\)/, 'o JavaScript da página mantém as barras do regex');
   assert.match(h, /\\u0300-\\u036f/);
   assert.match(h, /id="nada"[^>]*>Não achei esse produto/);
 
-  // Executa o script da página de verdade, com um DOM mínimo, para garantir que a busca filtra.
-  const js = /<script>([\s\S]*?)<\/script>/.exec(h)![1]!;
-  const itens = [...h.matchAll(/<li class="oferta[^"]*" data-b="([^"]*)"/g)].map((m) => ({ b: m[1]!, escondido: false, classList: { toggle(_: string, v: boolean) { this.parent.escondido = v; }, parent: null as any }, getAttribute(n: string) { return n === 'data-b' ? this.b : null; } }));
-  for (const it of itens) it.classList.parent = it;
-  const el: Record<string, any> = { q: { value: '', addEventListener(_: string, fn: () => void) { this.fn = fn; } }, lista: { children: itens, className: '' }, busca: { hidden: true }, info: { textContent: '' }, nada: { classList: { v: true, toggle(_: string, v: boolean) { this.v = v; } } } };
-  new Function('document', js)({ getElementById: (id: string) => ({ q: el.q, lista: el.lista, busca: el.busca, info: el.info, nada: el.nada })[id] });
+  // Executa o script da página de verdade, com um DOM mínimo, para garantir a paginação e a busca.
+  const js = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((x) => x.includes("getElementById('paginas')"))!;
+  const classes = () => { const c = new Set<string>(); return { add: (x: string) => c.add(x), remove: (x: string) => c.delete(x), contains: (x: string) => c.has(x), toggle: (x: string, v: boolean) => (v ? c.add(x) : c.delete(x)) }; };
+  const itens = [...h.matchAll(/<li class="oferta[^"]*" data-b="([^"]*)"/g)].map((m) => ({ b: m[1]!, classList: classes(), getAttribute(n: string) { return n === 'data-b' ? this.b : null; } }));
+  const novo = (tag: string): any => ({ tag, textContent: '', attrs: {} as Record<string, string>, setAttribute(k: string, v: string) { this.attrs[k] = v; }, addEventListener(_: string, fn: () => void) { this.fn = fn; } });
+  const nav = { hidden: true, filhos: [] as any[], set textContent(_: string) { this.filhos = []; }, appendChild(e: any) { this.filhos.push(e); } };
+  const el: Record<string, any> = { q: { value: '', addEventListener(_: string, fn: () => void) { this.fn = fn; } }, lista: { children: itens }, busca: { hidden: true }, info: { textContent: '' }, nada: { classList: classes() }, paginas: nav };
+  new Function('document', js)({ getElementById: (id: string) => el[id === 'n' ? '' : id], createElement: novo });
+  const visiveis = () => itens.filter((i) => !i.classList.contains('escondido')).map((i) => i.b);
+  assert.equal(visiveis().length, 12, '12 por página');
+  assert.equal(visiveis()[0], 'produto 0 mercado livre');
+  assert.equal(nav.hidden, false);
+  assert.deepEqual(nav.filhos.filter((b) => b.tag === 'button').map((b) => b.textContent), ['‹', '1', '2', '3', '4', '5', '6', 'Próxima ›'], '70 ofertas = 6 páginas');
+  assert.match(nav.filhos.at(-1).textContent, /Página 1 de 6 · ofertas 1 a 12 de 70/);
+  nav.filhos.find((b) => b.textContent === 'Próxima ›').fn();
+  assert.equal(visiveis()[0], 'produto 12 mercado livre', 'a próxima página mostra as seguintes');
+  nav.filhos.find((b) => b.textContent === '6').fn();
+  assert.equal(visiveis().length, 10, 'a última página tem o resto');
+  assert.match(nav.filhos.at(-1).textContent, /Página 6 de 6 · ofertas 61 a 70 de 70/);
   el.q.value = 'TENIS';
   el.q.fn();
-  assert.equal(itens.filter((i) => !i.escondido).length, 1, 'acha o tênis digitando sem acento e em maiúsculas');
+  assert.deepEqual(visiveis(), ['tenis corrida masculino mercado livre'], 'a busca procura em todas as páginas, sem acento');
+  assert.equal(nav.hidden, true, 'um resultado só: sem botões de página');
   assert.equal(el.info.textContent, '1 oferta encontrada');
   el.q.value = 'geladeira';
   el.q.fn();
-  assert.equal(el.nada.classList.v, false, 'sem resultado mostra a mensagem com o blog e o Telegram');
+  assert.equal(el.nada.classList.contains('escondido'), false, 'sem resultado mostra a mensagem com o blog e o Telegram');
 });
 test('whatsapp: BLOG_WHATSAPP só aceita endereço https do WhatsApp; a bio mostra o botão e o blog os links', async () => {
   const canal = 'https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W';

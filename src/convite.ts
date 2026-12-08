@@ -85,12 +85,46 @@ const FRASES_DO_BLOG: Array<{ emoji: string; frase: string; chamada: string }> =
   { emoji: '🔥', frase: 'Entrou depois e quer ver o que já saiu? Todas as ofertas de hoje ficam no blog.', chamada: 'Abra e confira:' },
 ];
 
-/** O texto "veja no blog o que já saiu hoje". Vazio quando o blog não tem endereço público (https). */
-export function textoDoBlog(config: Config, variante: number, hora: number): string {
-  const link = config.blog.url;
+/**
+ * A mesma mensagem, mas levando à página do link da bio (bio.html): lá estão TODAS as ofertas das últimas 24 horas, em páginas, com busca.
+ * É a que vai ao WhatsApp (canal e grupo), a pedido do dono; o Telegram continua levando ao blog.
+ */
+const FRASES_DA_BIO: Array<{ emoji: string; frase: string; chamada: string }> = [
+  { emoji: '🛒', frase: 'Perdeu alguma oferta hoje? Veja tudo o que saiu nas últimas 24 horas.', chamada: 'Acesse e veja todas:' },
+  { emoji: '👀', frase: 'Quer saber quais ofertas já saíram hoje?', chamada: 'Estão todas aqui:' },
+  { emoji: '🔎', frase: 'Chegou agora e não sabe o que perdeu? Todas as ofertas de hoje estão numa página só, com busca.', chamada: 'Confira:' },
+  { emoji: '📋', frase: 'Quer ver todas as ofertas do dia de uma vez só?', chamada: 'Acesse aqui:' },
+  { emoji: '⏪', frase: 'Passou batido? Veja tudo o que já saiu hoje, sem rolar a conversa.', chamada: 'Veja aqui:' },
+  { emoji: '🔥', frase: 'Entrou depois e quer ver o que já saiu? Todas as ofertas das últimas 24 horas estão aqui.', chamada: 'Abra e confira:' },
+];
+
+/** Endereço da página do link da bio (bio.html), dentro do blog. Vazio quando o blog não tem endereço público (https). */
+export function linkDaBio(config: Config): string {
+  return /^https:\/\//.test(config.blog.url) ? `${config.blog.url.replace(/\/+$/, '')}/bio.html` : '';
+}
+
+/**
+ * O texto "veja o que já saiu hoje". `destino` 'blog' leva à página inicial do blog; 'bio' leva à bio.html (todas as ofertas das últimas
+ * 24 horas). Vazio quando o blog não tem endereço público (https).
+ */
+export function textoDoBlog(config: Config, variante: number, hora: number, destino: 'blog' | 'bio' = 'blog'): string {
+  const link = destino === 'bio' ? linkDaBio(config) : config.blog.url;
   if (!/^https:\/\//.test(link)) return '';
-  const v = FRASES_DO_BLOG[((variante % FRASES_DO_BLOG.length) + FRASES_DO_BLOG.length) % FRASES_DO_BLOG.length]!;
+  const frases = destino === 'bio' ? FRASES_DA_BIO : FRASES_DO_BLOG;
+  const v = frases[((variante % frases.length) + frases.length) % frases.length]!;
   return [`${saudacaoDaHora(hora)}! ${v.emoji} ${v.frase}`, '', `👇 ${v.chamada}`, `🌐 ${link}`].join('\n');
+}
+
+/**
+ * O "Perdeu alguma oferta hoje?" pedido na hora (botão "Run workflow" com convite_agora): só no WhatsApp, levando à página da bio.
+ * O id leva a hora do pedido, então o enviador manda uma vez só. Vazio quando o blog não tem endereço público.
+ */
+export function conviteDaBioAgora(config: Config, criadoEm: number): Convite | undefined {
+  const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
+  const texto = textoDoBlog(config, Math.floor(criadoEm / 60_000), hora, 'bio');
+  if (!texto) return undefined;
+  const dia = diaDe(new Date(criadoEm));
+  return { id: `convite:agora:${criadoEm}`, dia, numero: -1, criadoEm, textos: { telegram: '', whatsappCanal: texto, whatsappGrupo: texto }, imagem: urlDoBannerDoBlog(), blogUrl: config.blog.url };
 }
 
 /** Bom dia, boa tarde ou boa noite, pela hora de Brasília. */
@@ -196,8 +230,10 @@ export function convitesDeHoje(config: Config, agora: Date): Convite[] {
     const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
     const variante = ordem[numero % ordem.length]!;
     const doBlog = config.convite.tipo === 'blog' ? textoDoBlog(config, variante, hora) : '';
+    // No WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas); no Telegram, ao blog.
+    const daBio = doBlog ? textoDoBlog(config, variante, hora, 'bio') : '';
     const textos = doBlog
-      ? { telegram: doBlog, whatsappCanal: doBlog, whatsappGrupo: doBlog }
+      ? { telegram: doBlog, whatsappCanal: daBio, whatsappGrupo: daBio }
       : {
           telegram: textoDoConvite(config, variante, hora, 'telegram'),
           whatsappCanal: textoDoConvite(config, variante, hora, 'whatsapp-canal'),

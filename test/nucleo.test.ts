@@ -638,3 +638,13 @@ test('pipeline: teto da loja (LOJA_TETO) não para o canal quando a fila só tem
   assert.equal((await postarProxima(pub, banco, comTeto, AGORA)).postou, true);
   assert.equal(pub.enviados.at(-1), 'M1');
 });
+
+test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a oferta postada leva o mesmo nº da página da bio', async () => {
+  const cfg = lerConfig({ PARECIDOS_HORAS: '0', TELEGRAM_CHAT_ID: '-1001234567890', WHATSAPP_ROTAS: `pet=${GRUPO_PET}`, HORA_INICIO: '8', HORA_FIM: '22', PONTOS_MINIMOS: '0', INSTAGRAM_CODIGO_NA_BIO: '1' });
+  const banco = new Banco(':memory:');
+  banco.enfileirar(naFila('P1', 'Cama para Cachorro Pet Gama', 'pet', 50), AGORA);
+  assert.equal((await postarProxima(new PublicadorFalso(), banco, cfg, AGORA)).postou, true);
+  const [m] = banco.mensagensDoWhatsapp(1, AGORA);
+  const n = banco.ofertasNumeradas().find((o) => o.link === m!.link)?.numero;
+  assert.ok(n && m!.texto.split('\n')[1] === `🏷️ Oferta nº ${n}`, m!.texto);
+});
