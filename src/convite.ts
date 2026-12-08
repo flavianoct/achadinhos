@@ -177,7 +177,15 @@ export function textoDoConvite(config: Config, variante: number, hora: number, l
   if (links.length === 0) return '';
   const v = VARIANTES[((variante % VARIANTES.length) + VARIANTES.length) % VARIANTES.length]!;
   const nichos = linhasDosNichos(config, variante);
-  return [`${saudacaoDaHora(hora)}! ${v.emoji} ${v.frase}`, v.vantagem, '', `👇 ${v.chamada}`, ...links.map((l) => `${l.emoji} ${l.rotulo}: ${l.link}`), ...(nichos.length ? ['', ...nichos] : [])].join('\n');
+  // No canal do Telegram e no canal do WhatsApp, o grupo entra como opção para quem gosta de grupo (no próprio grupo, não).
+  const grupo = lugar === 'telegram' || lugar === 'whatsapp-canal' ? linkDoGrupo(config) : '';
+  const opcaoDoGrupo = grupo ? ['', `👥 Prefere grupo? Também tem o grupo do WhatsApp, com as mesmas ofertas: ${grupo}`] : [];
+  return [`${saudacaoDaHora(hora)}! ${v.emoji} ${v.frase}`, v.vantagem, '', `👇 ${v.chamada}`, ...links.map((l) => `${l.emoji} ${l.rotulo}: ${l.link}`), ...opcaoDoGrupo, ...(nichos.length ? ['', ...nichos] : [])].join('\n');
+}
+
+/** O link do grupo geral do WhatsApp (o primeiro chat.whatsapp.com de WHATSAPP_DESTINOS ou BLOG_WHATSAPP). Vazio sem grupo. */
+export function linkDoGrupo(config: Config): string {
+  return [...config.whatsapp.destinos, config.blog.whatsappLink].find((d) => /^https:\/\/chat\.whatsapp\.com\//i.test(d ?? '')) ?? '';
 }
 
 /** Frases do convite aos grupos de nicho (o grupo só tem ofertas do nicho). Escolhidas pela variante do convite. */
@@ -238,7 +246,9 @@ export function convitesDeHoje(config: Config, agora: Date): Convite[] {
     const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
     const variante = ordem[numero % ordem.length]!;
     // No Telegram e no WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas).
-    const doBlog = config.convite.tipo === 'blog' ? textoDoBlog(config, variante, hora, 'bio') : '';
+    // misto: o 1º convite do dia leva à página da bio, o 2º convida para os outros canais, e assim por diante.
+    const tipo = config.convite.tipo === 'misto' ? (numero % 2 === 0 ? 'blog' : 'canal') : config.convite.tipo;
+    const doBlog = tipo === 'blog' ? textoDoBlog(config, variante, hora, 'bio') : '';
     const textos = doBlog
       ? { telegram: doBlog, whatsappCanal: doBlog, whatsappGrupo: doBlog }
       : {
