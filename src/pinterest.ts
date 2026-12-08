@@ -177,7 +177,7 @@ const idDe = (o: OfertaAvaliada) => `${o.loja}:${o.idProduto}`;
 
 /** Os produtos de hoje que servem para pin: foto, link, passa no filtro de qualidade e não saiu em outro pin da semana. */
 function produtosDisponiveis(banco: Banco, config: Config, agora: Date, usados: Set<string>, semente: string): OfertaAvaliada[] {
-  const lista = ofertasDaBio(banco, agora).filter((o) => /^https:\/\//i.test(o.imagem ?? '') && passaNoFiltroDoInstagram(o, config.instagram) && !usados.has(idDe(o)));
+  const lista = ofertasDaBio(banco, agora, 48, 60).filter((o) => /^https:\/\//i.test(o.imagem ?? '') && passaNoFiltroDoInstagram(o, config.instagram) && !usados.has(idDe(o)));
   const aleatorio = sorteio(semente);
   return lista
     .map((o) => ({ o, k: aleatorio() }))

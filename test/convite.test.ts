@@ -199,7 +199,11 @@ test('convite do blog (CONVITE_TIPO=blog): "perdeu alguma oferta?" leva ao blog,
   // Os convites do dia usam o texto do blog em todos os lugares; sem CONVITE_TIPO continua o convite aos canais.
   const horario = horariosDosConvites(config, DIA)[0]!;
   const [c] = convitesDeHoje(config, new Date(horario + 60_000));
-  assert.ok(c && c.textos.telegram === c.textos.whatsappGrupo && c.textos.telegram.includes('flavianoct.github.io') && !c.textos.telegram.includes('t.me/canal'));
+  assert.ok(c && c.textos.telegram.includes('https://flavianoct.github.io/achadinhos') && !c.textos.telegram.includes('bio.html') && !c.textos.telegram.includes('t.me/canal'), 'no Telegram leva ao blog');
+  // No WhatsApp (canal e grupo) a mensagem leva à página do link da bio, com todas as ofertas das últimas 24 horas.
+  assert.ok(c!.textos.whatsappGrupo === c!.textos.whatsappCanal && c!.textos.whatsappGrupo.includes('🌐 https://flavianoct.github.io/achadinhos/bio.html'), c!.textos.whatsappGrupo);
+  assert.ok(!/no blog/.test(c!.textos.whatsappGrupo) && !c!.textos.whatsappGrupo.includes('t.me/canal'));
+  assert.equal(new Set(Array.from({ length: 6 }, (_, v) => textoDoBlog(config, v, 9, 'bio'))).size, 6, 'seis frases diferentes também na bio');
   assert.ok(c!.imagem?.endsWith('/marca/blog/blog-ofertas.png') && c!.blogUrl === 'https://flavianoct.github.io/achadinhos', 'leva o banner e o endereço do blog');
   const [antigo] = convitesDeHoje(lerConfig(base), new Date(horario + 60_000));
   assert.ok(antigo && antigo.textos.whatsappGrupo.includes('t.me/canal'));
