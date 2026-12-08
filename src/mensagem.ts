@@ -65,15 +65,18 @@ export function montarMensagem(o: OfertaAvaliada): string {
  */
 /**
  * Rodapé discreto das ofertas do WhatsApp: leva quem está no grupo ou no canal para o Telegram e o Instagram, se quiser seguir também.
- * Duas linhas curtas, depois do link da oferta (a prévia do link continua sendo a do produto). Vazio se nenhum dos dois estiver configurado.
+ * Uma linha curta, depois do link da oferta (a prévia do link continua sendo a do produto). Vazio se nenhum dos dois estiver configurado.
  */
+const MARCA_DO_RODAPE = '📲 Siga também:';
+
 export function rodapeDoWhatsapp(config: Config): string {
   if (!config.whatsapp.rodape) return '';
   const curto = (l: string) => l.replace(/^https:\/\/(www\.)?/, '');
+  // Uma linha só, curta, no fim da oferta: o canal do Telegram e o Instagram (o grupo e o canal do WhatsApp aparecem nos convites).
   const linhas: string[] = [];
-  if (config.blog.telegramLink) linhas.push(`✈️ Telegram: ${curto(config.blog.telegramLink)}`);
-  if (config.blog.instagramLink) linhas.push(`📸 Instagram: ${curto(config.blog.instagramLink)}`);
-  return linhas.length ? `Quer seguir também?\n${linhas.join('\n')}` : '';
+  if (config.blog.telegramLink) linhas.push(`✈️ ${curto(config.blog.telegramLink)}`);
+  if (config.blog.instagramLink) linhas.push(`📸 ${curto(config.blog.instagramLink).replace(/\/+$/, '')}`);
+  return linhas.length ? `${MARCA_DO_RODAPE} ${linhas.join(' · ')}` : '';
 }
 
 /**
@@ -81,7 +84,8 @@ export function rodapeDoWhatsapp(config: Config): string {
  * Assim, se o @ do Instagram ou o canal do Telegram mudar, o que ainda está na fila do WhatsApp sai com o link novo.
  */
 export function atualizarRodape(texto: string, config: Config): string {
-  const i = texto.indexOf('\n\nQuer seguir também?\n');
+  // O rodapé de hoje ou o antigo (várias linhas, "Quer seguir também?"), de mensagens que já estavam na fila.
+  const i = [texto.indexOf(`\n\n${MARCA_DO_RODAPE}`), texto.indexOf('\n\nQuer seguir também?\n')].find((x) => x >= 0) ?? -1;
   if (i < 0) return texto;
   const rodape = rodapeDoWhatsapp(config);
   return rodape ? `${texto.slice(0, i)}\n\n${rodape}` : texto.slice(0, i);
@@ -93,21 +97,23 @@ export function montarMensagemWhatsapp(o: OfertaAvaliada, rodape = '', numero?: 
   const linhas: string[] = [];
   // O título fica na 1ª linha: o enviador usa ela como título da prévia do link.
   linhas.push(`🔥 *${encurtar(o.titulo, 140).replace(/[*_~]/g, '')}*`);
-  if (numero) linhas.push(`🏷️ Oferta nº ${numero}`);
+  const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
+  linhas.push(numero ? `🏷️ Oferta nº ${numero} · ${loja}` : `🏬 ${loja}`);
   linhas.push('');
-  if (o.precoOriginal && o.precoOriginal > o.preco) linhas.push(`~De ${formatarPreco(o.precoOriginal)}~`);
+  // O preço numa linha só, começando com 💰 (o enviador usa essa linha como descrição da prévia do link).
+  const de = o.precoOriginal && o.precoOriginal > o.preco ? `De ~${formatarPreco(o.precoOriginal)}~ por ` : '';
   const selo = o.desconto && o.desconto > 0 ? ` (-${Math.round(o.desconto)}%)` : '';
-  linhas.push(`💰 *Por ${formatarPreco(o.preco)}*${selo}`);
-  if (o.menorPrecoEmDias) linhas.push(`📉 Menor preço em ${o.menorPrecoEmDias} dias`);
-  if (o.freteGratis) linhas.push('🚚 Frete grátis');
+  linhas.push(`💰 ${de}*${formatarPreco(o.preco)}*${selo}`);
+  const extras: string[] = [];
+  if (o.menorPrecoEmDias) extras.push(`📉 Menor preço em ${o.menorPrecoEmDias} dias`);
+  if (o.freteGratis) extras.push('🚚 Frete grátis');
+  if (extras.length) linhas.push(extras.join(' · '));
   const social: string[] = [];
   if (o.nota && o.nota > 0) social.push(`⭐ ${o.nota.toFixed(1).replace('.', ',')}`);
   if (o.vendas && o.vendas > 0) social.push(`${formatarVendas(o.vendas)} vendidos`);
   if (social.length) linhas.push(social.join(' · '));
-  linhas.push(`🏬 ${NOME_DA_LOJA[o.loja] ?? o.loja}`);
   linhas.push('');
-  linhas.push(`👉 ${o.link}`);
-  linhas.push('');
+  linhas.push(`🛒 *Compre aqui:* ${o.link}`);
   linhas.push('_Preço pode mudar a qualquer momento._');
   if (rodape) linhas.push('', rodape);
   return linhas.join('\n');

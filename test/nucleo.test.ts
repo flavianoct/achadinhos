@@ -646,5 +646,5 @@ test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a oferta postada leva o mesmo nº da
   assert.equal((await postarProxima(new PublicadorFalso(), banco, cfg, AGORA)).postou, true);
   const [m] = banco.mensagensDoWhatsapp(1, AGORA);
   const n = banco.ofertasNumeradas().find((o) => o.link === m!.link)?.numero;
-  assert.ok(n && m!.texto.split('\n')[1] === `🏷️ Oferta nº ${n}`, m!.texto);
+  assert.ok(n && m!.texto.split('\n')[1]!.startsWith(`🏷️ Oferta nº ${n} · `), m!.texto);
 });

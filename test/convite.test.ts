@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { convitesDeHoje, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
+import { convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
 import { textoParaDestino } from '../enviador/logica.mjs';
 import { lerConfig } from '../src/config.ts';
@@ -95,17 +95,22 @@ test('convite: só aparece na hora sorteada e até 3 horas depois; desligado nã
   assert.equal(new Set(textos).size, 3);
 });
 
-test('rodapé: cada oferta do WhatsApp termina com duas linhas curtas (Telegram e Instagram), depois do link da oferta', () => {
+test('rodapé: cada oferta do WhatsApp termina com uma linha curta (Telegram e Instagram), depois do link da oferta', () => {
   const o: OfertaAvaliada = { loja: 'shopee', idProduto: '1', titulo: 'Produto', preco: 10, link: 'https://s.shopee.com.br/x', categoria: 'casa', pontos: 1 };
   const config = lerConfig(base);
-  assert.equal(rodapeDoWhatsapp(config), 'Quer seguir também?\n✈️ Telegram: t.me/canal\n📸 Instagram: instagram.com/perfil/');
+  assert.equal(rodapeDoWhatsapp(config), '📲 Siga também: ✈️ t.me/canal · 📸 instagram.com/perfil');
   const msg = montarMensagemWhatsapp(o, rodapeDoWhatsapp(config));
-  assert.ok(msg.trimEnd().endsWith('📸 Instagram: instagram.com/perfil/'), 'o rodapé fica no fim');
-  assert.ok(msg.indexOf('https://s.shopee.com.br/x') < msg.indexOf('Quer seguir também?'), 'o link da oferta vem primeiro (a prévia do link usa o primeiro)');
+  assert.ok(msg.trimEnd().endsWith('📸 instagram.com/perfil'), 'o rodapé fica no fim');
+  assert.ok(msg.indexOf('https://s.shopee.com.br/x') < msg.indexOf('📲 Siga também:'), 'o link da oferta vem primeiro (a prévia do link usa o primeiro)');
   assert.equal(montarMensagemWhatsapp(o), montarMensagemWhatsapp(o, ''), 'sem rodapé a mensagem não muda');
   assert.equal(rodapeDoWhatsapp(lerConfig({ ...base, WHATSAPP_RODAPE: '0' })), '', 'desligável');
   assert.equal(rodapeDoWhatsapp(lerConfig({ HORA_INICIO: '8' })), '', 'sem Telegram nem Instagram configurados não acrescenta nada');
-  assert.equal(rodapeDoWhatsapp(lerConfig({ BLOG_TELEGRAM: 'https://t.me/canal' })), 'Quer seguir também?\n✈️ Telegram: t.me/canal', 'só o que existe');
+  assert.equal(rodapeDoWhatsapp(lerConfig({ BLOG_TELEGRAM: 'https://t.me/canal' })), '📲 Siga também: ✈️ t.me/canal', 'só o que existe');
+});
+test('rodapé: mensagem que já estava na fila com o rodapé antigo (várias linhas) sai com o novo', () => {
+  const o: OfertaAvaliada = { loja: 'shopee', idProduto: '1', titulo: 'Produto', preco: 10, link: 'https://s.shopee.com.br/x', categoria: 'casa', pontos: 1 };
+  const antiga = `${montarMensagemWhatsapp(o)}\n\nQuer seguir também?\n✈️ Telegram: t.me/canal\n📸 Instagram: instagram.com/perfil/`;
+  assert.equal(atualizarRodape(antiga, lerConfig(base)), montarMensagemWhatsapp(o, rodapeDoWhatsapp(lerConfig(base))));
 });
 test('rodapé: mensagem que já estava na fila sai com o link novo do Instagram (a conta mudou de @)', () => {
   const o: OfertaAvaliada = { loja: 'shopee', idProduto: '1', titulo: 'Produto', preco: 10, link: 'https://s.shopee.com.br/x', categoria: 'casa', pontos: 1 };
@@ -113,7 +118,7 @@ test('rodapé: mensagem que já estava na fila sai com o link novo do Instagram 
   const nova = lerConfig({ ...base, BLOG_INSTAGRAM: 'mataprecooficial' });
   const atualizada = atualizarRodape(antiga, nova);
   assert.equal(atualizada, montarMensagemWhatsapp(o, rodapeDoWhatsapp(nova)));
-  assert.ok(atualizada.includes('instagram.com/mataprecooficial/') && !atualizada.includes('nome_antigo'));
+  assert.ok(atualizada.includes('instagram.com/mataprecooficial') && !atualizada.includes('nome_antigo'));
   assert.equal(atualizarRodape(antiga, lerConfig({ ...base, WHATSAPP_RODAPE: '0' })), montarMensagemWhatsapp(o), 'rodapé desligado: sai sem rodapé');
   assert.equal(atualizarRodape(montarMensagemWhatsapp(o), nova), montarMensagemWhatsapp(o), 'mensagem sem rodapé não muda');
 });
@@ -234,12 +239,17 @@ test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a mensagem leva o nº da oferta logo
   const o = { loja: 'shopee', idProduto: '1', titulo: 'Fone Bluetooth', preco: 50, link: 'https://s.shopee.com.br/x', categoria: 'tech', pontos: 1 } as OfertaAvaliada;
   const linhas = montarMensagemWhatsapp(o, '', 247).split('\n');
   assert.equal(linhas[0], '🔥 *Fone Bluetooth*', 'o título continua na 1ª linha (prévia do link)');
-  assert.equal(linhas[1], '🏷️ Oferta nº 247');
-  assert.ok(!montarMensagemWhatsapp(o).includes('Oferta nº'), 'sem número, nada muda');
+  assert.equal(linhas[1], '🏷️ Oferta nº 247 · Shopee');
+  assert.ok(!montarMensagemWhatsapp(o).includes('Oferta nº') && montarMensagemWhatsapp(o).split('\n')[1] === '🏬 Shopee', 'sem número, só a loja');
+  assert.match(montarMensagemWhatsapp({ ...o, precoOriginal: 80, desconto: 37 }), /^💰 De ~R\$ 80,00~ por \*R\$ 50,00\* \(-37%\)$/m, 'o preço numa linha, começando com 💰 (descrição da prévia)');
+  assert.match(montarMensagemWhatsapp(o), /^🛒 \*Compre aqui:\* https:\/\/s\.shopee\.com\.br\/x$/m);
 });
 
 test('convite misto: alterna página da bio e convite aos canais; o grupo entra como opção no Telegram e no canal do WhatsApp', () => {
-  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3' });
+  assert.deepEqual([0, 1, 2, 3, 4].filter((n) => ehConviteDeCanal(n, 5, 2)), [1, 3], '5 no dia, 2 de canal: bio, canais, bio, canais, bio');
+  assert.deepEqual([0, 1, 2].filter((n) => ehConviteDeCanal(n, 3, 1)), [1]);
+  assert.deepEqual([0].filter((n) => ehConviteDeCanal(n, 1, 2)), [], 'com 1 só, é a bio');
+  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3', CONVITES_CANAL_POR_DIA: '1' });
   assert.equal(linkDoGrupo(config), grupo);
   const horarios = horariosDosConvites(config, DIA);
   const convites = horarios.map((h) => convitesDeHoje(config, new Date(h + 60_000)).at(-1)!);
