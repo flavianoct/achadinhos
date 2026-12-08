@@ -208,3 +208,31 @@ test('convite do blog (CONVITE_TIPO=blog): "perdeu alguma oferta?" leva ao blog,
   const [antigo] = convitesDeHoje(lerConfig(base), new Date(horario + 60_000));
   assert.ok(antigo && antigo.textos.whatsappGrupo.includes('t.me/canal'));
 });
+
+test('convite agora (Run workflow com convite_agora): entra na fila do WhatsApp com o link da bio, uma vez só, e sai depois de 3 horas', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'convite-agora-'));
+  const banco = new Banco(':memory:');
+  const config = lerConfig({ ...base, BLOG_PASTA: dir, CONVITE_ATIVO: '0' });
+  const fila = () => (JSON.parse(readFileSync(join(dir, 'whatsapp.json'), 'utf8')).mensagens as Array<{ id: string; textos?: { grupo: string } }>).filter((m) => m.id.startsWith('convite:agora:'));
+  const pedido = noMs('17:35');
+  publicarControle(banco, config, { postados: 0 }, new Date(pedido), 'dono/repo', true);
+  const [m] = fila();
+  assert.ok(m && m.id === `convite:agora:${pedido}`, 'mesmo com CONVITE_ATIVO=0, o pedido entra');
+  assert.match(m!.textos!.grupo, /^Boa tarde! /);
+  assert.ok(m!.textos!.grupo.includes('🌐 https://flavianoct.github.io/achadinhos/bio.html'));
+  // As rodadas seguintes (sem o pedido) mantêm o mesmo id: o enviador manda uma vez só.
+  publicarControle(banco, config, { postados: 0 }, new Date(pedido + 30 * 60_000), 'dono/repo', false);
+  assert.deepEqual(fila().map((x) => x.id), [`convite:agora:${pedido}`]);
+  publicarControle(banco, config, { postados: 0 }, new Date(pedido + 3 * 3_600_000 + 60_000), 'dono/repo', false);
+  assert.equal(fila().length, 0, 'depois de 3 horas sai da fila');
+  publicarControle(new Banco(':memory:'), config, { postados: 0 }, new Date(pedido), 'dono/repo', false);
+  assert.equal(fila().length, 0, 'sem o pedido, nada');
+});
+
+test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a mensagem leva o nº da oferta logo abaixo do título', () => {
+  const o = { loja: 'shopee', idProduto: '1', titulo: 'Fone Bluetooth', preco: 50, link: 'https://s.shopee.com.br/x', categoria: 'tech', pontos: 1 } as OfertaAvaliada;
+  const linhas = montarMensagemWhatsapp(o, '', 247).split('\n');
+  assert.equal(linhas[0], '🔥 *Fone Bluetooth*', 'o título continua na 1ª linha (prévia do link)');
+  assert.equal(linhas[1], '🏷️ Oferta nº 247');
+  assert.ok(!montarMensagemWhatsapp(o).includes('Oferta nº'), 'sem número, nada muda');
+});

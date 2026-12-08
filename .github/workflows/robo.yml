@@ -12,6 +12,11 @@ on:
     - cron: '17,47 9 * * *'
   # Permite rodar na hora pelo botão "Run workflow" da aba Actions.
   workflow_dispatch:
+    inputs:
+      convite_agora:
+        description: 'Mandar agora no WhatsApp o "Perdeu alguma oferta hoje?" com o link da página da bio'
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # guardar o banco de dados no ramo "dados"
@@ -117,6 +122,7 @@ jobs:
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
           PINTEREST_TOKEN: ${{ secrets.PINTEREST_TOKEN }}
           BLOG_URL: ${{ steps.pages.outputs.base_url }}
+          CONVITE_AGORA: ${{ inputs.convite_agora && '1' || '' }}
         run: node --disable-warning=ExperimentalWarning src/index.ts --nuvem
 
       - name: Guardar o banco de dados

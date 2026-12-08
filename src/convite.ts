@@ -115,6 +115,18 @@ export function textoDoBlog(config: Config, variante: number, hora: number, dest
   return [`${saudacaoDaHora(hora)}! ${v.emoji} ${v.frase}`, '', `👇 ${v.chamada}`, `🌐 ${link}`].join('\n');
 }
 
+/**
+ * O "Perdeu alguma oferta hoje?" pedido na hora (botão "Run workflow" com convite_agora): só no WhatsApp, levando à página da bio.
+ * O id leva a hora do pedido, então o enviador manda uma vez só. Vazio quando o blog não tem endereço público.
+ */
+export function conviteDaBioAgora(config: Config, criadoEm: number): Convite | undefined {
+  const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
+  const texto = textoDoBlog(config, Math.floor(criadoEm / 60_000), hora, 'bio');
+  if (!texto) return undefined;
+  const dia = diaDe(new Date(criadoEm));
+  return { id: `convite:agora:${criadoEm}`, dia, numero: -1, criadoEm, textos: { telegram: '', whatsappCanal: texto, whatsappGrupo: texto }, imagem: urlDoBannerDoBlog(), blogUrl: config.blog.url };
+}
+
 /** Bom dia, boa tarde ou boa noite, pela hora de Brasília. */
 export function saudacaoDaHora(hora: number): string {
   if (hora < 12) return 'Bom dia';

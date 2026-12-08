@@ -282,7 +282,11 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
   const cabeNoWhatsapp = soNoGrupoDoNicho || config.whatsapp.porRodada <= 0 || banco.whatsappNosUltimosMinutos(20, agora) < config.whatsapp.porRodada;
   // Com a cota do geral cheia, a mensagem só serve ao grupo do nicho; sem grupo de WhatsApp do nicho, não há para quem mandar.
   const semDestinoNoWhatsapp = geralCheio && !temWhatsappDoNicho(oferta.categoria, config);
-  if (config.whatsapp.ativo && cabeNoWhatsapp && !semDestinoNoWhatsapp) banco.guardarParaWhatsapp(oferta, montarMensagemWhatsapp(oferta, rodapeDoWhatsapp(config)), agora, geralCheio);
+  if (config.whatsapp.ativo && cabeNoWhatsapp && !semDestinoNoWhatsapp) {
+    // Com o número da oferta ligado (INSTAGRAM_CODIGO_NA_BIO), a mensagem leva o mesmo nº dos Reels e da página da bio.
+    const numero = config.instagram.codigoNaBio && /^https:\/\//i.test(oferta.link) ? banco.numeroDaOferta({ titulo: oferta.titulo, link: oferta.link, imagem: oferta.imagem, loja: oferta.loja }, agora) : undefined;
+    banco.guardarParaWhatsapp(oferta, montarMensagemWhatsapp(oferta, rodapeDoWhatsapp(config), numero), agora, geralCheio);
+  }
   if (config.social.ativo) banco.guardarParaSocial(oferta, agora);
   banco.removerDaFila(oferta.loja, oferta.idProduto);
   return { postou: true, oferta, canais, avisos };

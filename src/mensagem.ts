@@ -88,9 +88,12 @@ export function atualizarRodape(texto: string, config: Config): string {
 }
 
 /** `rodape` é o texto extra no fim (veja rodapeDoWhatsapp); vazio = a mensagem não muda. */
-export function montarMensagemWhatsapp(o: OfertaAvaliada, rodape = ''): string {
+/** `numero` é o nº da oferta (o mesmo dos Reels e da página da bio), quando INSTAGRAM_CODIGO_NA_BIO está ligado. */
+export function montarMensagemWhatsapp(o: OfertaAvaliada, rodape = '', numero?: number): string {
   const linhas: string[] = [];
+  // O título fica na 1ª linha: o enviador usa ela como título da prévia do link.
   linhas.push(`🔥 *${encurtar(o.titulo, 140).replace(/[*_~]/g, '')}*`);
+  if (numero) linhas.push(`🏷️ Oferta nº ${numero}`);
   linhas.push('');
   if (o.precoOriginal && o.precoOriginal > o.preco) linhas.push(`~De ${formatarPreco(o.precoOriginal)}~`);
   const selo = o.desconto && o.desconto > 0 ? ` (-${Math.round(o.desconto)}%)` : '';
