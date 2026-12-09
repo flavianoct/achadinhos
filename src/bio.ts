@@ -299,8 +299,39 @@ ${porNumero.script}
 /** Nome do banner da página da bio, refeito a cada rodada na pasta do blog (vai na mensagem "perdeu alguma oferta?" e na prévia do link). */
 export const ARQUIVO_DO_BANNER_DA_BIO = 'bio-ofertas.png';
 
+/** Onde ficam os produtos dos últimos banners (os 16 mais recentes), para o próximo mostrar outros. */
+const CHAVE_DOS_RECENTES_DO_BANNER = 'bio:banner:recentes';
+
+/** Quantas horas para trás o banner procura primeiro: as ofertas mais novas, para ele mudar ao longo do dia. */
+export const HORAS_DO_BANNER = 3;
+
 /**
- * Grava blog/bio-ofertas.png: a pergunta, quantas ofertas saíram nas últimas 24 horas e as 4 de maior desconto, com foto e preço.
+ * As 4 ofertas do banner. Primeiro as das últimas HORAS_DO_BANNER horas (o banner acompanha o que acabou de sair); se faltar, completa
+ * com as do resto do dia. Em cada grupo, as mais chamativas: maior desconto confiável (até 80%; "de" inflado não conta), com um
+ * empurrão para as muito vendidas e bem avaliadas. Nunca duas da mesma categoria enquanto houver opção.
+ */
+export function escolherParaOBanner<T extends { o: OfertaAvaliada; criadoEm: number }>(candidatos: T[], agora: Date, descontoDe: (o: OfertaAvaliada) => number, recentes: string[] = []): Array<T & { d: number }> {
+  // As que apareceram nos últimos banners ficam de fora (se sobrar o bastante): a cada rodada o banner mostra produtos diferentes.
+  const usados = new Set(recentes);
+  const novos = candidatos.filter((c) => !usados.has(`${c.o.loja}:${c.o.idProduto}`));
+  const comNota = (novos.length >= 4 ? novos : candidatos).map((c) => {
+    const d = c.o.precoOriginal && c.o.precoOriginal > c.o.preco && descontoDe(c.o) <= 80 ? descontoDe(c.o) : 0;
+    const pontos = d + (c.o.vendas && c.o.vendas >= 1000 ? 8 : 0) + (c.o.nota && c.o.nota >= 4.7 ? 4 : 0);
+    return { ...c, d, pontos };
+  });
+  const limite = agora.getTime() - HORAS_DO_BANNER * 3_600_000;
+  const ordenar = (lista: typeof comNota) => [...lista].sort((a, b) => b.pontos - a.pontos || b.criadoEm - a.criadoEm);
+  const escolhidas: typeof comNota = [];
+  const categorias = new Set<string>();
+  for (const grupo of [ordenar(comNota.filter((c) => c.criadoEm >= limite)), ordenar(comNota.filter((c) => c.criadoEm < limite))]) {
+    for (const c of grupo) if (escolhidas.length < 4 && !categorias.has(c.o.categoria)) (escolhidas.push(c), categorias.add(c.o.categoria));
+    for (const c of grupo) if (escolhidas.length < 4 && !escolhidas.includes(c)) escolhidas.push(c);
+  }
+  return escolhidas;
+}
+
+/**
+ * Grava blog/bio-ofertas.png: a pergunta, quantas ofertas saíram nas últimas 24 horas e 4 ofertas recentes e chamativas, com foto e preço.
  * Devolve false se o conversor de imagens faltar (a mensagem então usa o banner fixo).
  */
 export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Date): Promise<boolean> {
@@ -309,7 +340,7 @@ export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Dat
   const { svgDoBannerDaBio } = await import('./moldes.ts');
   const total = ofertasDaBio(banco, agora).length;
   const vistos = new Set<string>();
-  const candidatos: Array<{ o: OfertaAvaliada; foto: string }> = [];
+  const candidatos: Array<{ o: OfertaAvaliada; foto: string; criadoEm: number }> = [];
   for (const l of banco.socialRecentes(HORAS_DA_BIO, MAXIMO_NA_BIO * 3, agora)) {
     if (!l.imagem) continue;
     let o: OfertaAvaliada;
@@ -321,14 +352,17 @@ export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Dat
     const id = `${o.loja}:${o.idProduto}`;
     if (vistos.has(id) || !https(o.link)) continue;
     vistos.add(id);
-    candidatos.push({ o, foto: l.imagem });
+    candidatos.push({ o, foto: l.imagem, criadoEm: l.criadoEm });
   }
-  // As de maior desconto chamam mais atenção; em empate, a mais recente (a lista já vem da mais nova para a mais antiga). Desconto com
-  // preço "de" inflado (o histórico prova que nunca custou aquilo) e acima de 80% (quase sempre "de" de fantasia) não contam.
-  const escolhidas = candidatos
-    .map((c, i) => ({ ...c, i, d: c.o.precoOriginal && c.o.precoOriginal > c.o.preco && descontoParaArte(c.o) <= 80 ? descontoParaArte(c.o) : 0 }))
-    .sort((a, b) => b.d - a.d || a.i - b.i)
-    .slice(0, 4);
+  let recentes: string[] = [];
+  try {
+    recentes = JSON.parse(banco.textoSalvo(CHAVE_DOS_RECENTES_DO_BANNER, 1, agora) ?? '[]') as string[];
+  } catch {
+    recentes = [];
+  }
+  const escolhidas = escolherParaOBanner(candidatos, agora, descontoParaArte, recentes);
+  const ids = escolhidas.map((c) => `${c.o.loja}:${c.o.idProduto}`);
+  banco.salvarTexto(CHAVE_DOS_RECENTES_DO_BANNER, JSON.stringify([...ids, ...recentes.filter((r) => !ids.includes(r))].slice(0, 16)), agora);
   const itens = [];
   for (const c of escolhidas) {
     itens.push({ foto: await imagemParaPng(c.foto), preco: formatarPreco(c.o.preco), de: c.d ? formatarPreco(c.o.precoOriginal!) : undefined, desconto: c.d || undefined });
