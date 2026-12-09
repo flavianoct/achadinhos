@@ -448,6 +448,27 @@ test('equilíbrio: com a fila curta, as melhores das fracas entram (o corte nunc
   assert.equal(r2.aprovadas, 0);
 });
 
+test('comissão: SHOPEE_COMISSAO_MIN segura a Shopee de comissão baixa, mas ela volta se a fila ficar curta', async () => {
+  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '7' }).filtro.comissaoMinimaShopee, 0.07, 'aceita em %');
+  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '0.07' }).filtro.comissaoMinimaShopee, 0.07, 'e em fração');
+  assert.equal(lerConfig({}).filtro.comissaoMinimaShopee, 0, 'desligado por padrão');
+  const ofertas = [
+    oferta({ idProduto: 'BAIXA', comissao: 0.03, desconto: 60, nota: 4.9, vendas: 9000 }),
+    oferta({ idProduto: 'ALTA', comissao: 0.12 }),
+    oferta({ idProduto: 'SEM', comissao: undefined }),
+  ];
+  const cfg = lerConfig({ PARECIDOS_HORAS: '0', SHOPEE_COMISSAO_MIN: '7', FILA_MINIMA: '0' });
+  const banco = new Banco(':memory:');
+  const r = await coletar([fonteFixa(ofertas)], banco, cfg, dias(1));
+  assert.deepEqual(banco.itensDaFila(5).map((o) => o.idProduto).sort(), ['ALTA', 'SEM'], 'a de 3% fica de fora, mesmo com pontuação maior');
+  assert.equal(r.reprovadasPorMotivo['comissão abaixo do mínimo'], 1);
+  assert.equal(banco.melhoresProdutos({ horas: 48, limite: 10 }, dias(1)).length, 3, 'continua no blog');
+  // Fila curta: a de comissão baixa entra, o robô nunca para.
+  const curta = new Banco(':memory:');
+  await coletar([fonteFixa([ofertas[0]!])], curta, lerConfig({ PARECIDOS_HORAS: '0', SHOPEE_COMISSAO_MIN: '7', FILA_MINIMA: '1' }), dias(1));
+  assert.equal(curta.tamanhoDaFila(), 1);
+});
+
 test('equilíbrio: com LOJA_PROPORCAO, a loja sem vendas e nota (Mercado Livre) não some da fila cheia de Shopee', async () => {
   // A API do Mercado Livre não informa vendas nem nota: as ofertas dele pontuam menos e ficavam todas abaixo de PONTOS_MINIMOS.
   const ml = (id: string, desconto: number) => oferta({ loja: 'mercadolivre', idProduto: id, titulo: `Cabo HDMI 2.1 ${id}`, desconto, nota: undefined, vendas: undefined, maisVendido: true });
