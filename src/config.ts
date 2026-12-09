@@ -70,6 +70,11 @@ export interface Config {
     reprovarSeJaEsteveMaisBarato: boolean;
     /** Vendas mínimas dos produtos da Shopee, que entra com os mais vendidos do momento (SHOPEE_VENDAS_MINIMAS; padrão: o mesmo de todos). */
     vendasMinimasShopee: number;
+    /**
+     * Comissão mínima da Shopee, em fração (SHOPEE_COMISSAO_MIN=7 ou 0.07 = 7%). Abaixo dela a oferta não entra direto na fila: fica com as
+     * "fracas", que só entram quando a fila fica curta (FILA_MINIMA), então o robô nunca para por falta de oferta. 0 desliga.
+     */
+    comissaoMinimaShopee: number;
     /** Produto com nota a partir daqui passa mesmo com poucas vendas (NOTA_ALTA; padrão 4,8): produto caro vende pouco e pode ser ótimo. */
     notaAlta: number;
     /** Vendas mínimas (só como prova de que o produto é real) para quem tem nota alta (VENDAS_MINIMAS_NOTA_ALTA; padrão 150). */
@@ -242,6 +247,12 @@ function numero(env: Env, chave: string, padrao: number): number {
   const n = Number(bruto.replace(',', '.'));
   if (!Number.isFinite(n)) throw new Error(`Valor inválido em ${chave}: "${bruto}" (esperado um número)`);
   return n;
+}
+
+/** Aceita a comissão em % (7) ou em fração (0.07): acima de 1 é porcentagem. */
+export function fracaoDeComissao(n: number): number {
+  const f = n > 1 ? n / 100 : n;
+  return Math.max(0, Math.min(1, f));
 }
 
 function ligado(env: Env, chave: string, padrao: boolean): boolean {
@@ -476,6 +487,7 @@ function lerConfigBase(env: Env): Config {
       vendasMinimas: numero(env, 'VENDAS_MINIMAS', 50),
       reprovarSeJaEsteveMaisBarato: ligado(env, 'PRECO_JA_MAIS_BARATO_REPROVA', false),
       vendasMinimasShopee: numero(env, 'SHOPEE_VENDAS_MINIMAS', numero(env, 'VENDAS_MINIMAS', 50)),
+      comissaoMinimaShopee: fracaoDeComissao(numero(env, 'SHOPEE_COMISSAO_MIN', 0)),
       notaAlta: numero(env, 'NOTA_ALTA', 4.8),
       vendasMinimasNotaAlta: numero(env, 'VENDAS_MINIMAS_NOTA_ALTA', 150),
       febreVendasPorDia: numero(env, 'FEBRE_VENDAS_POR_DIA', 30),

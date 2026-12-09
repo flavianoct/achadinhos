@@ -35,11 +35,18 @@ export function dentroDoTema(titulo: string, config: Config): boolean {
   return tema.some((p) => palavras.some((w) => w.startsWith(normalizar(p).trim())));
 }
 
+/** Oferta da Shopee com comissão informada abaixo de SHOPEE_COMISSAO_MIN. Sem a informação, não é barrada. */
+export function comissaoBaixa(o: OfertaAvaliada, config: Config): boolean {
+  const minimo = config.filtro.comissaoMinimaShopee;
+  return o.loja === 'shopee' && minimo > 0 && o.comissao !== undefined && o.comissao + 1e-9 < minimo;
+}
+
 /** Busca ofertas em todas as lojas, guarda os preços no histórico e enfileira as aprovadas. */
 export async function coletar(fontes: Fonte[], banco: Banco, config: Config, agora: Date = new Date()): Promise<ResumoDaColeta> {
   const resumo: ResumoDaColeta = { coletadas: 0, aprovadas: 0, reprovadasPorMotivo: {}, reprovadasPorLoja: {}, errosPorFonte: {}, avisosPorFonte: {} };
 
   const fracas: OfertaAvaliada[] = [];
+  const comissaoBaixaIds = new Set<OfertaAvaliada>();
   const contar = (loja: string, motivo: string) => {
     resumo.reprovadasPorMotivo[motivo] = (resumo.reprovadasPorMotivo[motivo] ?? 0) + 1;
     const deLoja = (resumo.reprovadasPorLoja[loja] ??= {});
@@ -83,6 +90,11 @@ export async function coletar(fontes: Fonte[], banco: Banco, config: Config, ago
       } else if (resultado.aprovada && config.filtro.nichosAtivos.length && !config.filtro.nichosAtivos.includes(resultado.oferta.categoria)) {
         // Só os NICHOS_ATIVOS: o resto continua no blog, mas não vai para os canais.
         contar(oferta.loja, 'fora dos nichos ativos');
+      } else if (resultado.aprovada && comissaoBaixa(resultado.oferta, config)) {
+        // Shopee com comissão abaixo de SHOPEE_COMISSAO_MIN (a maioria paga só os 3% padrão): não entra direto, fica com as fracas,
+        // que só entram se a fila ficar curta. Assim os canais priorizam quem paga mais, sem parar por falta de oferta.
+        fracas.push(resultado.oferta);
+        comissaoBaixaIds.add(resultado.oferta);
       } else if (resultado.aprovada && resultado.oferta.pontos < pontosMinimosDoNicho(resultado.oferta.categoria, config)) {
         // Oferta aprovada mas fraca: não vai para os canais (continua no blog e nos guias), a não ser que a fila fique curta (abaixo).
         fracas.push(resultado.oferta);
@@ -132,7 +144,7 @@ export async function coletar(fontes: Fonte[], banco: Banco, config: Config, ago
       faltam--;
     }
   }
-  for (const oferta of fracas) if (!resgatadas.has(oferta)) contar(oferta.loja, 'pontuação abaixo do mínimo');
+  for (const oferta of fracas) if (!resgatadas.has(oferta)) contar(oferta.loja, comissaoBaixaIds.has(oferta) ? 'comissão abaixo do mínimo' : 'pontuação abaixo do mínimo');
   return resumo;
 }
 
