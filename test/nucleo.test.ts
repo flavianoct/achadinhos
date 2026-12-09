@@ -448,25 +448,44 @@ test('equilíbrio: com a fila curta, as melhores das fracas entram (o corte nunc
   assert.equal(r2.aprovadas, 0);
 });
 
-test('comissão: SHOPEE_COMISSAO_MIN segura a Shopee de comissão baixa, mas ela volta se a fila ficar curta', async () => {
-  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '7' }).filtro.comissaoMinimaShopee, 0.07, 'aceita em %');
-  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '0.07' }).filtro.comissaoMinimaShopee, 0.07, 'e em fração');
+test('comissão: só as de 10%+ entram direto; com a fila curta, o corte desce um degrau de cada vez', async () => {
+  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '10' }).filtro.comissaoMinimaShopee, 0.1, 'aceita em %');
+  assert.equal(lerConfig({ SHOPEE_COMISSAO_MIN: '0.1' }).filtro.comissaoMinimaShopee, 0.1, 'e em fração');
   assert.equal(lerConfig({}).filtro.comissaoMinimaShopee, 0, 'desligado por padrão');
+  assert.deepEqual(lerConfig({ SHOPEE_COMISSAO_DEGRAUS: '5,7' }).filtro.degrausDeComissaoShopee, [0.07, 0.05]);
   const ofertas = [
-    oferta({ idProduto: 'BAIXA', comissao: 0.03, desconto: 60, nota: 4.9, vendas: 9000 }),
-    oferta({ idProduto: 'ALTA', comissao: 0.12 }),
+    oferta({ idProduto: 'TRES', comissao: 0.03, desconto: 70, nota: 4.9, vendas: 50_000 }),
+    oferta({ idProduto: 'CINCO', comissao: 0.05 }),
+    oferta({ idProduto: 'SETE', comissao: 0.07 }),
+    oferta({ idProduto: 'DOZE', comissao: 0.12 }),
     oferta({ idProduto: 'SEM', comissao: undefined }),
   ];
-  const cfg = lerConfig({ PARECIDOS_HORAS: '0', SHOPEE_COMISSAO_MIN: '7', FILA_MINIMA: '0' });
+  const fila = async (filaMinima: number) => {
+    const banco = new Banco(':memory:');
+    const r = await coletar([fonteFixa(ofertas)], banco, lerConfig({ PARECIDOS_HORAS: '0', SHOPEE_COMISSAO_MIN: '10', SHOPEE_COMISSAO_DEGRAUS: '7,5', FILA_MINIMA: String(filaMinima) }), dias(1));
+    return { ids: banco.itensDaFila(10).map((o) => o.idProduto).sort(), r, banco };
+  };
+  const sem = await fila(0);
+  assert.deepEqual(sem.ids, ['DOZE', 'SEM'], 'a fila cheia só recebe 10%+ (e quem não informa comissão)');
+  assert.equal(sem.r.reprovadasPorMotivo['comissão abaixo do mínimo'], 3);
+  assert.equal(sem.banco.melhoresProdutos({ horas: 48, limite: 10 }, dias(1)).length, 5, 'continuam no blog');
+  assert.deepEqual((await fila(3)).ids, ['DOZE', 'SEM', 'SETE'], 'faltou 1: desce para 7%');
+  assert.deepEqual((await fila(4)).ids, ['CINCO', 'DOZE', 'SEM', 'SETE'], 'faltou 2: 7% e depois 5%');
+  assert.deepEqual((await fila(5)).ids, ['CINCO', 'DOZE', 'SEM', 'SETE', 'TRES'], 'os 3% só por último, mesmo com pontuação maior');
+});
+
+test('comissão: a de comissão maior sai primeiro quando o resto é parecido', () => {
   const banco = new Banco(':memory:');
-  const r = await coletar([fonteFixa(ofertas)], banco, cfg, dias(1));
-  assert.deepEqual(banco.itensDaFila(5).map((o) => o.idProduto).sort(), ['ALTA', 'SEM'], 'a de 3% fica de fora, mesmo com pontuação maior');
-  assert.equal(r.reprovadasPorMotivo['comissão abaixo do mínimo'], 1);
-  assert.equal(banco.melhoresProdutos({ horas: 48, limite: 10 }, dias(1)).length, 3, 'continua no blog');
-  // Fila curta: a de comissão baixa entra, o robô nunca para.
-  const curta = new Banco(':memory:');
-  await coletar([fonteFixa([ofertas[0]!])], curta, lerConfig({ PARECIDOS_HORAS: '0', SHOPEE_COMISSAO_MIN: '7', FILA_MINIMA: '1' }), dias(1));
-  assert.equal(curta.tamanhoDaFila(), 1);
+  const pontos = (comissao: number) => {
+    const r = avaliar(oferta({ comissao }), banco, config, AGORA);
+    assert.ok(r.aprovada);
+    return r.oferta.pontos;
+  };
+  assert.ok(pontos(0.15) - pontos(0.07) >= 12, 'de 7% para 15% vale pelo menos 12 pontos');
+  // 3% com desconto bem maior não passa na frente de 15%.
+  const r3 = avaliar(oferta({ comissao: 0.03, desconto: 50 }), banco, config, AGORA);
+  const r15 = avaliar(oferta({ comissao: 0.15, desconto: 40 }), banco, config, AGORA);
+  assert.ok(r3.aprovada && r15.aprovada && r15.oferta.pontos > r3.oferta.pontos);
 });
 
 test('equilíbrio: com LOJA_PROPORCAO, a loja sem vendas e nota (Mercado Livre) não some da fila cheia de Shopee', async () => {
@@ -527,7 +546,8 @@ test('comissão: pesa de verdade (porcentagem e reais por venda), mas tem teto',
   assert.ok(pts({ comissao: 0.03 }) > pts({ comissao: undefined }), 'loja que informa comissão não perde para quem não informa');
   // Campanha de comissão extra tem teto: 83% conta como 20%.
   assert.equal(pts({ comissao: 0.83 }), pts({ comissao: 0.2 }));
-  assert.ok(pts({ comissao: 0.83, vendas: 112 }) < pts({ comissao: 0.03, vendas: 20_000 }), 'comissão enorme não bate o produto que muita gente compra');
+  // Desde 09/12/2026 o dono quer as melhores comissões sempre primeiro: 15% passa na frente de 3%, mesmo vendendo 10 vezes menos.
+  assert.ok(pts({ comissao: 0.15, vendas: 2000 }) > pts({ comissao: 0.03, vendas: 20_000 }), 'a comissão maior sai primeiro');
 });
 
 // ───────────── cada nicho com a sua configuração (fila, corte, válvula e WhatsApp) ─────────────

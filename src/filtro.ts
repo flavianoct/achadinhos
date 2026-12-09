@@ -18,11 +18,34 @@ const TETO_DO_BONUS_MENOR_PRECO = 12;
 const PESO_BASE_DO_DESCONTO = 0.7;
 /** Comissão acima de 20% (campanhas passageiras) conta como 20%. */
 const TETO_DA_COMISSAO = 0.2;
+/**
+ * Pontos por ponto de comissão (em fração): 10% = 15 pontos, 15% = 22,5, 20% = 30. O dono quer as melhores comissões sempre primeiro
+ * (09/12/2026); antes era 60 (10% = 6), e um produto de 3% com bom desconto passava na frente de um de 15%.
+ */
+const PESO_DA_COMISSAO = 150;
 /** Com pelo menos isto de histórico, um "de" que o produto nunca chegou perto de custar é tratado como inflado. */
 const DIAS_PARA_DENUNCIAR_PRECO_DE = 14;
 /** Janela para medir a velocidade de vendas, e o teto do bônus que ela dá na pontuação. */
 const DIAS_PARA_MEDIR_A_FEBRE = 7;
 const TETO_DO_BONUS_DE_FEBRE = 15;
+
+/** Oferta da Shopee com comissão informada abaixo de SHOPEE_COMISSAO_MIN. */
+export function comissaoBaixa(o: Oferta, config: Config): boolean {
+  const minimo = config.filtro.comissaoMinimaShopee;
+  return o.loja === 'shopee' && minimo > 0 && o.comissao !== undefined && o.comissao + 1e-9 < minimo;
+}
+
+/**
+ * Degrau de comissão da oferta para o resgate da fila curta: 0 = está no mínimo (ou não é Shopee, ou não informa comissão);
+ * 1 = no primeiro degrau de SHOPEE_COMISSAO_DEGRAUS (ex.: 7%), 2 = no segundo (5%)... e o último = abaixo de todos (os 3% padrão).
+ * Quando falta oferta, o corte desce um degrau de cada vez: primeiro entram as de 7%, só depois as de 5%, e as de 3% por último.
+ */
+export function degrauDeComissao(o: Oferta, config: Config): number {
+  if (!comissaoBaixa(o, config)) return 0;
+  const degraus = config.filtro.degrausDeComissaoShopee;
+  const i = degraus.findIndex((d) => (o.comissao ?? 0) + 1e-9 >= d);
+  return i >= 0 ? i + 1 : degraus.length + 1;
+}
 
 /**
  * Decide se a oferta vale a pena e calcula a pontuação.
@@ -105,10 +128,10 @@ export function avaliar(o: Oferta, banco: Banco, config: Config, agora: Date): A
   // A comissão conta de verdade, nas duas formas: a porcentagem e o valor em reais por venda (3% de um produto de R$ 300 rende mais que
   // 13% de um de R$ 20). Os dois têm teto: campanhas de comissão extra (50%, 80%) não podem jogar para o topo um produto que quase ninguém compra.
   const comissaoConsiderada = Math.min(TETO_DA_COMISSAO, o.comissao ?? 0);
-  const bonusDeComissao = comissaoConsiderada * 60 + Math.min(8, Math.log10(1 + o.preco * comissaoConsiderada) * 8);
+  const bonusDeComissao = comissaoConsiderada * PESO_DA_COMISSAO + Math.min(10, Math.log10(1 + o.preco * comissaoConsiderada) * 10);
 
   // Equilíbrio entre os três pilares de uma boa oferta para o grupo: a promoção (desconto que se confirma), o que as pessoas mais compram
-  // (vendas e selo de "mais vendido" da loja) e a qualidade (nota). A comissão pesa (até ~20 pontos) mas com teto, para não mandar sozinha.
+  // (vendas e selo de "mais vendido" da loja) e a qualidade (nota). A comissão pesa (até ~40 pontos, com teto em 20%): as melhores comissões saem primeiro.
   const pontos =
     Math.min(desconto, 70) * PESO_BASE_DO_DESCONTO * pesoDoDesconto +
     (precoDe === 'confirmado' ? 5 : 0) +
