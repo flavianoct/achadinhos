@@ -138,3 +138,15 @@ test('bio: banner com a contagem e as ofertas de maior desconto (sem "de" inflad
   const h = paginaDaBio([oferta], config, new Date('2026-10-03T15:00:00Z'));
   assert.match(h, /<meta property="og:image" content="https:\/\/flavianoct\.github\.io\/achadinhos\/bio-ofertas\.png\?v=\d+">/);
 });
+
+test('bio: banner prefere ofertas das últimas horas, categorias diferentes, e não repete as dos últimos banners', async () => {
+  const { escolherParaOBanner } = await import('../src/bio.ts');
+  const agora = new Date('2026-12-08T20:00:00-03:00');
+  const h = (horas: number) => agora.getTime() - horas * 3_600_000;
+  const c = (id: string, categoria: string, desconto: number, horas: number) => ({ o: { ...oferta, idProduto: id, categoria, desconto, precoOriginal: 100, preco: 100 - desconto }, criadoEm: h(horas) });
+  const lista = [c('A', 'casa', 70, 10), c('B', 'casa', 40, 1), c('C', 'casa', 35, 1), c('D', 'tech', 30, 2), c('E', 'pet', 20, 1), c('F', 'moda', 60, 12), c('G', 'beleza', 65, 11)];
+  const ids = (r: Array<{ o: { idProduto: string } }>) => r.map((x) => x.o.idProduto);
+  const desc = (o: OfertaAvaliada) => o.desconto ?? 0;
+  assert.deepEqual(ids(escolherParaOBanner(lista, agora, desc)), ['B', 'D', 'E', 'C'], 'as recentes primeiro, uma por categoria, mesmo com desconto menor que as antigas');
+  assert.deepEqual(ids(escolherParaOBanner(lista, agora, desc, ['mercadolivre:B', 'mercadolivre:D', 'mercadolivre:E'])), ['C', 'G', 'F', 'A'], 'as dos últimos banners ficam de fora; categoria repetida só no fim');
+});
