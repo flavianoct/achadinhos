@@ -4,7 +4,7 @@ import { escaparHtml, montarMensagemWhatsapp, rodapeDoWhatsapp } from './mensage
 import { escolherCampanha, type Campanha, type ItemVendido } from './shopee-extra.ts';
 import { chaveDoCupom, escolherCupom, montarMensagemCupomWhatsapp, urlDoBannerDoCupom, type Cupom } from './cupons.ts';
 import { CATEGORIAS, categorizar, contemPalavra, normalizar } from './categoria.ts';
-import { avaliar } from './filtro.ts';
+import { avaliar, comissaoBaixa, degrauDeComissao } from './filtro.ts';
 import { melhorVendedor, mesmoTipoDeProduto, parecidoComAlgum } from './parecidos.ts';
 import { elegivelParaGuia, tipoDeGuia } from './guias.ts';
 import { cotaDoGeralAgora, destinosDaOferta, geralAceita, limiteNoGeral, lojaParaEvitar, nichosAbaixoDaMeta, nichosNoLimite, nichoTemDestinoProprio, pontosMinimosDoNicho, temWhatsappDoNicho } from './rotas.ts';
@@ -33,12 +33,6 @@ export function dentroDoTema(titulo: string, config: Config): boolean {
   // Começo de palavra: "celular" pega "celulares"; "tv" pega "tvs" mas não "gravidade".
   const palavras = t.split(/[^a-z0-9]+/);
   return tema.some((p) => palavras.some((w) => w.startsWith(normalizar(p).trim())));
-}
-
-/** Oferta da Shopee com comissão informada abaixo de SHOPEE_COMISSAO_MIN. Sem a informação, não é barrada. */
-export function comissaoBaixa(o: OfertaAvaliada, config: Config): boolean {
-  const minimo = config.filtro.comissaoMinimaShopee;
-  return o.loja === 'shopee' && minimo > 0 && o.comissao !== undefined && o.comissao + 1e-9 < minimo;
 }
 
 /** Busca ofertas em todas as lojas, guarda os preços no histórico e enfileira as aprovadas. */
@@ -91,8 +85,8 @@ export async function coletar(fontes: Fonte[], banco: Banco, config: Config, ago
         // Só os NICHOS_ATIVOS: o resto continua no blog, mas não vai para os canais.
         contar(oferta.loja, 'fora dos nichos ativos');
       } else if (resultado.aprovada && comissaoBaixa(resultado.oferta, config)) {
-        // Shopee com comissão abaixo de SHOPEE_COMISSAO_MIN (a maioria paga só os 3% padrão): não entra direto, fica com as fracas,
-        // que só entram se a fila ficar curta. Assim os canais priorizam quem paga mais, sem parar por falta de oferta.
+        // Shopee com comissão abaixo de SHOPEE_COMISSAO_MIN (10%): não entra direto. Fica com as fracas e só entra se faltar oferta,
+        // descendo um degrau de comissão de cada vez (SHOPEE_COMISSAO_DEGRAUS: 7%, 5%, e os 3% padrão por último).
         fracas.push(resultado.oferta);
         comissaoBaixaIds.add(resultado.oferta);
       } else if (resultado.aprovada && resultado.oferta.pontos < pontosMinimosDoNicho(resultado.oferta.categoria, config)) {
@@ -109,7 +103,8 @@ export async function coletar(fontes: Fonte[], banco: Banco, config: Config, ago
   }
 
   // Equilíbrio: o corte de qualidade nunca pode parar o robô. Se a fila ficou curta, entram as melhores das fracas até a FILA_MINIMA.
-  fracas.sort((a, b) => b.pontos - a.pontos);
+  // Primeiro o degrau de comissão (10%+, depois 7%, 5%, 3%), depois a pontuação: com a fila curta, o corte de comissão desce aos poucos.
+  fracas.sort((a, b) => degrauDeComissao(a, config) - degrauDeComissao(b, config) || b.pontos - a.pontos);
   const resgatadas = new Set<OfertaAvaliada>();
   const resgatar = (oferta: OfertaAvaliada) => {
     banco.enfileirar(oferta, agora);

@@ -55,6 +55,7 @@ export const CAMPOS: Campo[] = [
   { grupo: 'Filtro de ofertas', chave: 'NOTA_MINIMA', rotulo: 'Nota mínima (0 a 5)', tipo: 'numero', padrao: '4.5' },
   { grupo: 'Filtro de ofertas', chave: 'VENDAS_MINIMAS', rotulo: 'Vendas mínimas', tipo: 'numero', padrao: '50' },
   { grupo: 'Filtro de ofertas', chave: 'SHOPEE_COMISSAO_MIN', rotulo: 'Comissão mínima da Shopee, em % (abaixo dela só entra se faltar oferta; 0 desliga)', tipo: 'numero', padrao: '0' },
+  { grupo: 'Filtro de ofertas', chave: 'SHOPEE_COMISSAO_DEGRAUS', rotulo: 'Degraus da comissão quando falta oferta, em % (ex.: 7,5; o resto por último)', tipo: 'texto', padrao: '7,5' },
   { grupo: 'Filtro de ofertas', chave: 'PALAVRAS_BLOQUEADAS', rotulo: 'Palavras bloqueadas', tipo: 'texto', padrao: 'réplica,replica,usado,recondicionado,erótico', ajuda: 'Separadas por vírgula.' },
   { grupo: 'Filtro de ofertas', chave: 'DIAS_SEM_REPETIR', rotulo: 'Dias sem repetir o produto', tipo: 'numero', padrao: '7' },
 

@@ -71,10 +71,12 @@ export interface Config {
     /** Vendas mínimas dos produtos da Shopee, que entra com os mais vendidos do momento (SHOPEE_VENDAS_MINIMAS; padrão: o mesmo de todos). */
     vendasMinimasShopee: number;
     /**
-     * Comissão mínima da Shopee, em fração (SHOPEE_COMISSAO_MIN=7 ou 0.07 = 7%). Abaixo dela a oferta não entra direto na fila: fica com as
-     * "fracas", que só entram quando a fila fica curta (FILA_MINIMA), então o robô nunca para por falta de oferta. 0 desliga.
+     * Comissão mínima da Shopee, em fração (SHOPEE_COMISSAO_MIN=10 ou 0.10 = 10%). Abaixo dela a oferta não entra direto na fila:
+     * só entra se a fila ficar curta (FILA_MINIMA), descendo os degraus de SHOPEE_COMISSAO_DEGRAUS. 0 desliga.
      */
     comissaoMinimaShopee: number;
+    /** Degraus do corte de comissão quando falta oferta (SHOPEE_COMISSAO_DEGRAUS=7,5): primeiro as de 7%, depois 5%, e o resto por último. */
+    degrausDeComissaoShopee: number[];
     /** Produto com nota a partir daqui passa mesmo com poucas vendas (NOTA_ALTA; padrão 4,8): produto caro vende pouco e pode ser ótimo. */
     notaAlta: number;
     /** Vendas mínimas (só como prova de que o produto é real) para quem tem nota alta (VENDAS_MINIMAS_NOTA_ALTA; padrão 150). */
@@ -488,6 +490,10 @@ function lerConfigBase(env: Env): Config {
       reprovarSeJaEsteveMaisBarato: ligado(env, 'PRECO_JA_MAIS_BARATO_REPROVA', false),
       vendasMinimasShopee: numero(env, 'SHOPEE_VENDAS_MINIMAS', numero(env, 'VENDAS_MINIMAS', 50)),
       comissaoMinimaShopee: fracaoDeComissao(numero(env, 'SHOPEE_COMISSAO_MIN', 0)),
+      degrausDeComissaoShopee: lista(env.SHOPEE_COMISSAO_DEGRAUS ?? '7,5')
+        .map((x) => fracaoDeComissao(Number(x.replace(',', '.'))))
+        .filter((x) => Number.isFinite(x) && x > 0)
+        .sort((a, b) => b - a),
       notaAlta: numero(env, 'NOTA_ALTA', 4.8),
       vendasMinimasNotaAlta: numero(env, 'VENDAS_MINIMAS_NOTA_ALTA', 150),
       febreVendasPorDia: numero(env, 'FEBRE_VENDAS_POR_DIA', 30),
