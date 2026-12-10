@@ -11,7 +11,7 @@ import makeWASocket, { Browsers, DisconnectReason, downloadMediaMessage, fetchLa
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import { itemDaMensagem, podarItens, PublicadorGitHub, temFoto, textoDaMensagem } from './espelho.mjs';
-import { comLimiteDeTempo, destinoAceita, enderecoDoWhatsappNaBranch, escolherMaisRecente, enderecosDaFoto, esperaAleatoria, podarEstado, podeEnviarAgora, ritmoDoEnvio, selecionarPendentes, textoParaDestino, tipoDeDestino } from './logica.mjs';
+import { comLimiteDeTempo, convitesEnviadosHoje, destinoAceita, ehConvite, enderecoDoWhatsappNaBranch, escolherMaisRecente, enderecosDaFoto, esperaAleatoria, podarEstado, podeEnviarAgora, ritmoDoEnvio, selecionarPendentes, textoParaDestino, tipoDeDestino } from './logica.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const CAMINHO_CONFIG = join(aqui, 'config.json');
@@ -276,7 +276,7 @@ async function conectar(config = {}) {
 let ganchoDoEspelho = null;
 
 /** O que o menu do Telegram mostra do WhatsApp: se há código de conexão esperando e quando saiu a última mensagem. */
-const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0 };
+const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0, enviados: {} };
 
 /** O socket que está valendo agora. Muda a cada reconexão, por isso o envio sempre lê daqui (e não guarda o primeiro). */
 const sockAtual = { sock: null, aberto: false };
@@ -672,6 +672,7 @@ async function rodar() {
       }
       if (sockAtual.aberto && agora - destinosEm > 10 * 60_000) await recarregarDestinos();
       estado = { ...estado, ...podarEstado(estado, agora) };
+      estadoZap.enviados = estado.enviados;
       const fila = await buscarFila(config);
       const ritmo = ritmoDoEnvio(config, envioRemoto);
       const pendentes = selecionarPendentes(fila, estado.enviados, agora, ritmo.idadeMaximaMin * 60_000, ritmo.maisNovaPrimeiro);
@@ -714,6 +715,13 @@ async function rodar() {
           estado.enviados[m.id] = Date.now();
           estado.envios.push(Date.now());
           falhasSeguidas.delete(m.id);
+          // Convite saiu: avisa o dono no Telegram privado (dá para conferir quantas chamadas saíram no WhatsApp). "avisarConvites": false desliga.
+          if (ehConvite(m) && config.avisarConvites !== false) {
+            const hoje = convitesEnviadosHoje(estado.enviados, Date.now());
+            const tipo = m.imagem ? 'para a página da bio' : 'para os canais';
+            const hora = new Date().toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
+            avisarNoTelegram(config, `📣 Convite ${tipo} enviado no WhatsApp às ${hora} (${alvos.length} destino(s): canal e grupo). É o ${hoje.length}º convite de hoje no WhatsApp.`);
+          }
         } else if (queda && (falhasSeguidas.get(m.id) ?? 0) < 4) {
           // A conexão caiu: a mensagem está boa. Reinicia a conexão e tenta de novo depois (até 4 vezes), sem descartar.
           falhasSeguidas.set(m.id, (falhasSeguidas.get(m.id) ?? 0) + 1);

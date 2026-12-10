@@ -9,6 +9,7 @@
 // Segurança: só o chat privado do dono (config.json → telegram.chat) é obedecido. Qualquer erro é engolido: o enviador do WhatsApp
 // nunca é afetado.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { convitesEnviadosHoje } from './logica.mjs';
 
 const botao = (text, data) => ({ text, callback_data: data });
 const VOLTAR = botao('⬅️ Menu', 'menu');
@@ -55,9 +56,11 @@ export function textoDoWhatsapp(zap) {
   if (!zap) return '🔌 WhatsApp: estado indisponível agora.';
   const hora = (t) => new Date(t).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' });
   const ultima = zap.ultimoEnvioEm ? `Última mensagem enviada às ${hora(zap.ultimoEnvioEm)}.` : 'Ainda sem mensagem enviada desde que o enviador ligou.';
-  if (zap.aberto) return `✅ WhatsApp conectado.\n${ultima}`;
+  const convites = convitesEnviadosHoje(zap.enviados, Date.now());
+  const linhaConvites = `\n📣 Convites enviados hoje no WhatsApp: ${convites.length}${convites.length ? ` (${convites.map((c) => hora(c.em)).join(', ')})` : ''}.`;
+  if (zap.aberto) return `✅ WhatsApp conectado.\n${ultima}${linhaConvites}`;
   const codigo = zap.codigo && Date.now() - zap.codigoEm < 5 * 60_000 ? `\n\nDigite este código no celular do robô:\nWhatsApp → Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone\n👉 ${zap.codigo}` : '\n\nO código de conexão chega aqui sozinho. Se já passou, toque em 🔄 Atualizar.';
-  return `❌ WhatsApp desconectado.\n${ultima}${codigo}`;
+  return `❌ WhatsApp desconectado.\n${ultima}${linhaConvites}${codigo}`;
 }
 
 /** Resposta de quem só navega (nada é mudado). Devolve undefined se o dado não é de navegação. */

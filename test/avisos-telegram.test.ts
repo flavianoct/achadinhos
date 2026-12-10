@@ -24,6 +24,10 @@ test('resumo do dia: conta ofertas por loja, WhatsApp e Instagram de hoje', () =
   assert.match(texto, /Resumo de hoje \(06\/11\)/);
   assert.match(texto, /Instagram: 1 Reels, 1 feed|Instagram: 1 feed, 1 Reels/);
   assert.match(texto, /Ofertas postadas: 0/);
+  assert.match(texto, /Convites no Telegram: 0$/);
+  banco.marcarConvitePostado('telegram:0', '2026-11-06', new Date(noite.getTime() - 3_600_000));
+  banco.marcarConvitePostado('telegram:1', '2026-11-06', noite);
+  assert.match(textoDoResumo(banco, noite), /Convites no Telegram: 2 \(\d\d:\d\d, \d\d:\d\d\)/);
 });
 
 test('avisos no Telegram: só ao dono, resumo só à noite, cada aviso uma vez por dia, só os importantes', async () => {

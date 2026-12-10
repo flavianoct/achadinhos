@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
+import { agendaDosConvites, convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
 import { textoParaDestino } from '../enviador/logica.mjs';
 import { lerConfig } from '../src/config.ts';
@@ -259,4 +259,22 @@ test('convite misto: alterna página da bio e convite aos canais; o grupo entra 
   assert.ok(canais.textos.telegram.includes(canal) && canais.textos.telegram.includes(`👥 Prefere grupo?`) && canais.textos.telegram.includes(grupo), 'Telegram: canal do WhatsApp e o grupo');
   assert.ok(canais.textos.whatsappCanal.includes('t.me/canal') && canais.textos.whatsappCanal.includes(grupo), 'canal do WhatsApp: Telegram e o grupo');
   assert.ok(!canais.textos.whatsappGrupo.includes('Prefere grupo'), 'o grupo não convida para ele mesmo');
+});
+
+test('convite: agenda fixa (CONVITES_BIO_HORAS / CONVITES_CANAL_HORAS) espalha a bio pelo dia e cada um sai uma vez', () => {
+  const config = lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '3', CONVITES_BIO_HORAS: '9,12,15,18,21', CONVITES_CANAL_HORAS: '14,20' });
+  const agenda = agendaDosConvites(config, DIA);
+  const hora = (t: number) => Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(t)));
+  assert.deepEqual(agenda.map((a) => `${hora(a.criadoEm)}:${a.tipo}`), ['9:blog', '12:blog', '14:canal', '15:blog', '18:blog', '20:canal', '21:blog'], 'a lista vale mais que CONVITES_POR_DIA');
+  for (const a of agenda) assert.ok(new Date(a.criadoEm).getUTCMinutes() < 40, 'até 40 min depois da hora cheia');
+  assert.deepEqual(agendaDosConvites(config, DIA), agenda, 'o mesmo dia sorteia os mesmos minutos');
+  // Na hora de cada um, o convite do tipo certo está na lista do dia.
+  for (const [i, a] of agenda.entries()) {
+    const c = convitesDeHoje(config, new Date(a.criadoEm + 60_000)).find((x) => x.numero === i)!;
+    assert.ok(c, `convite ${i} na hora`);
+    assert.equal(Boolean(c.imagem), a.tipo === 'blog', 'o da bio leva banner; o dos canais, não');
+    assert.ok(c.textos.whatsappGrupo.includes(a.tipo === 'blog' ? '/bio.html' : 't.me/canal'));
+  }
+  // Sem a lista, o jeito antigo (sorteio em faixas).
+  assert.equal(agendaDosConvites(lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '5', CONVITES_CANAL_POR_DIA: '2' }), DIA).length, 5);
 });
