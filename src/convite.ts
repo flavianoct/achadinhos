@@ -47,7 +47,7 @@ export type LugarDoConvite = 'telegram' | 'whatsapp-canal' | 'whatsapp-grupo';
 /** Quantas horas depois da hora sorteada o convite ainda pode sair. */
 export const HORAS_DE_VALIDADE_DO_CONVITE = 3;
 /** Máximo de convites por dia, qualquer que seja o ajuste (mais que isso vira spam). */
-export const MAXIMO_DE_CONVITES_POR_DIA = 6;
+export const MAXIMO_DE_CONVITES_POR_DIA = 8;
 
 interface Variante {
   /** O emoji que abre a mensagem, depois da saudação. */
@@ -222,6 +222,32 @@ export function ehConviteDeCanal(numero: number, total: number, canal: number): 
   return Array.from({ length: c }, (_, k) => Math.floor(((k + 1) * total) / (c + 1))).includes(numero);
 }
 
+/** Quantos minutos depois da hora cheia o convite de horário fixo pode cair (sorteado por dia, para não ter cara de robô). */
+export const MINUTOS_DE_FOLGA_DA_HORA_FIXA = 40;
+
+/**
+ * A agenda do dia: hora (ms) e tipo de cada convite, em ordem. Com CONVITES_BIO_HORAS, a agenda é FIXA: um convite da página da bio em cada
+ * hora da lista e um convite aos canais em cada hora de CONVITES_CANAL_HORAS (no tipo canal, todos chamam para os canais), cada um num
+ * minuto sorteado entre a hora cheia e MINUTOS_DE_FOLGA_DA_HORA_FIXA. Sem a lista, o jeito antigo: CONVITES_POR_DIA em faixas iguais.
+ */
+export function agendaDosConvites(config: Config, dia: string): Array<{ criadoEm: number; tipo: 'blog' | 'canal' }> {
+  const meiaNoite = Date.parse(`${dia}T00:00:00-03:00`);
+  const { horasBio, horasCanal, tipo } = config.convite;
+  if (horasBio.length && tipo !== 'canal') {
+    const aleatorio = sorteio(`convite-fixo:${dia}`);
+    const canal = tipo === 'misto' ? horasCanal.filter((h) => !horasBio.includes(h)) : [];
+    return [...horasBio.map((h) => ({ h, tipo: 'blog' as const })), ...canal.map((h) => ({ h, tipo: 'canal' as const }))]
+      .sort((a, b) => a.h - b.h)
+      .slice(0, MAXIMO_DE_CONVITES_POR_DIA)
+      .map(({ h, tipo }) => ({ criadoEm: meiaNoite + (h * 60 + Math.floor(aleatorio() * MINUTOS_DE_FOLGA_DA_HORA_FIXA)) * 60_000, tipo }));
+  }
+  const horarios = horariosDosConvites(config, dia);
+  return horarios.map((criadoEm, numero) => ({
+    criadoEm,
+    tipo: tipo === 'misto' ? (ehConviteDeCanal(numero, horarios.length, config.convite.canalPorDia) ? 'canal' : 'blog') : tipo === 'blog' ? 'blog' : 'canal',
+  }));
+}
+
 /** Os horários sorteados do dia (ms), um em cada faixa igual do horário de postagem, com pelo menos 1 hora de folga nas pontas. */
 export function horariosDosConvites(config: Config, dia: string): number[] {
   const n = Math.min(MAXIMO_DE_CONVITES_POR_DIA, Math.max(0, config.convite.porDia));
@@ -238,7 +264,7 @@ export function horariosDosConvites(config: Config, dia: string): number[] {
 export function convitesDeHoje(config: Config, agora: Date): Convite[] {
   if (!config.convite.ativo) return [];
   const dia = diaDe(agora);
-  const horarios = horariosDosConvites(config, dia);
+  const agenda = agendaDosConvites(config, dia);
   // Embaralha as variantes do dia para as de hoje não repetirem entre si.
   const aleatorio = sorteio(`variantes:${dia}`);
   const ordem = VARIANTES.map((_, i) => i);
@@ -247,13 +273,12 @@ export function convitesDeHoje(config: Config, agora: Date): Convite[] {
     [ordem[i], ordem[j]] = [ordem[j]!, ordem[i]!];
   }
   const lista: Convite[] = [];
-  horarios.forEach((criadoEm, numero) => {
+  agenda.forEach(({ criadoEm, tipo }, numero) => {
     if (agora.getTime() < criadoEm || agora.getTime() >= criadoEm + HORAS_DE_VALIDADE_DO_CONVITE * 3_600_000) return;
     const hora = Number(new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', hourCycle: 'h23' }).format(new Date(criadoEm)));
     const variante = ordem[numero % ordem.length]!;
     // No Telegram e no WhatsApp a mensagem leva à página do link da bio (todas as ofertas das últimas 24 horas, em páginas).
     // misto: CONVITES_CANAL_POR_DIA dos convites chamam para os outros canais, espalhados no dia; os outros levam à página da bio.
-    const tipo = config.convite.tipo === 'misto' ? (ehConviteDeCanal(numero, horarios.length, config.convite.canalPorDia) ? 'canal' : 'blog') : config.convite.tipo;
     const doBlog = tipo === 'blog' ? textoDoBlog(config, variante, hora, 'bio') : '';
     const textos = doBlog
       ? { telegram: doBlog, whatsappCanal: doBlog, whatsappGrupo: doBlog }

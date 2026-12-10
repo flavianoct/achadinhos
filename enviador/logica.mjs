@@ -12,7 +12,28 @@ export function horaEmBrasilia(data) {
  */
 export function selecionarPendentes(mensagens, enviados, agora, idadeMaximaMs, maisNovaPrimeiro = false) {
   const lista = mensagens.filter((m) => m && m.id && m.texto && !(m.id in enviados)).filter((m) => agora - m.criadoEm <= (m.loja === 'convite' ? Math.max(idadeMaximaMs, 3 * 3_600_000) : idadeMaximaMs));
-  return lista.sort((a, b) => (maisNovaPrimeiro ? b.criadoEm - a.criadoEm : a.criadoEm - b.criadoEm));
+  // O convite (bio ou canais) passa na frente das ofertas: com "mais nova primeiro" e a fila sempre cheia (mais de 22 ofertas por hora),
+  // ele ficava atrás de toda oferta que chegava depois da hora dele e vencia sem sair (09/12: no WhatsApp só o da noite saiu).
+  const prioridade = (m) => (ehConvite(m) ? 0 : 1);
+  return lista.sort((a, b) => prioridade(a) - prioridade(b) || (maisNovaPrimeiro ? b.criadoEm - a.criadoEm : a.criadoEm - b.criadoEm));
+}
+
+/** É um convite (para a página da bio ou para os canais), e não uma oferta? */
+export function ehConvite(m) {
+  return m?.loja === 'convite' || String(m?.id ?? '').startsWith('convite:');
+}
+
+/**
+ * Os convites enviados hoje (horário de Brasília), do registro do enviador (`enviados`: id → hora do envio), em ordem. Mostra no /whatsapp
+ * do Telegram quantas chamadas saíram de verdade no WhatsApp.
+ */
+export function convitesEnviadosHoje(enviados, agora) {
+  const dia = (t) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date(t));
+  const hoje = dia(agora);
+  return Object.entries(enviados ?? {})
+    .filter(([id, t]) => String(id).startsWith('convite:') && dia(t) === hoje)
+    .map(([id, t]) => ({ id, em: t }))
+    .sort((a, b) => a.em - b.em);
 }
 
 /** O ritmo do enviador: o que o robô publicou em `envio` (whatsapp.json) vale mais que o config.json da VPS, que só cobre o que faltar. */

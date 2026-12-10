@@ -49,7 +49,16 @@ export function textoDoResumo(banco: Banco, agora: Date): string {
     `🛒 Ofertas postadas: ${n.ofertas}${lojas ? ` (${lojas})` : ''}`,
     `💬 Mensagens na fila do WhatsApp: ${n.whatsapp}`,
     `📸 Instagram: ${ig.length ? ig.join(', ') : 'nada hoje'}`,
+    textoDosConvites(banco, agora),
   ].join('\n');
+}
+
+/** Os convites (página da bio e canais) que o canal do Telegram já postou hoje, com a hora de cada um. Os do WhatsApp o enviador avisa um a um. */
+export function textoDosConvites(banco: Banco, agora: Date): string {
+  const horas = banco
+    .consultar<{ postado_em: number }>(`SELECT postado_em FROM convites_postados WHERE dia = ? AND canal LIKE 'telegram:%' ORDER BY postado_em`, diaDe(agora))
+    .map((l) => new Date(Number(l.postado_em)).toLocaleTimeString('pt-BR', { timeZone: 'America/Sao_Paulo', hour: '2-digit', minute: '2-digit' }));
+  return `📣 Convites no Telegram: ${horas.length}${horas.length ? ` (${horas.join(', ')})` : ''}`;
 }
 
 type Fetch = typeof fetch;

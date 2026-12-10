@@ -96,7 +96,7 @@ test('whatsapp.json: leva o ritmo do enviador definido no ajustes.env', async ()
 test('enviador: oferta velha é descartada, mas o convite vale 3 h', async () => {
   const { selecionarPendentes } = await import('../enviador/logica.mjs');
   const msgs = [{ id: 'velha', texto: 'x', criadoEm: AGORA - 60 * 60_000 }, { id: 'nova', texto: 'x', criadoEm: AGORA - 10 * 60_000 }, { id: 'convite', loja: 'convite', texto: 'x', criadoEm: AGORA - 100 * 60_000 }];
-  assert.deepEqual(selecionarPendentes(msgs, {}, AGORA, 45 * 60_000, true).map((m: any) => m.id), ['nova', 'convite']);
+  assert.deepEqual(selecionarPendentes(msgs, {}, AGORA, 45 * 60_000, true).map((m: any) => m.id), ['convite', 'nova'], 'o convite passa na frente');
 });
 
 test('enviador: envio pendurado numa conexão morta estoura o tempo (e conta como queda), em vez de travar para sempre', async () => {
@@ -122,4 +122,19 @@ test('enviador: com o site travado, a fila vem da branch dados (a leitura mais r
   assert.equal(enderecoDoWhatsappNaBranch('https://flavianoct.github.io/achadinhos/'), 'https://raw.githubusercontent.com/flavianoct/achadinhos/dados/whatsapp.json');
   assert.equal(enderecoDoWhatsappNaBranch('https://exemplo.com/site'), undefined, 'site que não é do GitHub Pages: sem atalho');
   assert.equal(enderecoDoWhatsappNaBranch('isto não é endereço'), undefined);
+});
+
+test('enviador: o convite passa na frente das ofertas mais novas e o /whatsapp conta os convites de hoje', async () => {
+  const { selecionarPendentes, convitesEnviadosHoje } = await import('../enviador/logica.mjs');
+  const msgs = [
+    { id: 'convite:2026-10-03:0', loja: 'convite', texto: 'bio', criadoEm: AGORA - 2 * HORA },
+    { id: 'nova', texto: 'x', criadoEm: AGORA - 60_000 },
+    { id: 'outra', texto: 'x', criadoEm: AGORA - 5 * 60_000 },
+  ];
+  assert.deepEqual(selecionarPendentes(msgs, {}, AGORA, 45 * 60_000, true).map((m: any) => m.id), ['convite:2026-10-03:0', 'nova', 'outra']);
+  assert.deepEqual(selecionarPendentes(msgs, {}, AGORA, 45 * 60_000, false).map((m: any) => m.id), ['convite:2026-10-03:0', 'outra', 'nova']);
+  const enviados = { 'convite:a': AGORA - HORA, 'convite:b': AGORA - 10 * 60_000, oferta: AGORA - 1000, 'convite:ontem': AGORA - 20 * HORA };
+  assert.deepEqual(convitesEnviadosHoje(enviados, AGORA).map((c: any) => c.id), ['convite:a', 'convite:b']);
+  const { textoDoWhatsapp } = await import('../enviador/menu-telegram.mjs');
+  assert.match(textoDoWhatsapp({ aberto: true, ultimoEnvioEm: Date.now(), enviados: { 'convite:x': Date.now() } }), /Convites enviados hoje no WhatsApp: 1 \(\d\d:\d\d\)/);
 });
