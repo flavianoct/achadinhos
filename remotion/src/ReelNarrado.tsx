@@ -1,5 +1,6 @@
 import React from 'react';
 import { AbsoluteFill, Audio, interpolate, OffthreadVideo, Sequence, spring, staticFile, useCurrentFrame, useVideoConfig } from 'remotion';
+import { FichaDaOferta, type Ficha } from './FichaDaOferta';
 import { FimNaBio } from './FimNaBio';
 import { carregarFonte } from './fonte';
 import { FONTE, Logo, MARCA } from './marca';
@@ -43,6 +44,8 @@ export interface PropsDoReelNarrado {
   musica?: string;
   /** Volume da música por baixo da voz (padrão 0,1). */
   volumeDaMusica?: number;
+  /** Fim com a ficha da oferta (preço, provas, onde está o link) no lugar do "link na bio"; `imagem` é a foto da ficha. */
+  ficha?: { dados: Ficha; nome: string[]; cor: string; estilo?: 'classica' | 'etiqueta' | 'cupom' };
 }
 
 export const duracaoDoReelNarrado = (p: Pick<PropsDoReelNarrado, 'quadros' | 'quadrosDoFim'>) => p.quadros + p.quadrosDoFim;
@@ -122,7 +125,11 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
       ) : null}
 
       <Sequence from={p.quadros}>
-        <FimNaBio codigo={p.codigo} imagem={p.imagem} direct={p.direct} />
+        {p.ficha && p.imagem ? (
+          <FichaDaOferta ficha={p.ficha.dados} nome={p.ficha.nome} imagem={p.imagem} cor={p.ficha.cor} estilo={p.ficha.estilo} codigo={p.codigo} direct={p.direct} />
+        ) : (
+          <FimNaBio codigo={p.codigo} imagem={p.imagem} direct={p.direct} />
+        )}
         {p.vozDoFim ? <Audio src={staticFile(p.vozDoFim)} /> : null}
       </Sequence>
 
