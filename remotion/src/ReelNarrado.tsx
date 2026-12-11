@@ -46,6 +46,10 @@ export interface PropsDoReelNarrado {
   volumeDaMusica?: number;
   /** Fim com a ficha da oferta (preço, provas, onde está o link) no lugar do "link na bio"; `imagem` é a foto da ficha. */
   ficha?: { dados: Ficha; nome: string[]; cor: string; estilo?: 'classica' | 'etiqueta' | 'cupom' };
+  /** Edição com mais ritmo: clarão rápido e "soco" de zoom em cada corte de cena. */
+  flash?: boolean;
+  /** Logo, "Publi" e número no canto de cima à esquerda, menores: para vídeo com o rosto de alguém no meio do alto. */
+  cabecalhoNoCanto?: boolean;
 }
 
 export const duracaoDoReelNarrado = (p: Pick<PropsDoReelNarrado, 'quadros' | 'quadrosDoFim'>) => p.quadros + p.quadrosDoFim;
@@ -80,7 +84,10 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
   const s = (segundos: number) => Math.round(segundos * fps);
   const inicios = [0, ...p.cortes.map(s)];
   const inicioDaCena = [...inicios].reverse().find((i) => f >= i) ?? 0;
-  const zoom = 1 + Math.min(0.05, (f - inicioDaCena) * 0.00045);
+  const desdeOCorte = f - inicioDaCena;
+  const soco = p.flash && inicioDaCena > 0 ? interpolate(desdeOCorte, [0, 6], [0.07, 0], travar) : 0;
+  const zoom = 1 + Math.min(0.05, desdeOCorte * 0.00045) + soco;
+  const clarao = p.flash && inicioDaCena > 0 && f < p.quadros ? interpolate(desdeOCorte, [0, 4], [0.75, 0], travar) : 0;
   const total = duracaoDoReelNarrado(p);
   const some = interpolate(f, [s(p.gancho.ate) - 5, s(p.gancho.ate)], [1, 0], travar);
   const selo = p.selo ? spring({ frame: f - s(p.selo.de), fps, config: { damping: 10, stiffness: 170 } }) : 0;
@@ -90,12 +97,25 @@ export const ReelNarrado: React.FC<PropsDoReelNarrado> = (p) => {
         <AbsoluteFill style={{ transform: `scale(${zoom})` }}>
           <OffthreadVideo src={staticFile(p.video)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
         </AbsoluteFill>
-        <div style={{ position: 'absolute', top: 64, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={58} /></div>
-        <div style={{ position: 'absolute', top: 140, width: '100%', display: 'flex', justifyContent: 'center' }}>
-          <div style={{ padding: '4px 18px', borderRadius: 20, background: 'rgba(14,14,16,.6)', color: '#fff', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: 24 }}>Publi · link de afiliado</div>
-        </div>
-        <SeloDoNumero codigo={p.codigo} topo={188} escala={p.escalaDoNumero ?? 0.8} />
+        {p.cabecalhoNoCanto ? (
+          <div style={{ position: 'absolute', top: 60, left: 44, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 10 }}>
+            <Logo altura={44} />
+            <div style={{ padding: '3px 14px', borderRadius: 16, background: 'rgba(14,14,16,.6)', color: '#fff', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: 20 }}>Publi · link de afiliado</div>
+            <div style={{ position: 'relative', width: 1080, height: 140, marginLeft: -44 }}>
+              <SeloDoNumero codigo={p.codigo} topo={0} escala={p.escalaDoNumero ?? 0.5} alinhar="esquerda" />
+            </div>
+          </div>
+        ) : (
+          <>
+            <div style={{ position: 'absolute', top: 64, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={58} /></div>
+            <div style={{ position: 'absolute', top: 140, width: '100%', display: 'flex', justifyContent: 'center' }}>
+              <div style={{ padding: '4px 18px', borderRadius: 20, background: 'rgba(14,14,16,.6)', color: '#fff', fontFamily: 'Arial, sans-serif', fontWeight: 700, fontSize: 24 }}>Publi · link de afiliado</div>
+            </div>
+            <SeloDoNumero codigo={p.codigo} topo={188} escala={p.escalaDoNumero ?? 0.8} />
+          </>
+        )}
       </Sequence>
+      {clarao > 0 ? <AbsoluteFill style={{ background: '#fff', opacity: clarao }} /> : null}
 
       {/* O gancho já está na tela no primeiro quadro (é a capa e o que segura o dedo) */}
       {f < s(p.gancho.ate) ? (
