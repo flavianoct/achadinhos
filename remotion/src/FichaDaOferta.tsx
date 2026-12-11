@@ -9,8 +9,8 @@ import { FONTE, Logo, MARCA } from './marca';
  */
 export const QUADROS_DA_FICHA = 135;
 
-/** `obs`: condição do preço, numa linha logo abaixo dele (ex.: "no Pix com cupom · R$ 1.752,90 sem cupom"). */
-export type Ficha = { preco?: string; de?: string; desconto?: number; nota?: string; vendas?: string; frete?: boolean; loja?: string; obs?: string };
+/** `prefixo`: palavra pequena antes do preço (padrão "por "; ex.: "em " para "em até 12x"). `obs`: condição do preço, numa linha logo abaixo dele (ex.: "no Pix com cupom · R$ 1.752,90 sem cupom"). */
+export type Ficha = { preco?: string; de?: string; desconto?: number; nota?: string; vendas?: string; frete?: boolean; loja?: string; obs?: string; prefixo?: string };
 
 const foto = (src: string) => (/^(https?:|data:)/.test(src) ? src : staticFile(src));
 const travar = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -69,7 +69,7 @@ export const FichaDaOferta: React.FC<{ ficha: Ficha; nome: string[]; imagem: str
             {estilo === 'etiqueta' ? <div style={{ position: 'absolute', left: 38, top: '50%', width: 28, height: 28, marginTop: -14, borderRadius: 14, background: MARCA.fundo }} /> : null}
             {ficha.de ? <div style={{ fontFamily: FONTE, fontWeight: 900, fontSize: 40, color: estilo === 'classica' ? 'rgba(255,255,255,.65)' : 'rgba(14,14,16,.6)', textDecoration: 'line-through', textDecorationColor: MARCA.vermelho, textDecorationThickness: 5 }}>de {ficha.de}</div> : null}
             <div style={{ fontFamily: FONTE, fontWeight: 900, fontSize: caber(`por ${ficha.preco}`, estilo === 'etiqueta' ? 104 : 120, estilo === 'etiqueta' ? 800 : 1000), lineHeight: 1.05, color: estilo === 'classica' ? destaque : estilo === 'cupom' ? MARCA.vermelho : MARCA.fundo, textShadow: estilo === 'classica' ? '0 6px 22px rgba(0,0,0,.6)' : 'none', whiteSpace: 'nowrap' }}>
-              <span style={{ fontSize: '0.45em', color: estilo === 'classica' ? '#fff' : MARCA.fundo }}>por </span>{ficha.preco}
+              <span style={{ fontSize: '0.45em', color: estilo === 'classica' ? '#fff' : MARCA.fundo }}>{ficha.prefixo ?? 'por '}</span>{ficha.preco}
             </div>
           </div>
         </div>
