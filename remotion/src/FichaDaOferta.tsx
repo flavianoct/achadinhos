@@ -9,7 +9,8 @@ import { FONTE, Logo, MARCA } from './marca';
  */
 export const QUADROS_DA_FICHA = 135;
 
-export type Ficha = { preco?: string; de?: string; desconto?: number; nota?: string; vendas?: string; frete?: boolean; loja?: string };
+/** `obs`: condição do preço, numa linha logo abaixo dele (ex.: "no Pix com cupom · R$ 1.752,90 sem cupom"). */
+export type Ficha = { preco?: string; de?: string; desconto?: number; nota?: string; vendas?: string; frete?: boolean; loja?: string; obs?: string };
 
 const foto = (src: string) => (/^(https?:|data:)/.test(src) ? src : staticFile(src));
 const travar = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
@@ -72,6 +73,10 @@ export const FichaDaOferta: React.FC<{ ficha: Ficha; nome: string[]; imagem: str
             </div>
           </div>
         </div>
+      ) : null}
+
+      {ficha.obs ? (
+        <div style={{ position: 'absolute', top: codigo ? 1150 : 1065, left: 40, right: 40, textAlign: 'center', fontFamily: TEXTO, fontWeight: 700, fontSize: caber(ficha.obs, 34, 1300), color: estilo === 'cupom' ? MARCA.fundo : '#fff', whiteSpace: 'nowrap', opacity: preco }}>{ficha.obs}</div>
       ) : null}
 
       {/* Provas e loja */}
