@@ -24,7 +24,7 @@ export interface LinhaDoRelatorio {
 const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
 const inteiro = (n: number) => Math.round(n).toLocaleString('pt-BR');
 const decimal = (n: number) => n.toFixed(1).replace('.', ',');
-/** A primeira linha da legenda, sem o #publi, curta: para reconhecer o post no relatório. */
+/** A primeira linha da legenda, sem o #publi dos posts antigos, curta: para reconhecer o post no relatório. */
 const nomeDoPost = (legenda: string) => (legenda.split('\n')[0] ?? '').replace(/#publi/gi, '').replace(/\s+/g, ' ').trim().slice(0, 60) || '(sem legenda)';
 /** Salvamentos e compartilhamentos valem mais que curtida: são o que mais leva o post para quem não segue. */
 const forca = (m: Record<string, number>) => (m.saved ?? 0) * 3 + (m.shares ?? 0) * 3 + (m.comments ?? 0) * 2 + (m.likes ?? 0);

@@ -23,11 +23,12 @@ test('social: legenda sem valor nenhum, manda o preço para o grupo com gatilho,
   assert.match(montarLegenda(oferta, comBlog), /flavianoct\.github\.io\/achadinhos(?!\/)/);
   assert.ok(!montarLegenda(oferta, comBlog).includes('https://'));
   assert.match(l, /Publi: link de afiliado/);
-  assert.match(l.split('\n')[0], /#publi/, 'aviso de publicidade já na primeira linha, antes do "mais"');
-  assert.match(l, /#achadinhos #promocao/);
+  assert.doesNotMatch(l, /#publi/, 'sem hashtag de publi: o aviso é a linha do link de afiliado');
+  assert.match(l, /#promocao/);
   assert.doesNotMatch(l, /grupo/i, 'sem grupo configurado, nem a linha de assunto nem as hashtags falam em grupo');
-  assert.deepEqual(hashtagsDaCategoria('moda'), ['#achadinhos', '#promocao', '#grupodepromocoes', '#achadinhosdemoda'], '3 do perfil e 1 do assunto');
-  assert.deepEqual(hashtagsDaCategoria('moda', false), ['#achadinhos', '#promocao', '#achadinhosdemoda']);
+  assert.deepEqual(hashtagsDaCategoria('casa', true, 'Jogo de Panelas 16 Peças', 'shopee'), ['#jogodepanelas', '#achadinhosdecasa', '#donadecasa', '#achadinhosshopee', '#promocao'], 'produto, público, loja');
+  assert.deepEqual(hashtagsDaCategoria('geral', false, 'Máscara para cabelo ressecado'), ['#cabelo', '#achadinhosdebeleza', '#autocuidado', '#achadinhos', '#promocao'], 'o tipo do produto diz o nicho');
+  assert.doesNotMatch(hashtagsDaCategoria('moda', true, 'Camiseta masculina básica').join(' '), /feminina/);
   assert.match(l, /🔎 Achadinhos, ofertas e promoções do dia em casa e cozinha/);
   assert.ok(!l.includes('https://exemplo/x'), 'link não vai na legenda, só na bio');
   assert.equal(nomeDoCanal(config), '@topfera_achadinhos');
@@ -50,13 +51,13 @@ test('social: o gancho só afirma o que o histórico e os dados provam', () => {
   assert.ok(frases.size > 1, 'ganchos variam entre produtos');
 });
 
-test('social: legenda abre com o gancho, tem no máximo 10 hashtags e mantém #publi', () => {
+test('social: legenda abre com o gancho, tem no máximo 5 hashtags e avisa que é publi', () => {
   const l = montarLegenda({ ...oferta, menorPrecoEmDias: 20, quedaHistorica: 12 }, config);
   assert.match(l.split('\n')[0], /20 dias/);
   const hashtags = l.match(/#\w+/g) ?? [];
-  assert.ok(hashtags.length <= 10, `hashtags: ${hashtags.length}`);
-  assert.equal(hashtags.filter((h) => h === '#publi').length, 1, '#publi uma vez só, na primeira linha');
-  for (const cat of ['tech', 'casa', 'geral', 'pet']) assert.ok(hashtagsDaCategoria(cat).length <= 9 && !hashtagsDaCategoria(cat).includes('#publi'));
+  assert.ok(hashtags.length <= 5, `hashtags: ${hashtags.length}`);
+  assert.match(l, /Publi: link de afiliado/);
+  for (const cat of ['tech', 'casa', 'geral', 'pet']) assert.ok(hashtagsDaCategoria(cat).length <= 5 && !hashtagsDaCategoria(cat).includes('#publi'));
 });
 
 test('social: título completo na legenda, sem reticências', () => {

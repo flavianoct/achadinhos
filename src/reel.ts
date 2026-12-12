@@ -158,7 +158,7 @@ export function legendaDoDestaque(d: DadosDoDestaque, config: Config, comentaQue
     // Vender a solução: com o problema comprovado pelo título, a legenda abre com ele.
     (() => {
       const problema = config.instagram.problemas ? problemaDoProduto(o) : undefined;
-      return problema ? `${problema.pergunta} ${problema.resposta} #publi` : `✨ ${d.nome || o.titulo.split(/\s+/).slice(0, 8).join(' ')} #publi`;
+      return problema ? `${problema.pergunta} ${problema.resposta}` : `✨ ${d.nome || o.titulo.split(/\s+/).slice(0, 8).join(' ')}`;
     })(),
     comentaQuero ? '💬 Comenta EU QUERO que eu te mando o link no direct' : '💬 Gostou? O link está na bio',
     linhaDeAssunto(o.categoria, temWhatsapp(config)),
@@ -170,7 +170,7 @@ export function legendaDoDestaque(d: DadosDoDestaque, config: Config, comentaQue
     '',
     'Publi: link de afiliado. Preço e estoque podem mudar a qualquer momento.',
     '',
-    hashtagsDaCategoria(o.categoria, temWhatsapp(config)).join(' '),
+    hashtagsDaCategoria(o.categoria, temWhatsapp(config), o.titulo, o.loja).join(' '),
   ].join('\n');
 }
 
@@ -306,7 +306,7 @@ export function legendaDoReel(dados: DadosDoReel, config: Config, comentaQuero =
   const assunto = new Set(dados.itens.map((it) => it.oferta.categoria)).size === 1 ? dados.itens[0]!.oferta.categoria : 'geral';
   const telegram = config.blog.telegramLink ? `\n📲 Ofertas na hora no Telegram (link na bio)` : '';
   return [
-    `👀 ${dados.titulo} #publi`,
+    `👀 ${dados.titulo}`,
     comentaQuero ? `💬 Comenta o número (${numeros}) que eu te mando o link no direct` : `💬 Qual você levaria? Comenta ${numeros} 👇`,
     linhaDeAssunto(assunto, temWhatsapp(config)),
     '',

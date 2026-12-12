@@ -154,7 +154,7 @@ test('instagram: publica o carrossel do dia (conta como post de feed), uma vez s
   const criados = chamadas.filter((c) => c.metodo === 'POST' && c.url.endsWith('/media'));
   assert.equal(criados.filter((c) => c.corpo.get('is_carousel_item') === 'true').length, nomes.length, 'capa, critérios e fechamento');
   assert.equal(criados.find((c) => c.corpo.get('media_type') === 'CAROUSEL')!.corpo.get('children')!.split(',').length, nomes.length);
-  assert.match(criados.find((c) => c.corpo.get('media_type') === 'CAROUSEL')!.corpo.get('caption')!, /coisas para olhar antes de comprar .* #publi/);
+  assert.match(criados.find((c) => c.corpo.get('media_type') === 'CAROUSEL')!.corpo.get('caption')!, /coisas para olhar antes de comprar /);
   assert.equal(banco.carrosseisPublicadosNoDia(AGORA), 1);
   assert.equal(banco.instagramNoDia('feed', AGORA), 1, 'conta no limite de posts de feed do dia');
   assert.equal(banco.ultimoInstagram('feed'), AGORA.getTime(), 'e no intervalo entre posts');
@@ -308,17 +308,17 @@ test('dica: um assunto não se repete por 14 dias, os assuntos giram e, sem assu
   assert.match(banco.carrosselPendente(dia(15))!.chave, /^dica-/);
 });
 
-test('dica: a legenda tem gancho e #publi na primeira linha, os critérios, uma pergunta e a chamada para o guia', () => {
+test('dica: a legenda tem gancho na primeira linha, os critérios, uma pergunta e a chamada para o guia', () => {
   const tipo = TIPOS_DE_GUIA.find((t) => t.slug === 'air-fryers')!;
   const dados: DadosDaDica = { formato: 'dica', titulo: `${tipo.criterios.length} coisas para olhar antes de comprar ${tipo.nome}`, slug: tipo.slug, assunto: tipo.nome, categoria: tipo.categoria, criterios: tipo.criterios, itens: [1, 2, 3].map((n) => ({ oferta: produto(n) })) };
   const l = legendaDaDica(dados, config);
-  assert.match(l.split('\n')[0]!, /^📌 5 coisas para olhar antes de comprar air fryers #publi$/);
+  assert.match(l.split('\n')[0]!, /^📌 5 coisas para olhar antes de comprar air fryers$/);
   tipo.criterios.forEach((c, i) => assert.ok(l.includes(`${i + 1}) ${c}`)));
   const explicacoes = EXPLICACOES_DOS_CRITERIOS['air-fryers']!;
   const comExplicacao = legendaDaDica({ ...dados, explicacoes }, config);
   tipo.criterios.forEach((c, i) => assert.ok(comExplicacao.includes(`${i + 1}) ${c}: ${explicacoes[i]}`)));
   assert.ok(comExplicacao.length < 2200 && !comExplicacao.includes('…'), 'cabe no limite da legenda do Instagram');
-  assert.match(comExplicacao.split('\n')[0]!, /#publi$/);
+  assert.match(comExplicacao.split('\n')[0]!, /[^#]$/);
   assert.match(l, /💬 .*(👇)/);
   assert.match(l, /Salva este post/);
   assert.match(l, /link na bio/);
@@ -361,7 +361,7 @@ test('dica: grava as imagens (capa, critérios e fechamento) em 1080x1350 e publ
   const criados = chamadas.filter((c) => c.metodo === 'POST' && c.url.endsWith('/media'));
   assert.equal(criados.filter((c) => c.corpo.get('is_carousel_item') === 'true').length, total);
   const pai = criados.find((c) => c.corpo.get('media_type') === 'CAROUSEL')!;
-  assert.match(pai.corpo.get('caption')!, /^📌 \d coisas para olhar antes de comprar fones de ouvido bluetooth #publi/);
+  assert.match(pai.corpo.get('caption')!, /^📌 \d coisas para olhar antes de comprar fones de ouvido bluetooth\n/);
   assert.equal(banco.carrosselPendente(AGORA), undefined);
   assert.equal(banco.carrosseisPublicadosRecentes(14, AGORA).length, 1);
   assert.equal(banco.carrosselCriadoNoDia(AGORA), true, 'e o dia já tem o seu carrossel');
@@ -385,7 +385,7 @@ test('duelo: nos dias da pergunta cria o "A ou B?" com os 2 primeiros do guia, 4
   assert.equal(totalDeImagens(dados), 4, 'capa, A, B e o fechamento');
 
   const legenda = legendaDoCarrossel(dados, config);
-  assert.match(legenda.split('\n')[0]!, /A ou B\? Qual você escolhe\? #publi$/);
+  assert.match(legenda.split('\n')[0]!, /A ou B\? Qual você escolhe\?$/);
   assert.match(legenda, /Comenta A ou B/);
   assert.doesNotMatch(legenda, /R\$/, 'sem preço em reais');
   assert.doesNotMatch(legenda, /\d+% /, 'sem porcentagem');

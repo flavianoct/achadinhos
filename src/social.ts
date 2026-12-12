@@ -1,3 +1,5 @@
+import { hashtagsDaCategoria } from './hashtags.ts';
+export { hashtagsDaCategoria };
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Config } from './config.ts';
@@ -20,33 +22,6 @@ export interface ConteudoSocial {
   legenda: string;
   roteiro: string;
   svg: string;
-}
-
-/** As hashtags do assunto do produto: a primeira entra no post, porque o assunto do perfil é promoção. */
-const HASHTAGS: Record<string, string[]> = {
-  tech: ['#achadinhostech', '#tecnologia'],
-  casa: ['#achadinhosdecasa', '#utilidadesdomesticas'],
-  beleza: ['#achadinhosdebeleza', '#autocuidado'],
-  moda: ['#achadinhosdemoda', '#modafeminina'],
-  esporte: ['#achadinhosfitness', '#treino'],
-  games: ['#achadinhosgamer', '#setupgamer'],
-  bebe: ['#achadinhosinfantis', '#maternidade'],
-  ferramentas: ['#ferramentas', '#facavocemesmo'],
-  pet: ['#achadinhospet', '#petlovers'],
-  geral: ['#compras', '#economia'],
-};
-
-/**
- * As hashtags de cada post: as 3 do perfil e 1 do assunto do produto. Com o #publi da primeira linha dá 5, o limite do Instagram.
- * Hashtag pesa pouco no alcance; o que mais diz para quem é o conteúdo são as palavras da legenda (a linha de assunto).
- */
-const HASHTAGS_DO_PERFIL = ['#achadinhos', '#promocao', '#grupodepromocoes'];
-
-/** As hashtags do post (sem grupo de WhatsApp configurado, sai a de grupo). O #publi vai na primeira linha. */
-export function hashtagsDaCategoria(categoria: string, comGrupo = true): string[] {
-  const perfil = comGrupo ? HASHTAGS_DO_PERFIL : HASHTAGS_DO_PERFIL.filter((h) => h !== '#grupodepromocoes');
-  const doAssunto = HASHTAGS[categoria]?.[0];
-  return doAssunto && categoria !== 'geral' ? [...perfil, doAssunto] : perfil;
 }
 
 /**
@@ -287,7 +262,7 @@ export function montarLegenda(o: OfertaAvaliada, config: Config, comentaQuero = 
   // A primeira linha é o que aparece antes do "mais": gancho e aviso de publicidade já ali.
   // Vender a solução: se o título comprova a solução de um problema, a legenda abre com ele.
   const problema = config.instagram.problemas ? problemaDoProduto(o) : undefined;
-  linhas.push(problema ? `${problema.pergunta} ${problema.resposta} #publi` : `${montarGancho(o)} #publi`);
+  linhas.push(problema ? `${problema.pergunta} ${problema.resposta}` : `${montarGancho(o)}`);
   // A chamada logo na segunda linha (antes do "mais"): é ela que gera o comentário, e o comentário é o que mais leva o post longe.
   if (comentaQuero) linhas.push('💬 Comenta QUERO que eu te mando o link no direct');
   linhas.push(tituloCompleto(o.titulo));
@@ -312,7 +287,7 @@ export function montarLegenda(o: OfertaAvaliada, config: Config, comentaQuero = 
   linhas.push('');
   linhas.push('Publi: link de afiliado. O preço pode mudar a qualquer momento.');
   linhas.push('');
-  linhas.push(hashtagsDaCategoria(o.categoria, temGrupo).join(' '));
+  linhas.push(hashtagsDaCategoria(o.categoria, temGrupo, o.titulo, o.loja).join(' '));
   return linhas.join('\n');
 }
 
@@ -542,9 +517,9 @@ function perguntaDaDica(d: DadosDaDica): string {
   return opcoes[escolha(d.slug, opcoes.length)]!;
 }
 
-/** Legenda da dica: gancho e #publi na primeira linha, os critérios por escrito, a pergunta e a chamada para o guia. */
+/** Legenda da dica: gancho na primeira linha, os critérios por escrito, a pergunta e a chamada para o guia. */
 export function legendaDaDica(d: DadosDaDica, config: Config): string {
-  const linhas = [`📌 ${d.titulo} #publi`, '🔖 Salva este post: ajuda na hora de comprar e evita arrependimento.', linhaDeAssunto(d.categoria, temWhatsapp(config)), ''];
+  const linhas = [`📌 ${d.titulo}`, '🔖 Salva este post: ajuda na hora de comprar e evita arrependimento.', linhaDeAssunto(d.categoria, temWhatsapp(config)), ''];
   d.criterios.forEach((c, i) => linhas.push(d.explicacoes?.[i] ? `${i + 1}) ${c}: ${d.explicacoes[i]}` : `${i + 1}) ${c}`));
   linhas.push(
     '',
@@ -554,7 +529,7 @@ export function legendaDaDica(d: DadosDaDica, config: Config): string {
     '',
     'Publi: link de afiliado nos produtos do guia. Os preços podem mudar a qualquer momento.',
     '',
-    hashtagsDaCategoria(d.categoria, temWhatsapp(config)).join(' '),
+    hashtagsDaCategoria(d.categoria, temWhatsapp(config), d.titulo).join(' '),
   );
   return linhas.join('\n');
 }
@@ -565,7 +540,7 @@ export const nomeDaMarca = () => MARCA.nome.map((p) => p.charAt(0) + p.slice(1).
 /** Legenda da apresentação do grupo: o que ele entrega, em tópicos, e a chamada para entrar. Sem preço. */
 export function legendaDoGrupo(d: DadosDoGrupo): string {
   const linhas = [
-    `📲 Por que entrar no grupo ${nomeDaMarca()}? #publi`,
+    `📲 Por que entrar no grupo ${nomeDaMarca()}?`,
     '',
     `✅ ${d.achadosNaSemana} achados separados nos últimos 7 dias, direto no seu WhatsApp`,
     `📉 ${d.diasDeHistorico} dias de histórico de preço: a gente avisa quando é o menor preço do mês`,
@@ -585,7 +560,7 @@ export function legendaDoDuelo(d: DadosDoDuelo, config: Config): string {
     return `${letra} ${titulosCurto(o.titulo, 60)}${prova ? `\n${prova}` : ''}`;
   };
   return [
-    `🤔 ${d.assunto}: A ou B? Qual você escolhe? #publi`,
+    `🤔 ${d.assunto}: A ou B? Qual você escolhe?`,
     linhaDeAssunto(d.categoria, temWhatsapp(config)),
     '',
     um('🅰️', a!),
@@ -599,7 +574,7 @@ export function legendaDoDuelo(d: DadosDoDuelo, config: Config): string {
     '',
     'Publi: link de afiliado nos produtos do guia. Os preços podem mudar a qualquer momento.',
     '',
-    hashtagsDaCategoria(d.categoria, temWhatsapp(config)).join(' '),
+    hashtagsDaCategoria(d.categoria, temWhatsapp(config), d.titulo).join(' '),
   ].join('\n');
 }
 
@@ -622,7 +597,7 @@ export function legendaDosAchados(d: DadosDosAchados, config: Config, comentaQue
   const n = d.itens.length;
   const nomes = d.itens.map((it, i) => (d.nomes?.[i] || tituloCompleto(it.oferta.titulo, 70)));
   return [
-    `📌 ${d.titulo} #publi`,
+    `📌 ${d.titulo}`,
     comentaQuero ? `💬 Comenta o número (1 a ${n}) que eu te mando o link no direct` : `💬 Qual você levaria? Comenta o número 👇`,
     linhaDeAssunto(d.categoria, temWhatsapp(config)),
     '',
@@ -634,7 +609,7 @@ export function legendaDosAchados(d: DadosDosAchados, config: Config, comentaQue
     '',
     'Publi: links de afiliado. Preços e estoque podem mudar a qualquer momento.',
     '',
-    hashtagsDaCategoria(d.categoria, temWhatsapp(config)).join(' '),
+    hashtagsDaCategoria(d.categoria, temWhatsapp(config), d.titulo).join(' '),
   ].join('\n');
 }
 

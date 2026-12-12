@@ -90,7 +90,7 @@ test('instagram: publica primeiro a oferta de maior pontuação, um feed e um st
   assert.deepEqual([r1.feed, r1.stories], [1, 1]);
   const criados = chamadas.filter((c) => c.metodo === 'POST' && c.url.endsWith('/media'));
   assert.match(criados[0].corpo.get('image_url')!, /produto-b|mercadolivre-b/i, 'a de pontuação 9 (B) sai primeiro');
-  assert.match(criados[0].corpo.get('caption')!, /#publi/);
+  assert.match(criados[0].corpo.get('caption')!, /Publi: link de afiliado/);
   assert.equal(banco.instagramNoDia('feed', AGORA), 1);
   assert.equal(banco.instagramNoDia('story', AGORA), 1);
   const r2 = await publicarNoInstagram(banco, config, AGORA, f, cliente);

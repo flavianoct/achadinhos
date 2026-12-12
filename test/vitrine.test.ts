@@ -127,7 +127,7 @@ test('vitrine: o carrossel "Por que entrar no grupo" sai nos dias marcados, no m
   assert.equal(dados.formato, 'grupo');
   assert.equal(totalDeImagens(dados), 5);
   const legenda = legendaDoCarrossel(dados, config);
-  assert.match(legenda.split('\n')[0]!, /^📲 Por que entrar no grupo Mata Preço\? #publi$/);
+  assert.match(legenda.split('\n')[0]!, /^📲 Por que entrar no grupo Mata Preço\?$/);
   assert.match(legenda, /12 achados separados nos últimos 7 dias/);
   assert.match(legenda, /25% de desconto ou mais/);
   assert.match(legenda, /Entrar é grátis: link na bio/);

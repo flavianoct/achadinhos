@@ -78,7 +78,7 @@ test('nuvem: rodadas seguidas coletam, postam sem repetir, escrevem o blog com I
   assert.match(social.itens[0].svg, /^<svg[^>]+1080/);
   assert.match(social.itens[0].svg, /data:image\/png;base64,/, 'a foto do produto vai embutida na arte');
   assert.match(social.itens[0].legenda, /Todas as ofertas no blog, link na bio: fulano\.github\.io\/achadinhos/);
-  assert.match(social.itens[0].legenda, /#publi/);
+  assert.match(social.itens[0].legenda, /Publi: link de afiliado/);
   assert.match(social.itens[0].roteiro, /0 a 3 s/);
 
   const arquivos = readdirSync(join(pasta, 'blog'));
