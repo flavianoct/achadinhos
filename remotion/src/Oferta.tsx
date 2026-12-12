@@ -7,6 +7,7 @@ import { FichaDaOferta, QUADROS_DA_FICHA, type Ficha } from './FichaDaOferta';
 import { FimNaBio, QUADROS_DO_FIM_NA_BIO } from './FimNaBio';
 import { Frase } from './Frase';
 import { SeloDoNumero } from './SeloDoNumero';
+import { FundoInfinito, type Desenho } from './FundoInfinito';
 
 carregarFonte();
 
@@ -47,6 +48,9 @@ export type Variacao = {
   roteiro?: 'padrao' | 'pergunta' | 'achei-por' | 'contagem' | 'revela';
   focos?: string[];
   ficha?: 'classica' | 'etiqueta' | 'cupom';
+  formato?: string;
+  /** Semente do fundo gerado (FundoInfinito): cada Reel com paleta, desenho, luzes e partículas próprios. */
+  semente?: number;
 };
 
 type Props = PropsDoDestaque & { preco?: string; de?: string; codigo?: number; direct?: boolean; variacao?: Variacao; ficha?: Ficha };
@@ -113,6 +117,11 @@ function estagios(p: Props): Estagio[] {
 const Fundo: React.FC<{ imagem: string; cor: string; v?: Variacao }> = ({ imagem, cor, v }) => {
   const f = useCurrentFrame();
   const d = v?.destaque ?? MARCA.amarelo;
+  // Fundo gerado pela semente: a foto desfocada ('foto') ou o degradê, com o desenho do eixo 'fundo' e partículas sorteadas.
+  if (v?.semente !== undefined) {
+    const desenho: Desenho | undefined = v.fundo === 'listras' || v.fundo === 'bolinhas' || v.fundo === 'raios' ? v.fundo : v.fundo === 'foto' ? 'nenhum' : undefined;
+    return <FundoInfinito semente={v.semente} desenho={desenho} cor={cor} destaque={d} foto={v.fundo === 'foto' ? imagem : undefined} />;
+  }
   const escurecer = `linear-gradient(180deg, rgba(14,14,16,.2) 0%, rgba(14,14,16,.1) 40%, rgba(14,14,16,.9) 72%, ${MARCA.fundo} 100%)`;
   if (v?.fundo && v.fundo !== 'foto') {
     const padrao =

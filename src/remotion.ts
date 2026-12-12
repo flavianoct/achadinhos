@@ -100,12 +100,14 @@ export interface VariacaoDoReel {
   destaque: string;
   /** A composição inteira (12/12/2026): classico = o Reel "oferta" (cartão + câmera); os outros são roteiros próprios em
    *  remotion/src/Formatos.tsx: busca (tela de pesquisa), conversa (mensagens com a amiga), caixa (caixa-surpresa), mosaico (4 recortes
-   *  em grade) e placar (os números da oferta contando). */
+   *  em grade), placar (os números da oferta contando), raspadinha, plantao (notícia de TV), lista (caderno) e cortina (palco). */
   formato: FormatoDoReel;
+  /** Semente do fundo gerado (remotion/src/FundoInfinito.tsx): paleta, degradê, desenho, luzes e partículas próprios de cada Reel. */
+  semente: number;
 }
 
-export type FormatoDoReel = 'classico' | 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar';
-export const FORMATOS_DO_REEL: FormatoDoReel[] = ['classico', 'busca', 'conversa', 'caixa', 'mosaico', 'placar'];
+export type FormatoDoReel = 'classico' | 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar' | 'raspadinha' | 'plantao' | 'lista' | 'cortina';
+export const FORMATOS_DO_REEL: FormatoDoReel[] = ['classico', 'busca', 'conversa', 'caixa', 'mosaico', 'placar', 'raspadinha', 'plantao', 'lista', 'cortina'];
 
 const CAMERAS: VariacaoDoReel['cameras'] = ['aproxima', 'afasta', 'esquerda', 'direita', 'sobe', 'desce'];
 const DESTAQUES = ['#FFD60A', '#25D366', '#FF5A5F', '#4CC9F0', '#FF9F1C', '#C77DFF', '#F72585', '#80FFDB'];
@@ -135,7 +137,8 @@ export function assinaturaDaEdicao(v: VariacaoDoReel): string {
  */
 export function variacaoDoReel(chave: string, recentes: string[] = [], formatos: string[] = []): VariacaoDoReel {
   // REEL_FORMATOS: quais composições podem sair (vazio = todas).
-  const permitidos = FORMATOS_DO_REEL.filter((f) => !formatos.length || formatos.includes(f));
+  // Um formato repetido na lista sai mais vezes (ex.: conversa,conversa,conversa = peso 3); nunca dois seguidos.
+  const permitidos = formatos.length ? formatos.filter((f): f is FormatoDoReel => (FORMATOS_DO_REEL as string[]).includes(f)) : FORMATOS_DO_REEL;
   const opcoesDe = (k: (typeof NAO_REPETE)[number]): readonly string[] => (k === 'formato' ? (permitidos.length ? permitidos : ['classico']) : OPCOES[k]);
   let semente = [...chave].reduce((t, c) => (t * 131 + c.charCodeAt(0)) >>> 0, 2166136261);
   const sorteio = (n: number) => {
@@ -159,7 +162,7 @@ export function variacaoDoReel(chave: string, recentes: string[] = [], formatos:
       const opcoes = todas.length > 1 ? todas.filter((o) => o !== anterior[i]) : todas;
       return [k, opcoes[sorteio(opcoes.length)]!];
     })) as Pick<VariacaoDoReel, (typeof NAO_REPETE)[number]>;
-    v = { ...escolha, cameras: embaralhar(CAMERAS), focos: embaralhar(['30%', '50%', '72%']), destaque: DESTAQUES[sorteio(DESTAQUES.length)]! };
+    v = { ...escolha, cameras: embaralhar(CAMERAS), focos: embaralhar(['30%', '50%', '72%']), destaque: DESTAQUES[sorteio(DESTAQUES.length)]!, semente: sorteio(2 ** 31) };
     if (!usadas.has(assinaturaDaEdicao(v))) break;
   }
   return v!;

@@ -7,6 +7,7 @@ import { FimNaBio, QUADROS_DO_FIM_NA_BIO } from './FimNaBio';
 import { Frase } from './Frase';
 import { SeloDoNumero } from './SeloDoNumero';
 import type { Variacao } from './Oferta';
+import { FundoInfinito } from './FundoInfinito';
 
 carregarFonte();
 
@@ -17,12 +18,16 @@ carregarFonte();
  *   conversa = troca de mensagens com uma amiga ("olha o que eu achei"), foto do produto no balão e abrindo em tela cheia;
  *   caixa    = caixa-surpresa que treme, abre com confete e revela o produto; cada prova vira um adesivo colado nele;
  *   mosaico  = 4 recortes do produto em grade; cada cena abre um deles em tela grande;
- *   placar   = os números da oferta contando na tela (nota, vendas, desconto/frete), com o produto em cima.
+ *   placar   = os números da oferta contando na tela (nota, vendas, desconto/frete), com o produto em cima;
+ *   raspadinha = um bilhete prateado que a moeda raspa e revela o produto; cada prova vira um "prêmio";
+ *   plantao  = "plantão de ofertas" de TV: vinheta, AO VIVO, tarja URGENTE com a manchete de cada cena e letreiro correndo;
+ *   lista    = folha de caderno "lista de desejos": a foto presa com fita e cada prova escrita e marcada com ✓;
+ *   cortina  = palco: a cortina vermelha abre, o produto aparece no holofote e as provas acendem em letreiros de lâmpadas.
  * Mesmo tempo do Reel "oferta" sem galeria (gancho 57, 3 cenas de 50, fim 30 quadros), para os efeitos sonoros do robô caírem nos cortes.
  * No fim, a ficha da oferta (ou o "link na bio"). O número da oferta fica na tela do 1º quadro ao fim (capa).
  */
-export type Formato = 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar';
-export const FORMATOS: Formato[] = ['busca', 'conversa', 'caixa', 'mosaico', 'placar'];
+export type Formato = 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar' | 'raspadinha' | 'plantao' | 'lista' | 'cortina';
+export const FORMATOS: Formato[] = ['busca', 'conversa', 'caixa', 'mosaico', 'placar', 'raspadinha', 'plantao', 'lista', 'cortina'];
 
 export const TEMPOS_DOS_FORMATOS = { gancho: 57, cena: 50, fim: 30 };
 const T = TEMPOS_DOS_FORMATOS;
@@ -68,6 +73,8 @@ const sentenca = (linhas: string[]) => {
   const s = linhas.join(' ').toLowerCase();
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
+/** A semente do fundo gerado (vem do robô; sem ela, sai do nome do produto). */
+const sementeDoFundo = (p: PropsDosFormatos) => p.variacao?.semente ?? semente(p.nome.join(' ') + p.formato);
 const semente = (s: string) => [...s].reduce((t, c) => (t * 31 + c.charCodeAt(0)) >>> 0, 7);
 
 /** A foto do produto dentro de uma caixa, com zoom num ponto (a "câmera"). */
@@ -170,8 +177,20 @@ const Busca: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
 
 /* ----------------------------------------------------------------- CONVERSA ---------------------------------------------------------------- */
 
-const REACOES = ['QUE ISSO?? 😍', 'MEU DEUS, EU QUERO 😍', 'AMEI!! 😱', 'PRECISO DISSO 😍', 'NÃO ACREDITO 😱'];
-const PEDIDOS = ['onde acha??', 'manda o link!!', 'onde compra? 🙏', 'me passa o link'];
+/** Com quem é a conversa (sorteado): o nome no topo, as reações e o pedido do link mudam junto. */
+const CONTATOS: Array<{ nome: string; letra: string; reacoes: string[]; pedidos: string[] }> = [
+  { nome: 'Amiga 💛', letra: 'A', reacoes: ['QUE ISSO?? 😍', 'MEU DEUS, EU QUERO 😍', 'AMEI!! 😱', 'PRECISO DISSO 😍'], pedidos: ['onde acha??', 'manda o link!!', 'me passa o link'] },
+  { nome: 'Mãe ❤️', letra: 'M', reacoes: ['Que lindo filha 😍', 'Nossa, quero um pra mim', 'Isso é bom mesmo? 🤔'], pedidos: ['Compra um pra mim?', 'Me manda onde compra', 'Onde que acha isso?'] },
+  { nome: 'Amor 😍', letra: '♥', reacoes: ['Gostei!! 😍', 'Bora pegar?', 'Isso a gente precisa'], pedidos: ['manda o link', 'pega dois 😂', 'onde compra?'] },
+  { nome: 'Irmã 💕', letra: 'I', reacoes: ['MDS QUE ACHADO 😱', 'SOCORRO EU QUERO', 'para tudo 😍'], pedidos: ['link AGORA', 'me manda pfv 🙏', 'onde tá?'] },
+  { nome: 'Família 👨‍👩‍👧', letra: 'F', reacoes: ['Tia Rose: que beleza 😍', 'Pai: quanto custa?', 'Vó: compra pra mim 🙏'], pedidos: ['Mãe: manda o link aqui', 'Tia: onde compra?', 'Primo: passa o link'] },
+  { nome: 'Vizinha 🏡', letra: 'V', reacoes: ['Ai que lindo 😍', 'Eu tava procurando isso!', 'Nossa, que achado'], pedidos: ['me manda onde comprou', 'onde acha?', 'passa o link vizinha'] },
+  { nome: 'Melhor amigo 🤙', letra: 'B', reacoes: ['BRABO 🔥', 'que isso mano', 'achado demais 😮'], pedidos: ['manda o link', 'onde tu achou?', 'passa aí'] },
+];
+/** A cor dos meus balões (sorteada). */
+const BALOES = ['#2B5A3E', '#1F4E8C', '#5B2A86', '#8A2E4C', '#1E6B6B', '#7A4A12'];
+/** A primeira mensagem: o gancho do roteiro ou um jeito de puxar conversa. */
+const ABERTURAS = ['Olha o que eu achei 😱', 'Achei ISSO aqui 👀', 'Para tudo e olha isso', 'Olha que achado'];
 
 type Mensagem = { de: number; minha: boolean; texto?: string; foto?: boolean; digitando?: number };
 
@@ -179,16 +198,20 @@ const Conversa: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   const f = useCurrentFrame();
   const { fps } = useVideoConfig();
   const d = destaqueDe(p);
-  const s = semente(p.nome.join(' '));
+  const s = sementeDoFundo(p);
+  const contato = CONTATOS[s % CONTATOS.length]!;
+  const balao = BALOES[(s >>> 3) % BALOES.length]!;
   const fotos = fotosDe(p);
   const fim = p.codigo ? `Oferta nº ${p.codigo} no link da bio 👇` : 'Tá no link da bio 👇';
+  // Metade das vezes abre com o gancho do roteiro; na outra, com uma frase de puxar conversa.
+  const abertura = (s >>> 5) % 2 ? sentenca(frase(p)) : ABERTURAS[(s >>> 6) % ABERTURAS.length]!;
   const msgs: Mensagem[] = [
-    { de: 6, minha: true, texto: sentenca(frase(p)) },
+    { de: 6, minha: true, texto: abertura },
     { de: 26, minha: true, foto: true },
-    { de: 64, minha: false, texto: REACOES[s % REACOES.length], digitando: 50 },
+    { de: 64, minha: false, texto: contato.reacoes[(s >>> 8) % contato.reacoes.length], digitando: 50 },
     { de: 84, minha: true, texto: p.provas[0] ?? p.fato },
     { de: 106, minha: true, texto: p.provas[1] ?? 'Chegou rapidinho' },
-    { de: 140, minha: false, texto: PEDIDOS[s % PEDIDOS.length], digitando: 124 },
+    { de: 140, minha: false, texto: contato.pedidos[(s >>> 10) % contato.pedidos.length], digitando: 124 },
     { de: INICIO[4]! + 4, minha: true, texto: fim },
   ];
   const altura = (m: Mensagem) => (m.foto ? 640 : 120);
@@ -210,13 +233,14 @@ const Conversa: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   const entraTela = spring({ frame: f - INICIO[3]!, fps, config: { damping: 15, stiffness: 180 } });
   return (
     <AbsoluteFill style={{ background: '#101418' }}>
-      <AbsoluteFill style={{ backgroundImage: `radial-gradient(${d}18 3px, transparent 4px)`, backgroundSize: '46px 46px' }} />
+      <FundoInfinito semente={s} cor={p.cor} destaque={d} intensidade={0.55} escurecerBaixo={false} />
+      <AbsoluteFill style={{ background: 'rgba(10,12,16,.35)' }} />
       {/* Cabeçalho */}
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 250, background: '#1C232B', display: 'flex', alignItems: 'flex-end', padding: '0 40px 28px', gap: 26, boxShadow: '0 6px 20px rgba(0,0,0,.4)', zIndex: 2 }}>
         <div style={{ fontSize: 50, color: '#fff', fontFamily: TEXTO }}>‹</div>
-        <div style={{ width: 96, height: 96, borderRadius: 48, background: `linear-gradient(135deg, ${p.cor}, ${d})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE, fontSize: 48, color: '#fff' }}>A</div>
+        <div style={{ width: 96, height: 96, borderRadius: 48, background: `linear-gradient(135deg, ${p.cor}, ${d})`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: FONTE, fontSize: 48, color: '#fff' }}>{contato.letra}</div>
         <div style={{ fontFamily: TEXTO, color: '#fff' }}>
-          <div style={{ fontSize: 42, fontWeight: 700 }}>Amiga 💛</div>
+          <div style={{ fontSize: 42, fontWeight: 700 }}>{contato.nome}</div>
           <div style={{ fontSize: 28, color: digitandoAgora ? d : '#9AA4AF' }}>{digitandoAgora ? 'digitando…' : 'online'}</div>
         </div>
         <div style={{ marginLeft: 'auto', transform: 'scale(.7)', transformOrigin: 'right bottom' }}><Logo altura={52} /></div>
@@ -226,7 +250,7 @@ const Conversa: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
         {msgs.map((m, i) => {
           const visivel = f >= m.de;
           const pop = spring({ frame: f - m.de, fps, config: { damping: 13, stiffness: 220 } });
-          const lado: React.CSSProperties = m.minha ? { right: 40, background: '#2B5A3E', borderRadius: '36px 36px 8px 36px' } : { left: 40, background: '#262D35', borderRadius: '36px 36px 36px 8px' };
+          const lado: React.CSSProperties = m.minha ? { right: 40, background: balao, borderRadius: '36px 36px 8px 36px' } : { left: 40, background: '#262D35ee', borderRadius: '36px 36px 36px 8px' };
           if (!visivel) {
             if (m.digitando !== undefined && f >= m.digitando) {
               return (
@@ -299,8 +323,7 @@ const Caixa: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   const balanco = Math.sin(f / 16) * 2;
   return (
     <AbsoluteFill style={{ background: MARCA.fundo, overflow: 'hidden' }}>
-      <AbsoluteFill style={{ backgroundImage: `repeating-conic-gradient(from ${f * 0.8}deg at 50% 40%, ${p.cor}55 0deg 10deg, transparent 10deg 24deg)` }} />
-      <AbsoluteFill style={{ background: `radial-gradient(circle at 50% 40%, transparent 0%, ${MARCA.fundo} 75%)` }} />
+      <FundoInfinito semente={sementeDoFundo(p)} desenho="raios" cor={p.cor} destaque={d} />
       <div style={{ position: 'absolute', top: 60, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={60} /></div>
       {/* A caixa (some depois que abre) */}
       {f < ABRE + 20 ? (
@@ -364,7 +387,7 @@ const Mosaico: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   const lerp = (a: number, b: number) => a + (b - a) * tAbre;
   return (
     <AbsoluteFill style={{ background: MARCA.fundo }}>
-      <AbsoluteFill style={{ background: `linear-gradient(160deg, ${p.cor}66 0%, ${MARCA.fundo} 50%, ${d}33 100%)` }} />
+      <FundoInfinito semente={sementeDoFundo(p)} cor={p.cor} destaque={d} />
       <div style={{ position: 'absolute', top: 60, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={60} /></div>
       {recortes.map((r, i) => {
         const entra = spring({ frame: f - i * 4, fps, config: { damping: 13, stiffness: 190 } });
@@ -420,8 +443,7 @@ const Placar: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   const pop = spring({ frame: f - (INICIO[parte] ?? 0), fps, config: { damping: 10, stiffness: 220 } });
   return (
     <AbsoluteFill style={{ background: '#0B0F1A' }}>
-      <AbsoluteFill style={{ backgroundImage: `linear-gradient(${d}14 2px, transparent 2px), linear-gradient(90deg, ${d}14 2px, transparent 2px)`, backgroundSize: '72px 72px', backgroundPosition: `0 ${f * 1.5}px` }} />
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse 70% 40% at 50% 30%, ${p.cor}55 0%, transparent 70%)` }} />
+      <FundoInfinito semente={sementeDoFundo(p)} desenho="grade" cor={p.cor} destaque={d} />
       <div style={{ position: 'absolute', top: 60, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={60} /></div>
       {/* O produto em cima, numa tela com cantos de "mira" */}
       <div style={{ position: 'absolute', left: 140, top: 190, width: 800, height: 720, transform: `scale(${0.7 + entra * 0.3})`, opacity: entra }}>
@@ -457,9 +479,243 @@ const Placar: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
   );
 };
 
+
+/* ---------------------------------------------------------------- RASPADINHA --------------------------------------------------------------- */
+
+const Raspadinha: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const d = destaqueDe(p);
+  const fotos = fotosDe(p);
+  const parte = parteDo(f);
+  const k = Math.min(2, Math.max(0, parte - 1));
+  const t = parte >= 1 && parte <= 3 ? (f - INICIO[parte]!) / T.cena : 0;
+  const cam = parte >= 1 && parte <= 3 ? camera(p, k, t) : { zoom: 1, x: 0, y: 0 };
+  const C = { left: 110, top: 380, lado: 860 };
+  // A moeda raspa em zigue-zague do quadro 8 ao 48; cada ponto do caminho abre um furo na película.
+  const RASPA = [8, 48];
+  const passos = 70;
+  const caminho = Array.from({ length: passos }, (_, i) => {
+    const u = i / (passos - 1);
+    const linha = Math.floor(u * 7);
+    const dentro = (u * 7) % 1;
+    return { x: 60 + (linha % 2 ? 1 - dentro : dentro) * (C.lado - 120), y: 70 + (linha + dentro) * ((C.lado - 140) / 7), quadro: RASPA[0]! + u * (RASPA[1]! - RASPA[0]!) };
+  });
+  const feitos = caminho.filter((c) => f >= c.quadro);
+  const ponta = feitos[feitos.length - 1];
+  const somePelicula = interpolate(f, [RASPA[1]!, RASPA[1]! + 8], [1, 0], travar);
+  const premio = parte >= 1 && parte <= 3 ? p.provas[k] : undefined;
+  const carimbo = spring({ frame: f - (INICIO[parte] ?? 0) - 3, fps, config: { damping: 8, stiffness: 260 } });
+  const id = `raspa-${sementeDoFundo(p)}`;
+  return (
+    <AbsoluteFill>
+      <FundoInfinito semente={sementeDoFundo(p)} particula="brilho" cor={p.cor} destaque={d} />
+      <div style={{ position: 'absolute', top: 60, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={60} /></div>
+      {/* O bilhete */}
+      <div style={{ position: 'absolute', left: C.left - 40, top: C.top - 170, width: C.lado + 80, height: C.lado + 230, borderRadius: 40, background: `linear-gradient(160deg, ${d}, #fff 45%, ${d})`, boxShadow: '0 30px 70px rgba(0,0,0,.6)', transform: `rotate(${Math.sin(f / 30) * 1.2}deg)` }}>
+        <div style={{ position: 'absolute', top: 30, left: 0, right: 0, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 64, color: MARCA.fundo, letterSpacing: 2 }}>{parte >= 1 ? 'VOCÊ GANHOU!' : 'RASPE E DESCUBRA'}</div>
+        <div style={{ position: 'absolute', left: 40, top: 170, width: C.lado, height: C.lado, borderRadius: 24, overflow: 'hidden', background: '#fff' }}>
+          <FotoDoProduto src={fotos[k % fotos.length]!} zoom={cam.zoom} x={cam.x} y={cam.y} foco={focoDa(p, k)} style={{ inset: 0, width: '100%', height: '100%' }} />
+          {somePelicula > 0 ? (
+            <svg width={C.lado} height={C.lado} style={{ position: 'absolute', inset: 0, opacity: somePelicula }}>
+              <defs>
+                <linearGradient id={`${id}-g`} x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stopColor="#E6E8EC" /><stop offset=".45" stopColor="#A9AFB8" /><stop offset=".55" stopColor="#F4F5F7" /><stop offset="1" stopColor="#8E949D" />
+                </linearGradient>
+                <mask id={`${id}-m`}>
+                  <rect width={C.lado} height={C.lado} fill="#fff" />
+                  {feitos.map((c, i) => <circle key={i} cx={c.x} cy={c.y} r={95} fill="#000" />)}
+                </mask>
+              </defs>
+              <g mask={`url(#${id}-m)`}>
+                <rect width={C.lado} height={C.lado} fill={`url(#${id}-g)`} />
+                <text x={C.lado / 2} y={C.lado / 2 + 30} textAnchor="middle" fontFamily={FONTE} fontSize="92" fill="#6B7280" opacity=".7">RASPE AQUI ✦</text>
+              </g>
+            </svg>
+          ) : null}
+        </div>
+        {premio ? (
+          <div style={{ position: 'absolute', left: 0, right: 0, top: C.lado + 100, display: 'flex', justifyContent: 'center', transform: `scale(${1.8 - carimbo * 0.8}) rotate(-3deg)`, opacity: Math.min(1, carimbo * 2) }}>
+            <div style={{ padding: '12px 34px', borderRadius: 14, background: MARCA.vermelho, color: '#fff', border: '5px solid #fff', fontFamily: FONTE, fontWeight: 900, fontSize: caber(`PRÊMIO: ${premio}`, 50, 820), whiteSpace: 'nowrap', boxShadow: '0 10px 24px rgba(0,0,0,.4)' }}>PRÊMIO: {premio}</div>
+          </div>
+        ) : null}
+      </div>
+      {/* A moeda */}
+      {ponta && somePelicula > 0 ? <div style={{ position: 'absolute', left: C.left + ponta.x - 20, top: C.top + ponta.y - 40, fontSize: 120, transform: `rotate(${f * 12}deg)` }}>🪙</div> : null}
+      {f < RASPA[0]! + 20 ? <Frase linhas={frase(p)} y={640} estilo={p.variacao?.abertura} destaque={d} /> : null}
+      {parte === 4 ? <div style={{ position: 'absolute', top: 1318, left: 0, right: 0, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 64, color: '#fff', textShadow: '0 6px 20px rgba(0,0,0,.7)' }}>RASPOU, <span style={{ color: d }}>ACHOU!</span></div> : null}
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ PLANTÃO ---------------------------------------------------------------- */
+
+const Plantao: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const fotos = fotosDe(p);
+  const parte = parteDo(f);
+  const k = Math.min(2, Math.max(0, parte - 1));
+  const t = parte >= 1 && parte <= 3 ? (f - INICIO[parte]!) / T.cena : 0;
+  const cam = parte >= 1 && parte <= 3 ? camera(p, k, t) : { zoom: 1 + f * 0.002, x: 0, y: 0 };
+  const VERMELHO = '#D90429';
+  // Vinheta: faixas vermelha e branca cruzando a tela (0-18), depois o estúdio.
+  const vinheta = interpolate(f, [0, 9, 18], [0, 1, 2], travar);
+  const manchete = parte === 0 ? frase(p).join(' ') : parte <= 3 ? (p.provas[k] ?? p.fato) : p.nome.join(' ');
+  const entraManchete = spring({ frame: f - (parte === 0 ? 16 : INICIO[parte]!), fps, config: { damping: 15, stiffness: 200 } });
+  const letreiro = [p.nome.join(' '), ...p.provas, p.fato, p.codigo ? `OFERTA Nº ${p.codigo} NO LINK DA BIO` : 'LINK NA BIO'].filter(Boolean).join('   •   ').toUpperCase();
+  const hora = `${String(19 + Math.floor(f / 1800)).padStart(2, '0')}:${String(42 + Math.floor(f / 30) % 18).padStart(2, '0')}`;
+  return (
+    <AbsoluteFill style={{ background: '#06122B', overflow: 'hidden' }}>
+      <FundoInfinito semente={sementeDoFundo(p)} particula="bokeh" desenho="nenhum" cor="#1D4ED8" destaque="#60A5FA" intensidade={0.8} escurecerBaixo={false} />
+      <AbsoluteFill style={{ background: 'repeating-linear-gradient(115deg, rgba(255,255,255,.04) 0 2px, transparent 2px 60px)' }} />
+      {/* Selo AO VIVO e relógio */}
+      <div style={{ position: 'absolute', top: 70, left: 50, display: 'flex', gap: 16, alignItems: 'center' }}>
+        <div style={{ padding: '8px 20px', borderRadius: 8, background: VERMELHO, color: '#fff', fontFamily: TEXTO, fontWeight: 900, fontSize: 34, display: 'flex', alignItems: 'center', gap: 10 }}><span style={{ width: 16, height: 16, borderRadius: 8, background: '#fff', opacity: Math.floor(f / 15) % 2 ? 0.3 : 1 }} />AO VIVO</div>
+        <div style={{ padding: '8px 16px', borderRadius: 8, background: 'rgba(0,0,0,.5)', color: '#fff', fontFamily: TEXTO, fontWeight: 700, fontSize: 32 }}>{hora}</div>
+      </div>
+      <div style={{ position: 'absolute', top: 64, right: 50, transform: 'scale(.8)', transformOrigin: 'right top' }}><Logo altura={56} /></div>
+      {/* A "tela" do estúdio com o produto */}
+      <div style={{ position: 'absolute', left: 50, top: 190, width: 980, height: 820, borderRadius: 18, overflow: 'hidden', border: '6px solid rgba(255,255,255,.85)', boxShadow: '0 30px 70px rgba(0,0,0,.6)' }}>
+        <FotoDoProduto src={fotos[k % fotos.length]!} zoom={cam.zoom} x={cam.x} y={cam.y} foco={focoDa(p, k)} style={{ inset: 0, width: '100%', height: '100%' }} />
+        <div style={{ position: 'absolute', top: 18, right: 18, padding: '6px 16px', borderRadius: 6, background: 'rgba(0,0,0,.6)', color: '#fff', fontFamily: TEXTO, fontWeight: 700, fontSize: 26 }}>EXCLUSIVO</div>
+      </div>
+      {/* Tarja: URGENTE + manchete */}
+      <div style={{ position: 'absolute', top: 1040, left: 0, right: 0, transform: `translateX(${(1 - entraManchete) * -1100}px)` }}>
+        <div style={{ display: 'inline-block', marginLeft: 50, padding: '10px 28px', background: VERMELHO, color: '#fff', fontFamily: FONTE, fontWeight: 900, fontSize: 44, transform: 'skewX(-8deg)' }}>{parte >= 4 ? 'CORRE!' : 'URGENTE'}</div>
+        <div style={{ margin: '0 50px', padding: '18px 30px', background: '#fff', color: '#0B1B3F', fontFamily: FONTE, fontWeight: 900, fontSize: caber(manchete.toUpperCase(), 58, 900), whiteSpace: 'nowrap', overflow: 'hidden', borderLeft: `14px solid ${VERMELHO}` }}>{manchete.toUpperCase()}</div>
+      </div>
+      {/* Letreiro correndo */}
+      <div style={{ position: 'absolute', top: 1240, left: 0, right: 0, height: 74, background: '#0B1B3F', borderTop: `4px solid ${VERMELHO}`, overflow: 'hidden', display: 'flex', alignItems: 'center' }}>
+        <div style={{ padding: '0 22px', height: '100%', display: 'flex', alignItems: 'center', background: VERMELHO, color: '#fff', fontFamily: FONTE, fontSize: 30, zIndex: 1 }}>ACHADOS</div>
+        <div style={{ whiteSpace: 'nowrap', fontFamily: TEXTO, fontWeight: 700, fontSize: 34, color: '#fff', transform: `translateX(${1000 - f * 9}px)` }}>{letreiro}   •   {letreiro}</div>
+      </div>
+      {/* Vinheta de abertura */}
+      {vinheta < 2 ? (
+        <AbsoluteFill style={{ pointerEvents: 'none' }}>
+          <div style={{ position: 'absolute', top: 0, bottom: 0, width: 1400, left: interpolate(vinheta, [0, 1, 2], [-1500, -160, 1200]), background: VERMELHO, transform: 'skewX(-18deg)' }} />
+          <div style={{ position: 'absolute', top: 0, bottom: 0, width: 1400, left: interpolate(vinheta, [0, 1, 2], [-1700, -200, 1500]), background: '#fff', opacity: 0.9, transform: 'skewX(-18deg)', mixBlendMode: 'overlay' }} />
+          <div style={{ position: 'absolute', top: 820, left: 0, right: 0, textAlign: 'center', fontFamily: FONTE, fontWeight: 900, fontSize: 110, color: '#fff', opacity: interpolate(vinheta, [0.6, 1, 1.5], [0, 1, 0], travar), fontStyle: 'italic' }}>PLANTÃO<br />DE OFERTAS</div>
+        </AbsoluteFill>
+      ) : null}
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------- LISTA ----------------------------------------------------------------- */
+
+const Lista: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const d = destaqueDe(p);
+  const fotos = fotosDe(p);
+  const parte = parteDo(f);
+  const k = Math.min(2, Math.max(0, parte - 1));
+  const t = parte >= 1 && parte <= 3 ? (f - INICIO[parte]!) / T.cena : 0;
+  const cam = parte >= 1 && parte <= 3 ? camera(p, k, t) : { zoom: 1.02, x: 0, y: 0 };
+  const CANETA = '#1E3A8A';
+  const entra = spring({ frame: f, fps, config: { damping: 14, stiffness: 140 } });
+  const itens = [0, 1, 2].map((i) => ({ texto: p.provas[i] ?? p.fato, de: INICIO[i + 1]! + 2 }));
+  const escrito = (texto: string, de: number) => texto.slice(0, Math.max(0, Math.floor((f - de) / 0.8)));
+  const titulo = frase(p).join(' ');
+  return (
+    <AbsoluteFill style={{ background: '#2B2118' }}>
+      <FundoInfinito semente={sementeDoFundo(p)} desenho="nenhum" cor={p.cor} destaque={d} intensidade={0.7} escurecerBaixo={false} />
+      {/* A folha de caderno */}
+      <div style={{ position: 'absolute', left: 50, top: 140, width: 980, height: 1250, borderRadius: 10, background: '#FFFDF5', backgroundImage: 'repeating-linear-gradient(180deg, transparent 0 66px, #BFD4F2 66px 69px)', boxShadow: '0 30px 70px rgba(0,0,0,.55)', transform: `rotate(${-1 + (1 - entra) * -6}deg) translateY(${(1 - entra) * 300}px)`, overflow: 'hidden' }}>
+        <div style={{ position: 'absolute', top: 0, bottom: 0, left: 110, width: 4, background: '#F28B8B' }} />
+        {Array.from({ length: 9 }, (_, i) => <div key={i} style={{ position: 'absolute', left: 36, top: 70 + i * 135, width: 36, height: 36, borderRadius: 18, background: '#2B2118', boxShadow: 'inset 0 4px 6px rgba(0,0,0,.6)' }} />)}
+        <div style={{ position: 'absolute', left: 140, top: 40, fontFamily: FONTE, fontSize: 44, color: '#B91C1C', fontStyle: 'italic' }}>Lista de desejos ✍️</div>
+        <div style={{ position: 'absolute', left: 140, top: 110, right: 40, fontFamily: FONTE, fontSize: caber(titulo, 50, 800), color: CANETA, whiteSpace: 'nowrap' }}>{escrito(titulo, 6)}</div>
+        {/* A foto presa com fita */}
+        <div style={{ position: 'absolute', left: 190, top: 210, width: 640, height: 640, padding: 18, background: '#fff', boxShadow: '0 14px 30px rgba(0,0,0,.35)', transform: `rotate(${2 + Math.sin(f / 40)}deg)` }}>
+          <FotoDoProduto src={fotos[k % fotos.length]!} zoom={cam.zoom} x={cam.x} y={cam.y} foco={focoDa(p, k)} style={{ left: 18, top: 18, width: 604, height: 604 }} />
+          <div style={{ position: 'absolute', top: -26, left: 220, width: 200, height: 56, background: `${d}AA`, transform: 'rotate(-4deg)' }} />
+        </div>
+        {/* Os itens: escritos e marcados um por cena */}
+        {itens.map((it, i) => {
+          if (f < it.de) return null;
+          const marca = interpolate(f - it.de, [it.texto.length * 0.8, it.texto.length * 0.8 + 10], [0, 1], travar);
+          return (
+            <div key={i} style={{ position: 'absolute', left: 140, top: 885 + i * 100, display: 'flex', alignItems: 'center', gap: 26 }}>
+              <svg width="66" height="66" viewBox="0 0 66 66"><rect x="5" y="5" width="56" height="56" rx="8" fill="none" stroke={CANETA} strokeWidth="5" /><path d="M14 34 L28 48 L54 14" fill="none" stroke="#16A34A" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="70" strokeDashoffset={70 * (1 - marca)} /></svg>
+              <div style={{ fontFamily: FONTE, fontSize: caber(it.texto, 54, 700), color: CANETA, whiteSpace: 'nowrap', textDecoration: marca >= 1 && parte >= 4 ? 'none' : 'none' }}>{escrito(it.texto, it.de)}</div>
+            </div>
+          );
+        })}
+        {parte >= 4 ? (
+          <svg width="980" height="1250" style={{ position: 'absolute', inset: 0 }}>
+            <ellipse cx="490" cy="535" rx="380" ry="360" fill="none" stroke="#DC2626" strokeWidth="9" strokeDasharray="2400" strokeDashoffset={2400 * (1 - interpolate(f - INICIO[4]!, [0, 18], [0, 1], travar))} transform="rotate(-6 490 535)" />
+          </svg>
+        ) : null}
+      </div>
+      {parte >= 4 ? <div style={{ position: 'absolute', top: 1010, right: 80, fontFamily: FONTE, fontSize: 96, color: '#DC2626', textShadow: '0 4px 0 #fff', transform: `rotate(-8deg) scale(${spring({ frame: f - INICIO[4]! - 10, fps, config: { damping: 8 } })})` }}>ESSE! ✓</div> : null}
+      <div style={{ position: 'absolute', top: 40, right: 60, transform: 'scale(.75)', transformOrigin: 'right top' }}><Logo altura={56} /></div>
+    </AbsoluteFill>
+  );
+};
+
+/* ------------------------------------------------------------------ CORTINA ---------------------------------------------------------------- */
+
+const Letreiro: React.FC<{ texto: string; cor: string; y: number; atraso: number }> = ({ texto, cor, y, atraso }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const pop = spring({ frame: f - atraso, fps, config: { damping: 10, stiffness: 220 } });
+  const lampadas = 18;
+  return (
+    <div style={{ position: 'absolute', top: y, left: 0, right: 0, display: 'flex', justifyContent: 'center', transform: `scale(${0.5 + pop * 0.5})`, opacity: pop }}>
+      <div style={{ position: 'relative', padding: '22px 50px', borderRadius: 20, background: '#1A0D05', border: `6px solid ${cor}`, boxShadow: `0 0 30px ${cor}88` }}>
+        {Array.from({ length: lampadas }, (_, i) => {
+          const lado = i < lampadas / 2;
+          const pos = ((i % (lampadas / 2)) + 0.5) / (lampadas / 2);
+          const aceso = (Math.floor(f / 4) + i) % 3 !== 0;
+          return <div key={i} style={{ position: 'absolute', [lado ? 'top' : 'bottom']: -13, left: `${pos * 100}%`, width: 18, height: 18, marginLeft: -9, borderRadius: 9, background: aceso ? '#FFF3B0' : '#6B5B2B', boxShadow: aceso ? '0 0 12px #FFE066' : 'none' }} />;
+        })}
+        <div style={{ fontFamily: FONTE, fontWeight: 900, fontSize: caber(texto, 56, 820), color: '#FFF3B0', textShadow: `0 0 14px ${cor}`, whiteSpace: 'nowrap' }}>{texto}</div>
+      </div>
+    </div>
+  );
+};
+
+const Cortina: React.FC<{ p: PropsDosFormatos }> = ({ p }) => {
+  const f = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const d = destaqueDe(p);
+  const fotos = fotosDe(p);
+  const parte = parteDo(f);
+  const k = Math.min(2, Math.max(0, parte - 1));
+  const t = parte >= 1 && parte <= 3 ? (f - INICIO[parte]!) / T.cena : 0;
+  const cam = parte >= 1 && parte <= 3 ? camera(p, k, t) : { zoom: 1, x: 0, y: 0 };
+  const abre = interpolate(f, [26, 52], [0, 1], { ...travar, easing: (x) => x * x * (3 - 2 * x) });
+  const sobe = spring({ frame: f - 34, fps, config: { damping: 12, stiffness: 120 } });
+  const VELUDO = 'repeating-linear-gradient(90deg, #7A0010 0 26px, #B5001F 26px 52px, #8C0014 52px 70px, #5E000C 70px 90px)';
+  const balanco = Math.sin(f / 12) * 6;
+  return (
+    <AbsoluteFill style={{ background: '#090405', overflow: 'hidden' }}>
+      <FundoInfinito semente={sementeDoFundo(p)} desenho="nenhum" particula={parte >= 1 ? 'confete' : 'nenhuma'} cor="#7A0010" destaque={d} intensidade={0.6} />
+      {/* Holofote */}
+      <AbsoluteFill style={{ background: `conic-gradient(from 168deg at ${50 + Math.sin(f / 35) * 8}% -5%, transparent 0deg, rgba(255,240,200,.28) 6deg, rgba(255,240,200,.28) 18deg, transparent 24deg)`, opacity: abre }} />
+      <div style={{ position: 'absolute', left: 240, top: 1180, width: 600, height: 90, borderRadius: '50%', background: 'radial-gradient(ellipse, rgba(255,240,200,.5), transparent 70%)', opacity: abre }} />
+      {/* Pedestal + produto */}
+      <div style={{ position: 'absolute', left: 290, top: 1150, width: 500, height: 120, borderRadius: '50%', background: 'linear-gradient(180deg, #3A2A20, #120A06)', boxShadow: '0 20px 40px rgba(0,0,0,.7)', opacity: abre }} />
+      <div style={{ position: 'absolute', left: 140, top: 330 + (1 - sobe) * 400, width: 800, height: 800, borderRadius: 30, overflow: 'hidden', background: '#fff', boxShadow: `0 0 0 8px ${d}, 0 0 80px rgba(255,240,200,.45)`, transform: `scale(${0.6 + sobe * 0.4})`, opacity: Math.min(1, sobe * 1.5) }}>
+        <FotoDoProduto src={fotos[k % fotos.length]!} zoom={cam.zoom} x={cam.x} y={cam.y} foco={focoDa(p, k)} style={{ inset: 0, width: '100%', height: '100%' }} />
+      </div>
+      {parte >= 1 && parte <= 3 && p.provas[k] ? <Letreiro key={k} texto={p.provas[k]!} cor={d} y={195} atraso={INICIO[parte]! + 2} /> : null}
+      {parte >= 4 ? <Letreiro texto="APLAUSOS 👏👏👏" cor={d} y={195} atraso={INICIO[4]!} /> : null}
+      {/* As cortinas */}
+      <div style={{ position: 'absolute', top: 0, bottom: 0, left: -40 - abre * 470, width: 620, background: VELUDO, boxShadow: 'inset -30px 0 60px rgba(0,0,0,.6)', borderRadius: `0 0 ${abre * 260}px 0`, transform: `skewX(${abre * balanco * 0.4}deg)` }} />
+      <div style={{ position: 'absolute', top: 0, bottom: 0, right: -40 - abre * 470, width: 620, background: VELUDO, boxShadow: 'inset 30px 0 60px rgba(0,0,0,.6)', borderRadius: `0 0 0 ${abre * 260}px`, transform: `skewX(${-abre * balanco * 0.4}deg)` }} />
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 150, background: 'repeating-linear-gradient(90deg, #8C0014 0 60px, #B5001F 60px 120px)', borderBottom: '10px solid #D4A017', boxShadow: '0 12px 30px rgba(0,0,0,.6)', borderRadius: '0 0 50% 50% / 0 0 40px 40px' }} />
+      <div style={{ position: 'absolute', top: 40, width: '100%', display: 'flex', justifyContent: 'center' }}><Logo altura={56} /></div>
+      {f < 40 ? <Frase linhas={frase(p)} y={720} estilo={p.variacao?.abertura} destaque={d} /> : null}
+    </AbsoluteFill>
+  );
+};
+
 /* ------------------------------------------------------------------ O REEL ----------------------------------------------------------------- */
 
-const COMPONENTES: Record<Formato, React.FC<{ p: PropsDosFormatos }>> = { busca: Busca, conversa: Conversa, caixa: Caixa, mosaico: Mosaico, placar: Placar };
+const COMPONENTES: Record<Formato, React.FC<{ p: PropsDosFormatos }>> = { busca: Busca, conversa: Conversa, caixa: Caixa, mosaico: Mosaico, placar: Placar, raspadinha: Raspadinha, plantao: Plantao, lista: Lista, cortina: Cortina };
 const musicaComFade = (frame: number, total: number) => 0.8 * Math.min(1, frame / 15, Math.max(0, (total - frame) / 30));
 
 export const Formatos: React.FC<PropsDosFormatos> = (p) => {
