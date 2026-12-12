@@ -6,6 +6,7 @@ import { Destaque, DESTAQUE_FPS, duracaoDoDestaque, type PropsDoDestaque } from 
 import { CapaDoGrupo, Destaque as DestaqueDeIdentidade, Folha, Meme, MascoteSozinho, Perfil } from './Identidade';
 import { VideoOferta, duracaoDoVideoOferta, VIDEO_OFERTA_FPS, type PropsDoVideoOferta } from './VideoOferta';
 import { Oferta, duracaoDaOferta } from './Oferta';
+import { Formatos, duracaoDosFormatos, type PropsDosFormatos } from './Formatos';
 import { duracaoDoReelNarrado, ReelNarrado, type PropsDoReelNarrado } from './ReelNarrado';
 import { DestaqueImpacto, duracaoDoDestaqueImpacto } from './DestaqueImpacto';
 import { AchadosImpacto, duracaoDosAchadosImpacto } from './AchadosImpacto';
@@ -66,6 +67,9 @@ const solucao: PropsDaSolucao = {
   comentaQuero: true,
 };
 
+/** Exemplo dos formatos novos (busca, conversa, caixa, mosaico, placar); o robô passa o produto de verdade. */
+const formatos: PropsDosFormatos = { ...destaque, formato: 'busca', termo: 'vestido midi canelado', codigo: 1234, numeros: { nota: 4.9, vendas: 2300, frete: true } };
+
 /** Exemplo do Reel narrado; o vídeo de verdade e os tempos da narração vêm em --props. */
 const narrado: PropsDoReelNarrado = { video: 'videos/panela-cacarola.mp4', quadros: 304, quadrosDoFim: 130, cortes: [], gancho: { linhas: ['GANCHO'], ate: 1.6 }, falas: [], codigo: 101 };
 
@@ -84,6 +88,7 @@ export const Root: React.FC = () => (
     />
     <Composition id="DestaqueImpacto" component={DestaqueImpacto} durationInFrames={duracaoDoDestaqueImpacto(destaque)} fps={DESTAQUE_FPS} width={1080} height={1920} defaultProps={destaque} calculateMetadata={({ props }) => ({ durationInFrames: duracaoDoDestaqueImpacto(props) })} />
     <Composition id="Oferta" component={Oferta} durationInFrames={duracaoDaOferta(destaque)} fps={DESTAQUE_FPS} width={1080} height={1920} defaultProps={destaque} calculateMetadata={({ props }) => ({ durationInFrames: duracaoDaOferta(props) })} />
+    <Composition id="Formatos" component={Formatos} durationInFrames={duracaoDosFormatos(formatos)} fps={DESTAQUE_FPS} width={1080} height={1920} defaultProps={formatos} calculateMetadata={({ props }) => ({ durationInFrames: duracaoDosFormatos(props) })} />
     <Composition id="ReelNarrado" component={ReelNarrado} durationInFrames={duracaoDoReelNarrado(narrado)} fps={30} width={1080} height={1920} defaultProps={narrado} calculateMetadata={({ props }) => ({ durationInFrames: duracaoDoReelNarrado(props) })} />
     <Composition id="IdPerfilAmarelo" component={Perfil} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{ fundo: 'amarelo' as const }} />
     <Composition id="IdPerfilPreto" component={Perfil} durationInFrames={1} fps={30} width={1080} height={1080} defaultProps={{ fundo: 'preto' as const }} />

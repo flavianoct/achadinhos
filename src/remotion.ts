@@ -98,7 +98,16 @@ export interface VariacaoDoReel {
   ficha: 'classica' | 'etiqueta' | 'cupom';
   /** A cor de destaque dos textos (nome, chips e ficha). */
   destaque: string;
+  /** A composição inteira (12/12/2026): classico = o Reel "oferta" (cartão + câmera); os outros são roteiros próprios em
+   *  remotion/src/Formatos.tsx: busca (tela de pesquisa), conversa (mensagens com a amiga), caixa (caixa-surpresa), mosaico (4 recortes
+   *  em grade), placar (os números da oferta contando), raspadinha, plantao (notícia de TV), lista (caderno) e cortina (palco). */
+  formato: FormatoDoReel;
+  /** Semente do fundo gerado (remotion/src/FundoInfinito.tsx): paleta, degradê, desenho, luzes e partículas próprios de cada Reel. */
+  semente: number;
 }
+
+export type FormatoDoReel = 'classico' | 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar' | 'raspadinha' | 'plantao' | 'lista' | 'cortina';
+export const FORMATOS_DO_REEL: FormatoDoReel[] = ['classico', 'busca', 'conversa', 'caixa', 'mosaico', 'placar', 'raspadinha', 'plantao', 'lista', 'cortina'];
 
 const CAMERAS: VariacaoDoReel['cameras'] = ['aproxima', 'afasta', 'esquerda', 'direita', 'sobe', 'desce'];
 const DESTAQUES = ['#FFD60A', '#25D366', '#FF5A5F', '#4CC9F0', '#FF9F1C', '#C77DFF', '#F72585', '#80FFDB'];
@@ -110,9 +119,10 @@ const OPCOES = {
   abertura: ['tarja', 'gigante', 'etiqueta', 'maquina'],
   roteiro: ['padrao', 'pergunta', 'achei-por', 'contagem', 'revela'],
   ficha: ['classica', 'etiqueta', 'cupom'],
+  formato: FORMATOS_DO_REEL,
 } as const;
 /** O que não pode repetir do Reel anterior (cada item muda de um vídeo para o seguinte). */
-const NAO_REPETE = ['enquadramento', 'corte', 'fundo', 'texto', 'abertura', 'roteiro', 'ficha'] as const;
+const NAO_REPETE = ['enquadramento', 'corte', 'fundo', 'texto', 'abertura', 'roteiro', 'ficha', 'formato'] as const;
 
 /** A "impressão digital" de uma edição, para guardar as últimas e não repetir. */
 export function assinaturaDaEdicao(v: VariacaoDoReel): string {
@@ -125,7 +135,11 @@ export function assinaturaDaEdicao(v: VariacaoDoReel): string {
  * `recentes` são as assinaturas das últimas edições (a mais nova no fim): a nova não repete NENHUM item da anterior nem a combinação de
  * qualquer uma das recentes.
  */
-export function variacaoDoReel(chave: string, recentes: string[] = []): VariacaoDoReel {
+export function variacaoDoReel(chave: string, recentes: string[] = [], formatos: string[] = []): VariacaoDoReel {
+  // REEL_FORMATOS: quais composições podem sair (vazio = todas).
+  // Um formato repetido na lista sai mais vezes (ex.: conversa,conversa,conversa = peso 3); nunca dois seguidos.
+  const permitidos = formatos.length ? formatos.filter((f): f is FormatoDoReel => (FORMATOS_DO_REEL as string[]).includes(f)) : FORMATOS_DO_REEL;
+  const opcoesDe = (k: (typeof NAO_REPETE)[number]): readonly string[] => (k === 'formato' ? (permitidos.length ? permitidos : ['classico']) : OPCOES[k]);
   let semente = [...chave].reduce((t, c) => (t * 131 + c.charCodeAt(0)) >>> 0, 2166136261);
   const sorteio = (n: number) => {
     semente = (Math.imul(semente ^ (semente >>> 15), 2246822507) + 0x9e3779b9) >>> 0;
@@ -144,10 +158,11 @@ export function variacaoDoReel(chave: string, recentes: string[] = []): Variacao
   let v: VariacaoDoReel | undefined;
   for (let tentativa = 0; tentativa < 60; tentativa++) {
     const escolha = Object.fromEntries(NAO_REPETE.map((k, i) => {
-      const opcoes = OPCOES[k].filter((o) => o !== anterior[i]);
+      const todas = opcoesDe(k);
+      const opcoes = todas.length > 1 ? todas.filter((o) => o !== anterior[i]) : todas;
       return [k, opcoes[sorteio(opcoes.length)]!];
     })) as Pick<VariacaoDoReel, (typeof NAO_REPETE)[number]>;
-    v = { ...escolha, cameras: embaralhar(CAMERAS), focos: embaralhar(['30%', '50%', '72%']), destaque: DESTAQUES[sorteio(DESTAQUES.length)]! };
+    v = { ...escolha, cameras: embaralhar(CAMERAS), focos: embaralhar(['30%', '50%', '72%']), destaque: DESTAQUES[sorteio(DESTAQUES.length)]!, semente: sorteio(2 ** 31) };
     if (!usadas.has(assinaturaDaEdicao(v))) break;
   }
   return v!;
@@ -168,6 +183,29 @@ export function textosDoRoteiro(v: VariacaoDoReel, o: OfertaAvaliada, chave: str
     case 'revela': return { frase: REVELACOES[n(REVELACOES)] };
     default: return {};
   }
+}
+
+/** O que a pessoa "digita" no Reel de busca: as primeiras palavras do título, em minúsculas, sem códigos e símbolos. */
+export function termoDaBusca(titulo: string): string {
+  const palavras = titulo.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter((p) => p && !/\d{3,}/.test(p));
+  let termo = '';
+  for (const p of palavras) {
+    if ((termo + ' ' + p).trim().length > 28) break;
+    termo = (termo + ' ' + p).trim();
+  }
+  return termo || palavras[0]?.slice(0, 28) || 'achado do dia';
+}
+
+/** Os números crus do Reel "placar" e quantos deles valem a pena mostrar. */
+export function numerosDoPlacar(o: OfertaAvaliada): { numeros: { nota?: number; vendas?: number; desconto?: number; frete?: boolean }; quantos: number } {
+  const desconto = descontoParaArte(o);
+  const numeros = {
+    ...(o.nota && o.nota >= 4 ? { nota: o.nota } : {}),
+    ...(o.vendas && o.vendas >= 50 ? { vendas: o.vendas } : {}),
+    ...(desconto >= 5 && desconto < 95 ? { desconto } : {}),
+    ...(o.freteGratis ? { frete: true } : {}),
+  };
+  return { numeros, quantos: Object.keys(numeros).length };
 }
 
 const NOME_DA_LOJA: Record<string, string> = { shopee: 'Shopee', mercadolivre: 'Mercado Livre', amazon: 'Amazon' };
@@ -481,12 +519,16 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
     const g = QUADROS_DA_GALERIA;
     // Estilo oferta: edição sorteada por Reel (REEL_VARIADO) e a ficha da oferta no fim (REEL_FICHA_FINAL).
     const oferta = !problema && config.instagram.reelEstilo === 'oferta';
-    const variacao = oferta && config.reelFinal?.variado ? variacaoDoReel(chave, edicoes?.recentes) : undefined;
+    const variacao = oferta && config.reelFinal?.variado ? variacaoDoReel(chave, edicoes?.recentes, config.reelFinal.formatos) : undefined;
+    // O placar precisa de pelo menos 2 números de verdade (nota, vendas, desconto, frete); sem eles, o Reel sai em mosaico.
+    if (variacao?.formato === 'placar' && numerosDoPlacar(item.oferta).quantos < 2) variacao.formato = 'mosaico';
+    // Formatos novos (Formatos.tsx): mesmo tempo do Reel sem galeria (as fotos do anúncio entram nos recortes/cenas).
+    const novoFormato = variacao && variacao.formato !== 'classico' ? variacao.formato : undefined;
     const ficha = oferta && config.reelFinal?.ficha ? fichaDaOferta(item.oferta) : undefined;
-    const fim = ficha ? FIM_COM_FICHA : fotos ? g.fim : q.fim;
+    const fim = ficha ? FIM_COM_FICHA : fotos && !novoFormato ? g.fim : q.fim;
     const depois = !oferta ? 0 : ficha ? QUADROS_DA_FICHA : codigo ? QUADROS_DO_FIM_NA_BIO : 0;
-    const total = problema ? duracaoDaSolucao() : ((fotos ? g.gancho + fotos.length * g.foto : q.gancho + 3 * q.detalhe) + fim + depois) / FPS;
-    const efeitosDoVideo = problema ? efeitosDaSolucao() : efeitosDoDestaque(fotos?.length ?? 0, ficha ? FIM_COM_FICHA : undefined);
+    const total = problema ? duracaoDaSolucao() : ((fotos && !novoFormato ? g.gancho + fotos.length * g.foto : q.gancho + 3 * q.detalhe) + fim + depois) / FPS;
+    const efeitosDoVideo = problema ? efeitosDaSolucao() : efeitosDoDestaque(novoFormato ? 0 : fotos?.length ?? 0, ficha ? FIM_COM_FICHA : undefined);
     if (ficha) {
       const inicioDaFicha = total - QUADROS_DA_FICHA / FPS;
       efeitosDoVideo.push({ t: Math.max(0, inicioDaFicha - 0.12), tipo: 'whoosh' }, { t: inicioDaFicha + 0.25, tipo: 'pop' }, { t: inicioDaFicha + 0.9, tipo: 'ding' });
@@ -535,6 +577,14 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
     writeFileSync(arquivoDosProps, JSON.stringify(props));
     // Estilo impacto: a mesma tela do destaque, com a voz da biblioteca (a abertura e o "Gostou? Comenta QUERO"), se os arquivos existirem.
     if (variacao) console.log(`[reel] edição (${chave}): ${assinaturaDaEdicao(variacao)}, cor ${variacao.destaque}, câmeras ${variacao.cameras.join('/')}${ficha ? ', com ficha final' : ''}`);
+    if (novoFormato) {
+      const todasAsFotos = item.fotos && item.fotos.length ? item.fotos.slice(0, 4) : [item.imagem];
+      writeFileSync(arquivoDosProps, JSON.stringify({ ...props, fotos: todasAsFotos, formato: novoFormato, termo: termoDaBusca(o.titulo), numeros: numerosDoPlacar(o).numeros }));
+      console.log(`[reel] formato ${novoFormato} (${chave})`);
+      const erro = await renderizar('Formatos');
+      if (!erro && variacao) edicoes?.guardar(assinaturaDaEdicao(variacao));
+      return erro;
+    }
     if (config.instagram.reelEstilo === 'oferta') {
       const erro = await renderizar('Oferta');
       if (!erro && variacao) edicoes?.guardar(assinaturaDaEdicao(variacao));
