@@ -54,3 +54,21 @@ test('textosDoRoteiro: achei-por abre com o preço; contagem completa 3 detalhes
   assert.equal(textosDoRoteiro({ ...v, roteiro: 'contagem' }, o, 'x', ['★ 4,8']).provas!.length, 3);
   assert.deepEqual(textosDoRoteiro({ ...v, roteiro: 'padrao' }, o, 'x', []), {});
 });
+
+test('formatos do Reel: o formato não repete do Reel anterior, REEL_FORMATOS limita a lista e o termo da busca é curto', async () => {
+  const { termoDaBusca, numerosDoPlacar } = await import('../src/remotion.ts');
+  const recentes: string[] = [];
+  const vistos = new Set<string>();
+  for (let i = 0; i < 40; i++) {
+    const v = variacaoDoReel(`reel-f-${i}`, recentes);
+    if (recentes.length) assert.notEqual(v.formato, recentes[recentes.length - 1]!.split('|')[7]);
+    vistos.add(v.formato);
+    recentes.push(assinaturaDaEdicao(v));
+  }
+  assert.equal(vistos.size, 6);
+  for (let i = 0; i < 10; i++) assert.ok(['busca', 'caixa'].includes(variacaoDoReel(`x-${i}`, [], ['busca', 'caixa']).formato));
+  assert.equal(variacaoDoReel('y', [], ['classico']).formato, 'classico');
+  const termo = termoDaBusca('Jogo de Panelas Antiaderente 10 Peças Cerâmica Tampa de Vidro 2024XYZ');
+  assert.ok(termo.length <= 28 && termo.startsWith('jogo de panelas'));
+  assert.equal(numerosDoPlacar({ nota: 4.8, vendas: 1200, freteGratis: false, preco: 10 } as never).quantos, 2);
+});

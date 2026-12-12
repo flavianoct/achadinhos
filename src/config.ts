@@ -186,7 +186,7 @@ export interface Config {
   painel: { porta: number };
   /** Reel de um produto (estilo oferta): REEL_VARIADO = cada Reel com enquadramento, câmera e cortes diferentes, focado no produto;
    *  REEL_FICHA_FINAL = tela final com a ficha da oferta (número, preço, "de", %, nota, vendas, loja e onde está o link). */
-  reelFinal?: { variado: boolean; ficha: boolean };
+  reelFinal?: { variado: boolean; ficha: boolean; formatos?: string[] };
   /** O tema do dia que está valendo hoje (nome para mostrar), se houver. */
   temaDoDia?: string;
 }
@@ -649,7 +649,7 @@ function lerConfigBase(env: Env): Config {
       destaquePrefere: lista(env.INSTAGRAM_DESTAQUE_PREFERE === undefined ? 'vestido,saia,conjunto feminino,blusa feminina,cropped,macacao feminino,biquini,body feminino' : env.INSTAGRAM_DESTAQUE_PREFERE).map((p) => p.toLowerCase()),
     },
     painel: { porta: numero(env, 'PAINEL_PORTA', 3210) },
-    reelFinal: { variado: ligado(env, 'REEL_VARIADO', true), ficha: ligado(env, 'REEL_FICHA_FINAL', true) },
+    reelFinal: { variado: ligado(env, 'REEL_VARIADO', true), ficha: ligado(env, 'REEL_FICHA_FINAL', true), formatos: (env.REEL_FORMATOS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean) },
   };
 }
 
