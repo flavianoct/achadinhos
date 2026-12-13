@@ -494,12 +494,12 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
   funk: {
     // Tamborzão (130 BPM): bumbo no 1 e no 3, um logo depois do 3 (o empurrão do surdo) e uma puxada no fim; palma no 2 e no 4;
     // atabaque nos "e-a" entre os tempos (a síncope que faz o balanço); chimbal em colcheias.
-    bpm: [128, 132],
+    bpm: [120, 125],
     compassosPorAcorde: 2,
     bumbo: ['x.......x.x...x.', 'x.......x.x..x..', 'x..x....x.x...x.', 'x.....x.x.x...x.'],
     caixa: ['....x.......x...', '....x.......x..o', '....x..o....x...'],
-    chimbal: ['x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.xx', 'xxx.xxx.xxx.xxx.'],
-    tambor: ['...x..x....x..x.', '..xx..x...xx..x.', '...x..xx...x..x.', '.x.x..x..x.x..x.'],
+    chimbal: ['x.x.x.x.x.x.x.x.', '..x...x...x...x.'],
+    tambor: ['...x..x....x..x.', '...x..x.....x...', '......x....x..x.'],
     grave: ['808'],
     timbres: ['metal', 'beep', 'sino', 'flauta'],
     ritmoDaMelodia: ['x..x..x.....x...', 'x.....x...x..x..', 'x..x..x.x.......', '..x..x..x..x....'],
@@ -511,15 +511,15 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
   },
   phonk: {
     // Phonk brasileiro (o "funk de academia/drift" que domina os Reels): tamborzão rápido, 808 estourado e a melodia no cowbell.
-    bpm: [140, 156],
+    bpm: [118, 126],
     compassosPorAcorde: 2,
     bumbo: ['x.......x.x...x.', 'x..x....x.x.....', 'x.....x...x...x.'],
     caixa: ['....x.......x...'],
-    chimbal: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', 'x.xxx.xxx.xxx.xx'],
-    tambor: ['...x..x....x..x.', '..x..x....x..x..'],
+    chimbal: ['x.x.x.x.x.x.x.x.', '..x...x...x...x.'],
+    tambor: ['...x..x....x..x.', '......x....x....'],
     grave: ['808'],
     timbres: ['sino', 'sino', 'sino', 'beep'],
-    ritmoDaMelodia: ['x.xx.x.xx.x.x...', 'x..x..x.x..x..x.', 'xx.x.xx.xx.x.x..', 'x.x.x..x.x.x..x.'],
+    ritmoDaMelodia: ['x..x..x.x.......', 'x..x..x...x.....', 'x.x...x.x...x...', 'x.....x.x..x....'],
     acordes: ['nenhum', 'pad'],
     extras: ['aro', 'palma2'],
     balanco: [0, 0.03],
@@ -527,7 +527,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: true,
   },
   mandelao: {
-    bpm: [128, 132],
+    bpm: [118, 124],
     compassosPorAcorde: 4,
     bumbo: ['x..x..x...x.x...', 'x.....x.x.....x.', 'x..x....x..x....'],
     caixa: ['....x.......x...', '....x.......x.x.'],
@@ -543,7 +543,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: true,
   },
   brega: {
-    bpm: [158, 170],
+    bpm: [132, 140],
     compassosPorAcorde: 2,
     bumbo: ['x..x..x.x..x..x.', 'x..x....x..x....', 'x..x..x.x.x.....'],
     caixa: ['....x..x....x..x', '....x.......x.x.', '...x..x....x..x.'],
@@ -559,7 +559,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: false,
   },
   eletrofunk: {
-    bpm: [124, 128],
+    bpm: [118, 122],
     compassosPorAcorde: 1,
     bumbo: ['x...x...x...x...'],
     caixa: ['....x.......x...', '....x.......x..o'],
@@ -575,7 +575,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: true,
   },
   piseiro: {
-    bpm: [146, 156],
+    bpm: [128, 136],
     compassosPorAcorde: 2,
     bumbo: ['x...x...x...x...', 'x.....x.x...x...'],
     caixa: ['....x.......x...', '..x...x...x...x.'],
@@ -591,7 +591,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: false,
   },
   dembow: {
-    bpm: [94, 100],
+    bpm: [88, 94],
     compassosPorAcorde: 1,
     bumbo: ['x...x...x...x...'],
     caixa: ['...x..x....x..x.', '...x..x.x..x..x.'],
@@ -607,7 +607,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: false,
   },
   trap: {
-    bpm: [138, 146],
+    bpm: [120, 128],
     compassosPorAcorde: 2,
     bumbo: ['x.........x.....', 'x......x..x.....', 'x.....x...x..x..'],
     caixa: ['........x.......', '........x......o'],
@@ -623,7 +623,7 @@ const GENEROS: Record<GeneroDoBatidao, Genero> = {
     caixaEhPalma: true,
   },
   rave: {
-    bpm: [128, 134],
+    bpm: [120, 124],
     compassosPorAcorde: 1,
     bumbo: ['x...x...x...x...', 'x...x...x...x..x'],
     caixa: ['....x.......x...'],
