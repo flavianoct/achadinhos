@@ -10,7 +10,7 @@ import { ganchoDoReel } from './ganchos.ts';
 import { formatarVendas } from './mensagem.ts';
 import { CORES_DO_NICHO } from './moldes.ts';
 import { estiloDaMusica, sintetizarEfeitos, sintetizarMusica, type Efeito } from './musica.ts';
-import { posicaoDaMusica, prepararMusica } from './musicas.ts';
+import { ehMusicaGerada, posicaoDaMusica, prepararMusica, type TrilhasDoReel } from './musicas.ts';
 import { problemaDoProduto, type ProblemaDoProduto } from './problemas.ts';
 import { descontoParaArte, seloDaOferta, tituloParaArte, type Fetch } from './social.ts';
 import type { OfertaAvaliada } from './types.ts';
@@ -354,7 +354,7 @@ export function remotionInstalado(raiz = process.cwd()): { pasta: string; cli: s
 }
 
 /** Desenha o Reel com o Remotion e grava em `saida`. Devolve o motivo da falha, ou undefined se o vídeo foi gravado. */
-export async function gravarComRemotion(itens: Array<{ oferta: OfertaAvaliada; imagem: string }>, chave: string, saida: string, config: Config, comentaQuero: boolean, fetchFn: Fetch = fetch, grupo?: string): Promise<string | undefined> {
+export async function gravarComRemotion(itens: Array<{ oferta: OfertaAvaliada; imagem: string }>, chave: string, saida: string, config: Config, comentaQuero: boolean, fetchFn: Fetch = fetch, grupo?: string, trilhas?: Omit<TrilhasDoReel, 'segundos'>): Promise<string | undefined> {
   if (!config.instagram.reelRemotion) return 'desligado (REEL_REMOTION=0)';
   const remotion = remotionInstalado();
   if (!remotion) return 'o Remotion não está instalado (npm ci em remotion/)';
@@ -364,10 +364,11 @@ export async function gravarComRemotion(itens: Array<{ oferta: OfertaAvaliada; i
   // O áudio vai para a pasta public do projeto (é de lá que o Remotion lê os arquivos), com nome único, e sai no fim.
   const audio = `reel-audio-${chave.replace(/[^a-z0-9-]/gi, '')}.wav`;
   const caminhoDoAudio = join(remotion.pasta, 'public', audio);
+  let musica: string | undefined;
   try {
     const nomes = await nomesDaIa(itens.map((it) => it.oferta.titulo), config, fetchFn);
     if (nomes) console.log(`[reel] nomes da IA: ${nomes.map((n) => n || '(título da loja)').join(' | ')}`);
-    const musica = prepararMusica(chave, remotion.pasta);
+    musica = prepararMusica(chave, remotion.pasta, undefined, trilhas ? { ...trilhas, segundos: duracaoDoRemotion(itens.length) } : undefined);
     const gancho = ganchoDoReel(itens.map((it) => it.oferta), chave);
     console.log(`[reel] gancho de texto (${chave}): ${gancho.tipo} — ${gancho.linhas.join(' / ')}`);
     const vozes = config.instagram.reelEstilo === 'impacto' && config.instagram.reelVoz ? vozesDoImpacto(chave, itens.length, remotion.pasta) : undefined;
@@ -385,6 +386,7 @@ export async function gravarComRemotion(itens: Array<{ oferta: OfertaAvaliada; i
   } finally {
     rmSync(tmp, { recursive: true, force: true });
     rmSync(caminhoDoAudio, { force: true });
+    if (ehMusicaGerada(musica)) rmSync(join(remotion.pasta, 'public', musica!), { force: true });
   }
 }
 
@@ -504,7 +506,7 @@ export function propsDaSolucao(item: { oferta: OfertaAvaliada; imagem: string; f
  * Desenha o Reel de destaque e grava em `saida`. Com INSTAGRAM_PROBLEMAS ligado e um problema comprovado pelo título, sai no formato
  * "problema → solução" (composição "Solucao"); senão, na composição "Destaque". Devolve o motivo da falha, ou undefined se gravou.
  */
-export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; imagem: string; fotos?: string[] }, nome: string | undefined, chave: string, saida: string, config: Config, comentaQuero: boolean, codigo?: number, edicoes?: { recentes: string[]; guardar: (assinatura: string) => void }): Promise<string | undefined> {
+export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; imagem: string; fotos?: string[] }, nome: string | undefined, chave: string, saida: string, config: Config, comentaQuero: boolean, codigo?: number, edicoes?: { recentes: string[]; guardar: (assinatura: string) => void }, trilhas?: Omit<TrilhasDoReel, 'segundos'>): Promise<string | undefined> {
   if (!config.instagram.reelRemotion) return 'desligado (REEL_REMOTION=0)';
   const remotion = remotionInstalado();
   if (!remotion) return 'o Remotion não está instalado (npm ci em remotion/)';
@@ -512,6 +514,7 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
   const tmp = mkdtempSync(join(tmpdir(), 'destaque-'));
   const audio = `reel-audio-${chave.replace(/[^a-z0-9-]/gi, '')}.wav`;
   const caminhoDoAudio = join(remotion.pasta, 'public', audio);
+  let musicaDoFenaky: string | undefined;
   try {
     const fotos = item.fotos && item.fotos.length >= 3 ? item.fotos.slice(0, MAXIMO_DE_FOTOS) : undefined;
     const problema = config.instagram.problemas ? problemaDoProduto(item.oferta) : undefined;
@@ -534,7 +537,7 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
       efeitosDoVideo.push({ t: Math.max(0, inicioDaFicha - 0.12), tipo: 'whoosh' }, { t: inicioDaFicha + 0.25, tipo: 'pop' }, { t: inicioDaFicha + 0.9, tipo: 'ding' });
     }
     const efeitos = sintetizarEfeitos(total, efeitosDoVideo);
-    const musicaDoFenaky = prepararMusica(chave, remotion.pasta);
+    musicaDoFenaky = prepararMusica(chave, remotion.pasta, undefined, trilhas ? { ...trilhas, segundos: total } : undefined);
     let mix = efeitos;
     if (!musicaDoFenaky) {
       // Sem música do Fenaky na pasta, vale a trilha sintetizada por código, misturada aos efeitos.
@@ -604,5 +607,6 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
   } finally {
     rmSync(tmp, { recursive: true, force: true });
     rmSync(caminhoDoAudio, { force: true });
+    if (ehMusicaGerada(musicaDoFenaky)) rmSync(join(remotion.pasta, 'public', musicaDoFenaky!), { force: true });
   }
 }

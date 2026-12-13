@@ -522,3 +522,45 @@ test('música: a batida forte toca no 1º e no 2º Reel do dia, e o 3º varia co
   assert.notEqual(faixaDoReel('reel-2026-11-29-3', lista), 'forte-funk-1.mp3');
   assert.ok(lista.includes(faixaDoReel('reel-2026-11-29-3', ['pop-leve-1.mp3', 'house-suave-1.mp3'].concat(lista))));
 });
+
+test('batidão: cada Reel ganha uma música gerada diferente, nunca o mesmo gênero do Reel anterior, e a biblioteca não repete faixa', async () => {
+  const { gerarBatidao, GENEROS_DO_BATIDAO } = await import('../src/batidao.ts');
+  const { escolherMusica, MUSICAS_PADRAO } = await import('../src/musicas.ts');
+  const a = gerarBatidao('reel-2026-12-13-1', 6, 'funk');
+  const b = gerarBatidao('reel-2026-12-13-2', 6, 'funk');
+  assert.equal(a.wav.subarray(0, 4).toString(), 'RIFF');
+  assert.equal(a.wav.length, 44 + Math.round(6 * 44_100) * 4, 'tamanho exato');
+  assert.ok(!a.wav.equals(b.wav), 'sementes diferentes, músicas diferentes');
+  assert.ok(gerarBatidao('reel-2026-12-13-1', 6, 'funk').wav.equals(a.wav), 'a mesma semente repete a mesma música');
+  for (const g of GENEROS_DO_BATIDAO) {
+    const w = gerarBatidao(`teste-${g}`, 4, g).wav;
+    let soma = 0;
+    let pico = 0;
+    for (let i = 44; i < w.length; i += 2) {
+      const v = w.readInt16LE(i) / 32767;
+      soma += v * v;
+      pico = Math.max(pico, Math.abs(v));
+    }
+    const rms = 20 * Math.log10(Math.sqrt(soma / ((w.length - 44) / 2)));
+    assert.ok(rms > -16 && rms < -9, `${g}: volume nivelado (${rms.toFixed(1)} dB)`);
+    assert.ok(pico < 1, `${g}: sem estourar`);
+  }
+  const arquivos = ['forte-funk-1.mp3', 'forte-z2-funk-1.mp3', 'forte-piseiro-1.mp3', 'pop-leve-1.mp3'];
+  let recentes: string[] = [];
+  const grupos: string[] = [];
+  for (let i = 1; i <= 40; i++) {
+    const e = escolherMusica(`reel-2026-12-13-${i}`, recentes, undefined, arquivos);
+    grupos.push(e.grupo);
+    if (e.tipo === 'biblioteca') {
+      assert.ok(e.arquivo!.startsWith('forte-'), 'biblioteca = batida forte');
+      const ultima = recentes.slice(-12).filter((r) => r.startsWith('biblioteca:'));
+      if (ultima.length < 2) assert.ok(!ultima.includes(e.assinatura), `faixa ${e.arquivo} não volta logo (as duas metades contam como uma)`);
+    }
+    recentes = [...recentes, e.assinatura].slice(-30);
+  }
+  for (let i = 1; i < grupos.length; i++) assert.notEqual(grupos[i], grupos[i - 1], `Reel ${i + 1} não repete o gênero do anterior`);
+  assert.ok(new Set(grupos).size >= 7, `variedade (${new Set(grupos).size} grupos em 40 Reels)`);
+  assert.ok(MUSICAS_PADRAO.includes('biblioteca'));
+  assert.equal(escolherMusica('x', [], ['piseiro'], arquivos).genero, 'piseiro', 'REEL_MUSICAS manda');
+  assert.equal(escolherMusica('x', [], ['leve'], []).tipo, 'gerada', 'sem arquivo, cai no gerado');
+});

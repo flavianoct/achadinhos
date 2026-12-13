@@ -74,7 +74,7 @@ function forma(onda: Onda, fase: number): number {
 }
 
 /** Coloca o cabeçalho WAV (PCM, estéreo, 16 bits) nas amostras. */
-function empacotarWav(dados: Buffer): Buffer {
+export function empacotarWav(dados: Buffer): Buffer {
   const cab = Buffer.alloc(44);
   cab.write('RIFF', 0);
   cab.writeUInt32LE(36 + dados.length, 4);
