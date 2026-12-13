@@ -6,7 +6,9 @@ import { promisify } from 'node:util';
 import { diaDaSemana, escolherParaCarrossel } from './carrossel.ts';
 import type { Config } from './config.ts';
 import { diaDe, horaDe, type Banco } from './db.ts';
-import { estiloDaMusica, sintetizarEfeitos, sintetizarMusica, type Efeito } from './musica.ts';
+import { gerarBatidao } from './batidao.ts';
+import { sintetizarEfeitos, type Efeito } from './musica.ts';
+import type { TrilhasDoReel } from './musicas.ts';
 import { CORES_DO_NICHO, esc, fundo, marca, MARCA } from './moldes.ts';
 import { formatarVendas } from './mensagem.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
@@ -388,7 +390,7 @@ export async function montarVideo(o: { svgs: string[]; duracoes: number[]; chave
     filtro = filtro.replace(/;$/, '');
 
     const musica = join(tmp, 'musica.wav');
-    writeFileSync(musica, sintetizarMusica(acumulado + 0.5, estiloDaMusica(o.chave)));
+    writeFileSync(musica, gerarBatidao(o.chave, acumulado + 0.5).wav);
     const entradas = [...segmentos.flatMap((s) => ['-i', s]), '-i', musica];
     let audio = `${segmentos.length}:a`;
     if (o.efeitos?.length) {
@@ -435,6 +437,18 @@ export function efeitosDoReel(duracoes: number[]): Efeito[] {
 }
 
 const CHAVE_DAS_EDICOES = 'reel:edicoes';
+const CHAVE_DAS_MUSICAS = 'reel:musicas';
+/** As últimas músicas dos Reels (a mais nova no fim) e como guardar a próxima: o sorteio não repete o gênero do Reel anterior. */
+export function trilhasDoReel(banco: Banco, config: Config, agora: Date): Omit<TrilhasDoReel, 'segundos'> {
+  let recentes: string[] = [];
+  try {
+    const lista = JSON.parse(banco.textoSalvo(CHAVE_DAS_MUSICAS, 30, agora) ?? '[]') as unknown;
+    if (Array.isArray(lista)) recentes = lista.filter((x): x is string => typeof x === 'string');
+  } catch {
+    // histórico ilegível: começa de novo
+  }
+  return { recentes, lista: config.reelFinal?.musicas, guardar: (a: string) => banco.salvarTexto(CHAVE_DAS_MUSICAS, JSON.stringify([...recentes, a].slice(-30)), agora) };
+}
 /** As assinaturas das últimas edições dos Reels (a mais nova no fim), guardadas no banco. */
 export function lerEdicoesRecentes(banco: Banco, agora: Date): string[] {
   try {
@@ -468,7 +482,7 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     // As últimas edições (REEL_VARIADO): a do próximo Reel não repete nenhum item da anterior nem a combinação das últimas 30.
     const recentes = lerEdicoesRecentes(banco, agora);
     const edicoes = { recentes, guardar: (assinatura: string) => banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...recentes, assinatura].slice(-30)), agora) };
-    const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo, edicoes);
+    const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo, edicoes, trilhasDoReel(banco, config, agora));
     if (!animado) return undefined;
     console.log(`[reel] destaque animado não saiu (${animado}); montando o simples.`);
     return montarVideo({ svgs: svgsDoDestaque(lido, comentaQuero, codigo), duracoes: [6, 3.5], chave: pendente.chave, pasta, transicao: TRANSICAO_DO_REEL, zoom: 0.0016 });
@@ -480,7 +494,7 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
   // Primeiro o Reel animado (Remotion); se não der, o simples (ffmpeg), para o dia nunca ficar sem Reel.
   const pasta = join(config.blog.pasta, 'social');
   mkdirSync(pasta, { recursive: true });
-  const animado = await gravarComRemotion(dados.itens, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, fetch, linhaPorDia(numerosDoGrupo(banco, agora)));
+  const animado = await gravarComRemotion(dados.itens, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, fetch, linhaPorDia(numerosDoGrupo(banco, agora)), trilhasDoReel(banco, config, agora));
   if (!animado) return undefined;
   console.log(`[reel] Reel animado não saiu (${animado}); montando o Reel simples.`);
   const svgs = [svgDoGancho(dados.itens), ...dados.itens.map((it, i) => svgDoItem(it, i, n)), svgDoFim(dados.itens, comentaQuero)];
