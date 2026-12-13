@@ -64,9 +64,9 @@ export function prepararMusica(chave: string, pastaDoRemotion: string, raiz = pr
 /**
  * O que entra no sorteio da música de cada Reel (REEL_MUSICAS): os gêneros do batidão gerado por código (src/batidao.ts) e
  * "biblioteca" (as faixas de batida forte da pasta musicas/, começando com "forte-") ou "leve" (as outras faixas da pasta).
- * Repetir um nome dá mais chance a ele. Padrão: os 8 gêneros gerados e a biblioteca valendo 3 (uns 3 dos 12 Reels do dia).
+ * Repetir um nome dá mais chance a ele. Padrão: os 9 gêneros gerados (funk, mandelão e phonk valendo 2) e a biblioteca valendo 3.
  */
-export const MUSICAS_PADRAO = [...GENEROS_DO_BATIDAO, 'biblioteca', 'biblioteca', 'biblioteca'];
+export const MUSICAS_PADRAO = [...GENEROS_DO_BATIDAO, 'funk', 'mandelao', 'phonk', 'biblioteca', 'biblioteca', 'biblioteca'];
 
 /** As últimas trilhas usadas (a mais nova no fim) e como guardar a nova. */
 export interface TrilhasDoReel {

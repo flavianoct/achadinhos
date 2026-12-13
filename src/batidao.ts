@@ -1,5 +1,5 @@
 /**
- * "Batidão" dos Reels: trilhas dançantes (funk, mandelão, brega funk, eletrofunk, piseiro, dembow, trap e rave) criadas aqui mesmo,
+ * "Batidão" dos Reels: trilhas dançantes (funk, mandelão, phonk brasileiro, brega funk, eletrofunk, piseiro, dembow, trap e rave) criadas aqui mesmo,
  * nota por nota, em código. Não usa gravação, sample nem música de ninguém: o som nasce de ondas e ruído calculados, então não tem
  * direito autoral de terceiros e pode ser usado em post comercial (ver musicas/LICENCAS.md).
  *
@@ -12,7 +12,7 @@ import { empacotarWav } from './musica.ts';
 const TAXA = 44_100;
 
 /** Os gêneros do batidão (os nomes valem em REEL_MUSICAS). */
-export const GENEROS_DO_BATIDAO = ['funk', 'mandelao', 'brega', 'eletrofunk', 'piseiro', 'dembow', 'trap', 'rave'] as const;
+export const GENEROS_DO_BATIDAO = ['funk', 'mandelao', 'phonk', 'brega', 'eletrofunk', 'piseiro', 'dembow', 'trap', 'rave'] as const;
 export type GeneroDoBatidao = (typeof GENEROS_DO_BATIDAO)[number];
 
 // ---------------------------------------------------------------- sorteio repetível
@@ -141,7 +141,7 @@ function bumbo(p: Pista, t0: number, ganho: number, o: { grave: number; agudo: n
  * Grave tipo 808: nota longa, com um soquinho de afinação no começo, deslizando de outra nota quando pede. Saturado e com uma camada
  * uma oitava acima: o celular não toca grave abaixo de ~100 Hz, então são os harmônicos que fazem o grave "aparecer".
  */
-function grave808(p: Pista, t0: number, dur: number, freq: number, ganho: number, o: { sujeira: number; de?: number }): void {
+function grave808(p: Pista, t0: number, dur: number, freq: number, ganho: number, o: { sujeira: number; de?: number; estourado?: boolean }): void {
   const ini = Math.round(t0 * TAXA);
   const n = Math.round((dur + 0.04) * TAXA);
   const doma = new Filtro('pb', 1800);
@@ -154,7 +154,9 @@ function grave808(p: Pista, t0: number, dur: number, freq: number, ganho: number
     const env = Math.min(1, x / 0.003) * (0.35 + 0.65 * Math.exp(-x * 1.4)) * Math.min(1, Math.max(0, (dur + 0.04 - x) / 0.04));
     const s0 = Math.sin(2 * Math.PI * fase);
     const sujo = Math.tanh((s0 + Math.sin(4 * Math.PI * fase) * 0.25) * o.sujeira * 1.6) / Math.tanh(o.sujeira * 1.6);
-    p.por(ini + k, (s0 * 0.55 + doma.passar(sujo) * 0.6) * env * ganho);
+    // Estourado (funk, mandelão, phonk): o grave é cortado no talo, sem dó; o "clip" é a cara do estilo.
+    const v = o.estourado ? Math.max(-0.7, Math.min(0.7, (s0 * 0.6 + sujo * 0.6) * 1.8)) * 1.2 : s0 * 0.55 + doma.passar(sujo) * 0.6;
+    p.por(ini + k, v * env * ganho);
   }
 }
 
@@ -233,6 +235,19 @@ function vozinha(p: Pista, t0: number, dur: number, midi: number, ganho: number,
     const v = fs[0]!.passar(glote) * 1 + fs[1]!.passar(glote) * 0.6 + fs[2]!.passar(glote) * 0.3;
     const env = Math.min(1, x / 0.008) * Math.min(1, Math.max(0, (dur + 0.05 - x) / 0.05));
     p.por(ini + k, v * env * ganho * 3, pan);
+  }
+}
+
+/** Sirene de baile (o "uiu-uiu" antes do refrão): senoide que sobe e desce, com um pouco de saturação. */
+function sirene(p: Pista, t0: number, dur: number, ganho: number): void {
+  const ini = Math.round(t0 * TAXA);
+  const n = Math.round(dur * TAXA);
+  let fase = 0;
+  for (let k = 0; k < n; k++) {
+    const x = k / TAXA;
+    fase += (900 + 450 * Math.sin(2 * Math.PI * 3.2 * x)) / TAXA;
+    const env = Math.min(1, x / 0.03) * Math.min(1, (dur - x) / 0.08);
+    p.por(ini + k, Math.tanh(Math.sin(2 * Math.PI * fase) * 2) * env * ganho, Math.sin(2 * Math.PI * 1.5 * x) * 0.5);
   }
 }
 
@@ -333,7 +348,7 @@ function subida(p: Pista, t0: number, dur: number, ganho: number): void {
   }
 }
 
-type Timbre = 'pluck' | 'sanfona' | 'beep' | 'metal' | 'teclado' | 'serra' | 'flauta';
+type Timbre = 'pluck' | 'sanfona' | 'beep' | 'metal' | 'teclado' | 'serra' | 'flauta' | 'sino';
 
 /** Uma nota de melodia, no timbre pedido. */
 function nota(p: Pista, t0: number, dur: number, midi: number, ganho: number, timbre: Timbre, pan: number): void {
@@ -364,6 +379,14 @@ function nota(p: Pista, t0: number, dur: number, midi: number, ganho: number, ti
         vr = pulso(f0 * vib * 0.997 * x, 0.32) * 0.6 + serra(f0 * vib * x) * 0.5 + pulso(f0 * 2 * vib * x, 0.4) * 0.25;
         env = Math.min(1, x / 0.015) * (0.85 + 0.15 * Math.sin(2 * Math.PI * 6.5 * x));
         corte = 2600;
+        break;
+      }
+      case 'sino': {
+        // O cowbell afinado do phonk: duas ondas quadradas na razão do 808 (1 : 1,48), saturadas, com o filtro fechando.
+        vl = Math.tanh((pulso(f0 * x, 0.5) + pulso(f0 * 1.48 * x, 0.5)) * 1.5);
+        vr = Math.tanh((pulso(f0 * 1.003 * x, 0.5) + pulso(f0 * 1.48 * 0.997 * x, 0.5)) * 1.5);
+        env = Math.min(1, x / 0.002) * (Math.exp(-x * 9) * 0.8 + 0.2 * Math.exp(-x * 2));
+        corte = 900 + 3500 * Math.exp(-x * 10);
         break;
       }
       case 'beep': {
@@ -469,19 +492,38 @@ interface Genero {
 
 const GENEROS: Record<GeneroDoBatidao, Genero> = {
   funk: {
-    bpm: [128, 134],
+    // Tamborzão (130 BPM): bumbo no 1 e no 3, um logo depois do 3 (o empurrão do surdo) e uma puxada no fim; palma no 2 e no 4;
+    // atabaque nos "e-a" entre os tempos (a síncope que faz o balanço); chimbal em colcheias.
+    bpm: [128, 132],
     compassosPorAcorde: 2,
-    bumbo: ['x..x..x...x..x..', 'x..x..x.x..x..x.', 'x.....x...x..x..', 'x..x......x..x..'],
-    caixa: ['....x.......x...', '....x..o....x...', '....x.......x..o'],
-    chimbal: ['x.x.x.x.x.x.x.x.', '..x...x...x...x.', 'x.xxx.xxx.xxx.xx'],
-    tambor: ['...x..x...x.x..x', '..x..x..x..x.x..', '...x..x..x....x.', 'x..x..x...x..x..'],
+    bumbo: ['x.......x.x...x.', 'x.......x.x..x..', 'x..x....x.x...x.', 'x.....x.x.x...x.'],
+    caixa: ['....x.......x...', '....x.......x..o', '....x..o....x...'],
+    chimbal: ['x.x.x.x.x.x.x.x.', 'x.x.x.x.x.x.x.xx', 'xxx.xxx.xxx.xxx.'],
+    tambor: ['...x..x....x..x.', '..xx..x...xx..x.', '...x..xx...x..x.', '.x.x..x..x.x..x.'],
     grave: ['808'],
-    timbres: ['metal', 'beep', 'pluck', 'flauta'],
+    timbres: ['metal', 'beep', 'sino', 'flauta'],
     ritmoDaMelodia: ['x..x..x.....x...', 'x.....x...x..x..', 'x..x..x.x.......', '..x..x..x..x....'],
-    acordes: ['stab', 'nenhum', 'orgao'],
-    extras: ['aro', 'palma2', 'cowbell'],
-    balanco: [0, 0.06],
-    bumboOpcoes: { grave: 48, agudo: 150, queda: 7, clique: 0.35 },
+    acordes: ['stab', 'nenhum', 'nenhum'],
+    extras: ['aro', 'cowbell', 'ganza'],
+    balanco: [0.03, 0.08],
+    bumboOpcoes: { grave: 48, agudo: 160, queda: 7, clique: 0.45 },
+    caixaEhPalma: true,
+  },
+  phonk: {
+    // Phonk brasileiro (o "funk de academia/drift" que domina os Reels): tamborzão rápido, 808 estourado e a melodia no cowbell.
+    bpm: [140, 156],
+    compassosPorAcorde: 2,
+    bumbo: ['x.......x.x...x.', 'x..x....x.x.....', 'x.....x...x...x.'],
+    caixa: ['....x.......x...'],
+    chimbal: ['x.x.x.x.x.x.x.x.', 'xxxxxxxxxxxxxxxx', 'x.xxx.xxx.xxx.xx'],
+    tambor: ['...x..x....x..x.', '..x..x....x..x..'],
+    grave: ['808'],
+    timbres: ['sino', 'sino', 'sino', 'beep'],
+    ritmoDaMelodia: ['x.xx.x.xx.x.x...', 'x..x..x.x..x..x.', 'xx.x.xx.xx.x.x..', 'x.x.x..x.x.x..x.'],
+    acordes: ['nenhum', 'pad'],
+    extras: ['aro', 'palma2'],
+    balanco: [0, 0.03],
+    bumboOpcoes: { grave: 46, agudo: 170, queda: 6, clique: 0.5 },
     caixaEhPalma: true,
   },
   mandelao: {
@@ -664,9 +706,12 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
   const extras = g.extras.filter(() => r() < 0.55);
   const balanco = entre(r, g.balanco[0], g.balanco[1]);
   const afinacaoDoTambor = entre(r, 150, 260);
-  const oitavaDaMelodia = timbre === 'beep' ? 84 : timbre === 'flauta' ? 79 : 72;
+  const oitavaDaMelodia = timbre === 'beep' ? 84 : timbre === 'flauta' ? 74 : 72;
   const bumboOp = { ...g.bumboOpcoes, grave: g.bumboOpcoes.grave * entre(r, 0.92, 1.08) };
   const sujeira = entre(r, 1.5, nome === 'mandelao' ? 6 : 3.5);
+  // Funk, mandelão e phonk são "secos, duros e na cara": grave estourado, quase sem reverb e o master cortado no talo.
+  const seco = nome === 'funk' || nome === 'mandelao' || nome === 'phonk';
+  const comSirene = (nome === 'funk' || nome === 'mandelao') && r() < 0.5;
   const padExtra = extras.map((e) => ({ e, p: mexer(r, e === 'cowbell' ? '..x...x...x...x.' : e === 'ganza' ? 'xxxxxxxxxxxxxxxx' : e === 'aro' ? '...x..x....x..x.' : '......x.......x.', 0.15) }));
 
   // Melodia: um riff de 1 compasso (graus relativos ao acorde), que gruda no ouvido de tanto repetir: o 2º compasso repete com o
@@ -690,7 +735,7 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
   const riffB = r() < 0.5 ? riff(um(r, g.ritmoDaMelodia)) : riffA.map((n) => (Number.isNaN(n) ? n : n + 2));
   const motivoB = [riffB, resposta(riffB)];
   const dobrar = timbre === 'pluck' || timbre === 'metal' || timbre === 'serra' || timbre === 'teclado';
-  const vozinhaAtiva = (nome === 'funk' || nome === 'mandelao' || nome === 'brega' || nome === 'eletrofunk') && r() < 0.65;
+  const vozinhaAtiva = (nome === 'funk' || nome === 'mandelao' || nome === 'phonk' || nome === 'brega' || nome === 'eletrofunk') && r() < 0.65;
   const vogais = [um(r, ['a', 'e', 'o'] as const), um(r, ['a', 'e', 'o'] as const)];
   const ritmoDaVozinha = um(r, ['x..x..x.........', 'x.x.....x.x.....', '......x..x..x...', 'x..x............']);
   const respostaNoFim = r() < 0.6;
@@ -734,7 +779,7 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
       const ct = padTambor[s];
       if (ct === 'x' || ct === 'o') {
         const varia = nome === 'piseiro' ? (s % 4 === 0 ? 0.55 : 1) : 1 + ((s * 7) % 3) * 0.12;
-        tambor(bateria, t, afinacaoDoTambor * varia, (ct === 'x' ? 0.42 : 0.24) * (nome === 'funk' || nome === 'mandelao' ? 1.35 : 1), s % 3 === 0 ? -0.3 : 0.3, nome === 'piseiro' ? 7 : 11);
+        tambor(bateria, t, afinacaoDoTambor * varia, (ct === 'x' ? 0.42 : 0.24) * (seco ? 1.35 : 1), s % 3 === 0 ? -0.3 : 0.3, nome === 'piseiro' ? 7 : 11);
       }
       if (segundaMetade || b === 0 || nome !== 'trap') {
         for (const { e, p } of padExtra) {
@@ -750,7 +795,8 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
       if (virada && s >= 12 && (nome === 'funk' || nome === 'piseiro' || nome === 'brega')) tambor(bateria, t, afinacaoDoTambor * (1.5 - (s - 12) * 0.12), 0.3, (s - 13.5) / 3);
     }
     if (ultimoDaFrase && temProxima) subida(musica, quando(b, 8), compasso / 2, 0.16);
-    if (frase === 0 && b > 0) prato(bateria, quando(b, 0), 0.22);
+    if (frase === 0 && b > 0) prato(bateria, quando(b, 0), seco ? 0.12 : 0.22);
+    if (comSirene && frase === 0 && b > 0 && b % 16 === 8) sirene(musica, quando(b, 0), compasso / 2, 0.07);
 
     // Grave.
     const raizDoGrave = tom + grau(raiz) - (grau(raiz) > 7 ? 12 : 0);
@@ -759,8 +805,8 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
       golpes.forEach((s, i) => {
         if (ultimoDaFrase && s >= 12) return;
         const prox = golpes[i + 1] ?? 16;
-        const desliza = nome === 'trap' && i === golpes.length - 1 && r() < 0.5 ? hz(raizDoGrave + 12) : undefined;
-        grave808(graves, quando(b, s), (prox - s) * semi * 0.95, hz(raizDoGrave), 0.55, { sujeira, ...(desliza ? { de: desliza } : {}) });
+        const desliza = (nome === 'trap' || nome === 'phonk') && i === golpes.length - 1 && r() < 0.5 ? hz(raizDoGrave + 12) : undefined;
+        grave808(graves, quando(b, s), (prox - s) * semi * 0.95, hz(raizDoGrave), 0.55, { sujeira, estourado: seco, ...(desliza ? { de: desliza } : {}) });
       });
     } else if (tipoDoGrave === 'contratempo') {
       for (let s = 2; s < 16; s += 4) if (!(ultimoDaFrase && s >= 12)) nota(graves, quando(b, s), semi * 1.5, raizDoGrave + 12, 0.5, 'metal', 0);
@@ -815,16 +861,18 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
     envio.l[i] = palmas.l[i]! * 0.5 + lead.l[i]! * 0.35 + musica.l[i]! * 0.3;
     envio.r[i] = palmas.r[i]! * 0.5 + lead.r[i]! * 0.35 + musica.r[i]! * 0.3;
   }
-  const sala = reverb(envio, nome === 'trap' || nome === 'rave' ? 0.84 : 0.76);
+  const sala = reverb(envio, nome === 'trap' || nome === 'rave' ? 0.84 : 0.72);
   const repeticao = eco(lead, semi * 3, 0.35);
+  const quantoDeSala = seco ? 0.06 : nome === 'brega' ? 0.12 : 0.22;
+  const quantoDeEco = seco ? 0 : 0.3;
   const corteGrave = new Filtro('pa', 30);
   const corteGraveR = new Filtro('pa', 30);
   const L = new Float32Array(total);
   const R = new Float32Array(total);
   for (let i = 0; i < total; i++) {
     const rs = respiro[i]!;
-    const musL = (musica.l[i]! + lead.l[i]! + repeticao.l[i]! * 0.35 + sala.l[i]! * 0.22) * rs;
-    const musR = (musica.r[i]! + lead.r[i]! + repeticao.r[i]! * 0.35 + sala.r[i]! * 0.22) * rs;
+    const musL = (musica.l[i]! + lead.l[i]! + repeticao.l[i]! * quantoDeEco + sala.l[i]! * quantoDeSala) * rs;
+    const musR = (musica.r[i]! + lead.r[i]! + repeticao.r[i]! * quantoDeEco + sala.r[i]! * quantoDeSala) * rs;
     L[i] = corteGrave.passar(bateria.l[i]! + palmas.l[i]! + graves.l[i]! * (0.65 + 0.35 * rs) + musL);
     R[i] = corteGraveR.passar(bateria.r[i]! + palmas.r[i]! + graves.r[i]! * (0.65 + 0.35 * rs) + musR);
   }
@@ -841,6 +889,16 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
       const g = env > limiar ? (limiar + (env - limiar) / 3) / env : 1;
       L[i] = L[i]! * g;
       R[i] = R[i]! * g;
+    }
+  }
+  if (seco) {
+    // Clipe do master: corta os picos antes do limitador (o som "estourado de baile"), deixando tudo mais alto e na cara.
+    let pico = 0;
+    for (let i = 0; i < total; i++) pico = Math.max(pico, Math.abs(L[i]!), Math.abs(R[i]!));
+    const corte = pico * 0.5;
+    for (let i = 0; i < total; i++) {
+      L[i] = corte * Math.tanh(L[i]! / corte);
+      R[i] = corte * Math.tanh(R[i]! / corte);
     }
   }
   const teto = 0.8; // -2 dBFS (sobra para o pico entre amostras)
@@ -864,7 +922,7 @@ export function gerarBatidao(semente: string, segundos: number, genero?: GeneroD
   };
   let somaBruta = 0;
   for (let i = 0; i < total; i++) somaBruta += L[i]! * L[i]! + R[i]! * R[i]!;
-  const alvo = 10 ** (-11 / 20);
+  const alvo = 10 ** ((seco ? -11.5 : -12) / 20);
   let ganhoFinal = alvo / (Math.sqrt(somaBruta / (2 * total)) || 1);
   let pronto = limitar(ganhoFinal);
   for (let tentativa = 0; tentativa < 2; tentativa++) {
