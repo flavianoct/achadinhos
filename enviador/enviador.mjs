@@ -558,18 +558,51 @@ let envioRemoto = {};
 
 /**
  * Espelho (veja espelho.mjs). Ligue no config.json:
- *   "espelho": { "ativo": true, "grupos": ["https://chat.whatsapp.com/CONVITE" ou "123@g.us"], "palavrasBloqueadas": [], "simular": false },
+ *   "espelho": { "ativo": true, "grupos": ["https://chat.whatsapp.com/CONVITE", "123@g.us", "https://whatsapp.com/channel/CODIGO"], "palavrasBloqueadas": [], "simular": false },
+ * "grupos" aceita também CANAIS de ofertas (link whatsapp.com/channel/... ou …@newsletter): o enviador segue o canal e liga as
+ * atualizações ao vivo dele (renovadas a cada 4 minutos), porque o WhatsApp só entrega mensagem de canal a quem pediu.
  *   "githubToken": "token com Contents: leitura e escrita só neste repositório", "repositorio": "flavianoct/achadinhos"
  * Só LÊ os grupos (nunca responde neles). Com "simular": true, ou sem githubToken, só mostra no log o que pegaria.
  */
 async function ligarEspelho(config, sock) {
   const cfg = config.espelho;
   if (!cfg?.ativo) return;
-  const resolvidos = await resolverDestinos(sock, { destinos: cfg.grupos ?? [] });
+  const lista = cfg.grupos ?? [];
+  const ehCanal = (d) => ['canal', 'canal-por-link'].includes(tipoDeDestino(d).tipo);
+  const resolvidos = await resolverDestinos(sock, { destinos: lista.filter((d) => !ehCanal(d)) });
   const jids = new Set(resolvidos.map((d) => d.jid).filter((j) => j.endsWith('@g.us')));
+  // Canais de ofertas: não usa resolverDestinos (que avisa que é preciso ser dono para POSTAR; aqui só lemos).
+  const canais = new Set();
+  for (const d of lista.filter(ehCanal)) {
+    const t = tipoDeDestino(d);
+    try {
+      const meta = t.tipo === 'canal' ? await sock.newsletterMetadata('jid', t.jid) : await sock.newsletterMetadata('invite', t.codigo);
+      canais.add(meta.id);
+      jids.add(meta.id);
+      log(`Espelho: canal "${meta.thread_metadata?.name?.text ?? meta.id}" (${meta.id}).`);
+    } catch (e) {
+      log(`Espelho: não consegui abrir o canal ${d} (${e.message}).`);
+    }
+  }
   if (!jids.size) {
-    log('Espelho ligado, mas nenhum grupo válido em "espelho.grupos". Nada será lido.');
+    log('Espelho ligado, mas nenhum grupo ou canal válido em "espelho.grupos". Nada será lido.');
     return;
+  }
+  // Segue os canais (só leitura) e pede as atualizações ao vivo, que o WhatsApp corta depois de alguns minutos.
+  const ligarCanais = async (primeira) => {
+    const s = sockAtual.sock ?? sock;
+    for (const jid of canais) {
+      try {
+        if (primeira) await s.newsletterFollow(jid).catch(() => {});
+        await s.subscribeNewsletterUpdates(jid);
+      } catch (e) {
+        if (primeira) log(`Espelho: não consegui ligar as atualizações do canal ${jid} (${e.message}).`);
+      }
+    }
+  };
+  if (canais.size) {
+    await ligarCanais(true);
+    setInterval(() => ligarCanais(false), 240_000).unref?.();
   }
   const simular = cfg.simular === true || !config.githubToken || !config.repositorio;
   const caminho = join(PASTA_DE_DADOS, 'espelho.json');
@@ -582,12 +615,16 @@ async function ligarEspelho(config, sock) {
   const fotos = new Map();
   let sujo = false;
   const publicador = simular ? undefined : new PublicadorGitHub({ token: config.githubToken, repo: config.repositorio, log });
-  log(`Espelho ligado: lendo ${jids.size} grupo(s)${simular ? ' em modo SIMULAÇÃO (só mostra no log, não publica)' : ''}.`);
+  log(`Espelho ligado: lendo ${jids.size - canais.size} grupo(s) e ${canais.size} canal(is)${simular ? ' em modo SIMULAÇÃO (só mostra no log, não publica)' : ''}.`);
   ganchoDoEspelho = (sockDaVez, upsert) => {
-    if (upsert.type !== 'notify') return;
     for (const msg of upsert.messages ?? []) {
       const jid = msg.key?.remoteJid;
       if (!jid || !jids.has(jid) || msg.key.fromMe) continue;
+      // Mensagem de canal pode chegar como "append" (atualização ao vivo); de grupo, só as novas ("notify").
+      if (upsert.type !== 'notify' && !(upsert.type === 'append' && canais.has(jid))) continue;
+      // Não pega mensagem velha que o canal reenvia (mais de 1 hora).
+      const quando = Number(msg.messageTimestamp ?? 0) * 1000;
+      if (quando && Date.now() - quando > 3_600_000) continue;
       const item = itemDaMensagem(textoDaMensagem(msg), { grupo: jid, palavrasBloqueadas: cfg.palavrasBloqueadas });
       if (!item) continue;
       if (itens.some((i) => i.id === item.id)) continue;
