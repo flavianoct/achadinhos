@@ -80,7 +80,8 @@ afiliado e posta pelo fluxo normal (só ML). O enviador nunca escreve nesses gru
      "simular": true
    }
 
-   Rode "node enviador.mjs listar" para ver os códigos (@g.us) dos grupos. "simular": true só mostra no log o que pegaria, sem publicar.
+   Em "grupos" também vale CANAL de ofertas (link https://whatsapp.com/channel/...): o enviador segue o canal sozinho e liga as
+   atualizações ao vivo dele. Rode "node enviador.mjs listar" para ver os códigos (@g.us) dos grupos. "simular": true só mostra no log o que pegaria, sem publicar.
 3) Reinicie o serviço, espere chegarem mensagens e confira no log as linhas "Espelho: pegou ...". Estando certo, troque para "simular": false.
 4) Quando a branch "espelho" existir no GitHub, ligue ESPELHO_ATIVO=1 no ajustes.env.
 
