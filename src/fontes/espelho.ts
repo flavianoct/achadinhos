@@ -113,6 +113,19 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
     r.erro = (e as Error).message;
     return r;
   }
+  return identificarItens(itens, opcoes, r, fetchFn);
+}
+
+/**
+ * Parte comum do espelho e dos canais públicos do Telegram: pega os itens recentes, descobre qual é o produto do ML de cada um
+ * (o link de quem divulgou leva à vitrine dele; só lemos qual produto é) e monta a oferta com o SEU código.
+ */
+export async function identificarItens(
+  itens: ItemEspelho[],
+  opcoes: Pick<OpcoesEspelho, 'afiliados' | 'maximo' | 'idadeMaximaMin' | 'intervaloMs' | 'agora'>,
+  r: ColetaEspelho,
+  fetchFn: Fetch = fetch,
+): Promise<ColetaEspelho> {
   const agora = opcoes.agora ?? Date.now();
   const idade = (opcoes.idadeMaximaMin ?? 180) * 60_000;
   const recentes = itens.filter((i) => agora - i.criadoEm <= idade).sort((a, b) => b.criadoEm - a.criadoEm).slice(0, Math.max(0, opcoes.maximo ?? 15));
@@ -150,7 +163,7 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
     vistos.add(chave);
     r.ofertas.push(oferta);
   }
-  if (!r.ofertas.length) r.erro = r.lidos ? `li ${r.lidos} itens do espelho, mas nenhum produto foi identificado` : 'nenhum item novo no espelho';
+  if (!r.ofertas.length && !r.erro) r.erro = r.lidos ? `li ${r.lidos} itens, mas nenhum produto foi identificado` : 'nenhum item novo';
   return r;
 }
 
