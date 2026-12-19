@@ -1,0 +1,44 @@
+name: Testar canais do Telegram
+
+# Coleta de verdade nos canais públicos do Telegram (página t.me/s/NOME) e mostra as ofertas do ML que chegariam ao robô.
+# Não posta nada e não grava nada. Roda nos PRs que mexem nessa fonte e pelo botão "Run workflow" (dá para escolher os canais).
+on:
+  pull_request:
+    paths:
+      - 'src/fontes/telegram-canais.ts'
+      - 'testar-canais-telegram.mjs'
+      - '.github/workflows/canais-telegram-teste.yml'
+  workflow_dispatch:
+    inputs:
+      canais:
+        description: 'Canais separados por vírgula (vazio = lista de teste)'
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Coletar nos canais
+        env:
+          CANAIS: ${{ github.event.inputs.canais }}
+        run: |
+          set -o pipefail
+          node --disable-warning=ExperimentalWarning testar-canais-telegram.mjs | tee canais.txt
+          {
+            echo '## Teste dos canais do Telegram'
+            echo
+            echo '```'
+            cat canais.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

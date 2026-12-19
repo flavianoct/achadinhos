@@ -113,6 +113,19 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
     r.erro = (e as Error).message;
     return r;
   }
+  return identificarItens(itens, opcoes, r, fetchFn);
+}
+
+/**
+ * Parte comum do espelho e dos canais públicos do Telegram: pega os itens recentes, descobre qual é o produto do ML de cada um
+ * (o link de quem divulgou leva à vitrine dele; só lemos qual produto é) e monta a oferta com o SEU código.
+ */
+export async function identificarItens(
+  itens: ItemEspelho[],
+  opcoes: Pick<OpcoesEspelho, 'afiliados' | 'maximo' | 'idadeMaximaMin' | 'intervaloMs' | 'agora'> & { tituloLivre?: boolean },
+  r: ColetaEspelho,
+  fetchFn: Fetch = fetch,
+): Promise<ColetaEspelho> {
   const agora = opcoes.agora ?? Date.now();
   const idade = (opcoes.idadeMaximaMin ?? 180) * 60_000;
   const recentes = itens.filter((i) => agora - i.criadoEm <= idade).sort((a, b) => b.criadoEm - a.criadoEm).slice(0, Math.max(0, opcoes.maximo ?? 15));
@@ -131,15 +144,20 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
       // O link de quem divulgou leva à vitrine dele (/social/...): lê qual é o produto em destaque e o preço atual.
       if (final && new URL(final).pathname.startsWith('/social/')) {
         const v = await fetchFn(final, { headers: CABECALHOS, redirect: 'follow', signal: AbortSignal.timeout(15_000) });
-        const p = v.ok ? produtoDaVitrineML(await v.text(), item.titulo) : undefined;
-        produto = p && mesmoProduto(item.titulo, p.titulo) ? p.url : undefined;
+        const html = v.ok ? await v.text() : '';
+        // Canal que abre com frase de efeito ("2 LITROS PRA FACILITAR A LAVAGEM!") em vez do nome: vale o produto que o próprio
+        // link destaca na vitrine (og:title), desde que o preço bata de perto com o da mensagem.
+        const p = html ? (produtoDaVitrineML(html, item.titulo) ?? (opcoes.tituloLivre ? produtoDaVitrineML(html) : undefined)) : undefined;
+        const precoBate = !!p?.preco && Math.abs(p.preco - item.preco) / p.preco <= 0.15;
+        produto = p && (mesmoProduto(item.titulo, p.titulo) || (opcoes.tituloLivre && precoBate)) ? p.url : undefined;
         precoNaLoja = p?.preco;
         tituloML = p?.titulo;
       }
     } catch {
       produto = undefined;
     }
-    const oferta = produto ? converterItemEspelho(item, produto, opcoes.afiliados, precoNaLoja) : undefined;
+    // O nome oficial do ML é mais limpo que o da mensagem (sem enfeite nem frase de efeito).
+    const oferta = produto ? converterItemEspelho(tituloML ? { ...item, titulo: tituloML } : item, produto, opcoes.afiliados, precoNaLoja) : undefined;
     r.conferencia.push({ mensagem: item.titulo, ml: tituloML, link: oferta?.link });
     if (!oferta) {
       r.semProduto++;
@@ -150,7 +168,7 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
     vistos.add(chave);
     r.ofertas.push(oferta);
   }
-  if (!r.ofertas.length) r.erro = r.lidos ? `li ${r.lidos} itens do espelho, mas nenhum produto foi identificado` : 'nenhum item novo no espelho';
+  if (!r.ofertas.length && !r.erro) r.erro = r.lidos ? `li ${r.lidos} itens, mas nenhum produto foi identificado` : 'nenhum item novo';
   return r;
 }
 
