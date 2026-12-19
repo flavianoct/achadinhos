@@ -1,0 +1,779 @@
+{
+  "atualizadoEm": "2026-12-19T18:49:00.125Z",
+  "geral": {
+    "nichos": [],
+    "sem": []
+  },
+  "envio": {
+    "maximoPorHora": 22,
+    "esperaMinSeg": 50,
+    "esperaMaxSeg": 130,
+    "idadeMaximaMin": 45,
+    "maisNovaPrimeiro": true,
+    "horaInicio": 7,
+    "horaFim": 23
+  },
+  "destinos": [
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+      "nichos": [
+        "pet"
+      ]
+    }
+  ],
+  "mensagens": [
+    {
+      "id": "shopee:58252049808:1797678669367",
+      "criadoEm": 1797678669367,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Macacão Feminino Pantalona Alça Fina com Bolso Decote V Elegante Promoção envio em 24 horas*\n🏷️ Oferta nº 15843 · Shopee\n\n💰 De ~R$ 166,39~ por *R$ 59,90* (-64%)\n⭐ 4,8 · 2,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1gL4FKIo8O\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lt-mr1lsc1liuit65",
+      "link": "https://s.shopee.com.br/1gL4FKIo8O"
+    },
+    {
+      "id": "shopee:22398860479:1797678672865",
+      "criadoEm": 1797678672865,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Macacão Feminino Longo Regata Duna Pantalona M ao G2*\n🏷️ Oferta nº 15854 · Shopee\n\n💰 De ~R$ 78,80~ por *R$ 55,16* (-30%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 5,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7pvhaevKc9\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mg3ofhyber5x92",
+      "link": "https://s.shopee.com.br/7pvhaevKc9"
+    },
+    {
+      "id": "shopee:23294422285:1797678676185",
+      "criadoEm": 1797678676185,
+      "loja": "shopee",
+      "categoria": "pet",
+      "texto": "🔥 *Kit 10 Bolinhas Interativas para Gatos Silicone Colorido com Penas Brinquedo Antiestresse Exercício*\n🏷️ Oferta nº 15855 · Shopee\n\n💰 De ~R$ 29,00~ por *R$ 19,43* (-33%)\n⭐ 4,9 · 560 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2qWz3UzEno\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mexiy5dwavwhfd",
+      "link": "https://s.shopee.com.br/2qWz3UzEno"
+    },
+    {
+      "id": "shopee:22397996290:1797678679506",
+      "criadoEm": 1797678679506,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Brinquedo Mordedor Para Cachorro Saúde Dental Modelo de Osso*\n🏷️ Oferta nº 15856 · Shopee\n\n💰 De ~R$ 49,94~ por *R$ 17,98* (-64%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 1,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwPiG9oXD\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m6tfqzgswz7462",
+      "link": "https://s.shopee.com.br/AUwPiG9oXD"
+    },
+    {
+      "id": "shopee:45218055358:1797678682518",
+      "criadoEm": 1797678682518,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Brinquedo Para Cachorro Interativo Ovo Fujão Porte GRANDE CORES*\n🏷️ Oferta nº 15857 · Shopee\n\n💰 De ~R$ 35,00~ por *R$ 19,60* (-44%)\n⭐ 4,9 · 966 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnR1cmY2G\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lk-mt9q9oxp3dhc0e",
+      "link": "https://s.shopee.com.br/6AnR1cmY2G"
+    },
+    {
+      "id": "shopee:43079698414:1797678685533",
+      "criadoEm": 1797678685533,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Kit Lençol Casal 03 Peças Jogo de Cama Com Elastico Fronhas em Ponto Palito 400 fios Toque Macio*\n🏷️ Oferta nº 15858 · Shopee\n\n💰 De ~R$ 59,42~ por *R$ 30,90* (-48%)\n⭐ 4,9 · 8,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/50bWDSaR0v\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lt-mmjspccz4npcc3",
+      "link": "https://s.shopee.com.br/50bWDSaR0v"
+    },
+    {
+      "id": "shopee:18099658757:1797678689033",
+      "criadoEm": 1797678689033,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Kit Jogo De Cama Berço, Solteiro, Casal, Queen e King de 02 e 03 Pçs Cores Promoção*\n🏷️ Oferta nº 15859 · Shopee\n\n💰 De ~R$ 55,76~ por *R$ 32,90* (-41%)\n⭐ 4,9 · 6,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUoaCMTZH\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mfxujjur9nus5e",
+      "link": "https://s.shopee.com.br/8fUoaCMTZH"
+    },
+    {
+      "id": "shopee:21099305464:1797678692343",
+      "criadoEm": 1797678692343,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Macacão Feminino Longo Ziper Frontal Alfaiataria Elegante Cinto Gola Alta Bolsos Social Trabalho Festa P ao G3 Plus Size*\n🏷️ Oferta nº 15860 · Shopee\n\n💰 De ~R$ 199,87~ por *R$ 149,90* (-25%)\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUoaBs9vi\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l4-mu0z35gdn6yr28",
+      "link": "https://s.shopee.com.br/8fUoaBs9vi"
+    },
+    {
+      "id": "shopee:23698685589:1797678695657",
+      "criadoEm": 1797678695657,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Macaquinho Alça fina Slim Fitness Academia Feminino*\n🏷️ Oferta nº 15861 · Shopee\n\n💰 De ~R$ 61,91~ por *R$ 42,72* (-31%)\n⭐ 4,9 · 823 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/40iz1c9vP8\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mbo7jpmxf92fe5",
+      "link": "https://s.shopee.com.br/40iz1c9vP8"
+    },
+    {
+      "id": "shopee:23092250306:1797678698956",
+      "criadoEm": 1797678698956,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Jogo Lençol Solteiro 02 Peças Microfibra Estampas Infantis Criança Azul Rosa Verde*\n🏷️ Oferta nº 15862 · Shopee\n\n💰 De ~R$ 54,53~ por *R$ 28,90* (-47%)\n⭐ 4,9 · 3,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6q3AOpTSHy\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lh-mp0vp3i1r9xf55",
+      "link": "https://s.shopee.com.br/6q3AOpTSHy"
+    },
+    {
+      "id": "shopee:22395131762:1797678702264",
+      "criadoEm": 1797678702264,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Kit Jogo de Lençol Liso Fronha Estampada 200 Fio 100% Algodão Extra Macio Com Elástico*\n🏷️ Oferta nº 15863 · Shopee\n\n💰 De ~R$ 50,53~ por *R$ 37,90* (-25%)\n📉 Menor preço em 29 dias\n⭐ 4,7 · 3,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4B2PDvdbhi\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lj-mqqa2tleivwj53",
+      "link": "https://s.shopee.com.br/4B2PDvdbhi"
+    },
+    {
+      "id": "shopee:23797540567:1797680458384",
+      "criadoEm": 1797680458384,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Conjunto Mesa Jantar Lupita MDF 120x80cm 4 Cadeiras Casa 812*\n🏷️ Oferta nº 15877 · Shopee\n\n💰 De ~R$ 1.503,34~ por *R$ 977,17* (-35%)\n⭐ 4,9 · 230 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3LTH61EvhZ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lk-msycrbpp3zlzb6",
+      "link": "https://s.shopee.com.br/3LTH61EvhZ"
+    },
+    {
+      "id": "shopee:20099840810:1797680462021",
+      "criadoEm": 1797680462021,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Cozinha Modulada Completa Móveis Home 100% MDF 10 Portas e 6 Gavetas*\n🏷️ Oferta nº 15878 · Shopee\n\n💰 De ~R$ 2.900,00~ por *R$ 2.059,00* (-29%)\n⭐ 4,9 · 329 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5AuwPjf0ZT\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134201-820ly-mpktojvhefped5",
+      "link": "https://s.shopee.com.br/5AuwPjf0ZT"
+    },
+    {
+      "id": "shopee:23794773040:1797682231633",
+      "criadoEm": 1797682231633,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Protetor Adesivo Arranhador para Gato – Evite Danos em Sofás e Móveis*\n🏷️ Oferta nº 15881 · Shopee\n\n💰 De ~R$ 35,80~ por *R$ 17,90* (-50%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 859 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6fjh9F1bIl\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82629-mja1hlqri0w264",
+      "link": "https://s.shopee.com.br/6fjh9F1bIl"
+    },
+    {
+      "id": "shopee:21999036745:1797682234654",
+      "criadoEm": 1797682234654,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit Arranhador Para Gatos Protedor Canto 2un Sofá Cama Box*\n🏷️ Oferta nº 15368 · Shopee\n\n💰 De ~R$ 63,89~ por *R$ 35,78* (-44%)\n⭐ 4,9 · 848 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3VmfNQDeiw\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lnj2so8as97ta1",
+      "link": "https://s.shopee.com.br/3VmfNQDeiw"
+    },
+    {
+      "id": "shopee:58259570430:1797682237671",
+      "criadoEm": 1797682237671,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit13 -Alta Qualidade-Máquina de Tosador e Escova para Pets de Pelo Longo - Frescor, Higiene e Limpeza para Cães e Gatos*\n🏷️ Oferta nº 15882 · Shopee\n\n💰 De ~R$ 107,25~ por *R$ 56,84* (-47%)\n⭐ 4,8 · 716 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnU2KwDjN\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lk-modqimnla41yef",
+      "link": "https://s.shopee.com.br/6AnU2KwDjN"
+    },
+    {
+      "id": "shopee:21699664150:1797682240686",
+      "criadoEm": 1797682240686,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Par De Luva Mágica Multiuso Silicone Escova de Limpeza para Lavar Louças,Pratos,Pet e Carro*\n🏷️ Oferta nº 15883 · Shopee\n\n💰 De ~R$ 36,09~ por *R$ 15,88* (-56%)\n⭐ 4,8 · 460 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5LEN2nzOQG\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m9pz0sltub5u07",
+      "link": "https://s.shopee.com.br/5LEN2nzOQG"
+    },
+    {
+      "id": "shopee:23998684746:1797682243708",
+      "criadoEm": 1797682243708,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Kit de Halteres Treino 20 Kg Bonafit 3 em 1 Musculação Ajustável Segurança e Durabilidade + Ebook*\n🏷️ Oferta nº 15884 · Shopee\n\n💰 De ~R$ 694,42~ por *R$ 249,99* (-64%)\n⭐ 4,9 · 1,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwTCI6SOc\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mbs7vymq0ztl64",
+      "link": "https://s.shopee.com.br/AUwTCI6SOc"
+    },
+    {
+      "id": "shopee:54950249563:1797682247376",
+      "criadoEm": 1797682247376,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Kit Calça Wide Leg Pantalona Bolsos + Regata Plus Feminino*\n🏷️ Oferta nº 15885 · Shopee\n\n💰 De ~R$ 129,21~ por *R$ 55,56* (-57%)\n⭐ 4,8 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/40izSLDGB5\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lq-mqc7ovxtxaf52b",
+      "link": "https://s.shopee.com.br/40izSLDGB5"
+    },
+    {
+      "id": "shopee:53255229317:1797682250726",
+      "criadoEm": 1797682250726,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Feminino Longo Costa Nua Fenda Lateral Soltinho Casual Estiloso | TOP 1*\n🏷️ Oferta nº 15886 · Shopee\n\n💰 De ~R$ 187,84~ por *R$ 69,50* (-63%)\n⭐ 4,8 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9fNMCjnguq\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mjugzfgklrsxf0",
+      "link": "https://s.shopee.com.br/9fNMCjnguq"
+    },
+    {
+      "id": "shopee:58217916657:1797682254064",
+      "criadoEm": 1797682254064,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Blusa Feminina Top Halter Frente Única Costas Nua Forrada Halter Neck Regata Moda Verão Tendência*\n🏷️ Oferta nº 15887 · Shopee\n\n💰 De ~R$ 49,98~ por *R$ 22,99* (-54%)\n⭐ 4,8 · 791 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9AR5bqBX6U\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m5-msysbmme47b80c",
+      "link": "https://s.shopee.com.br/9AR5bqBX6U"
+    },
+    {
+      "id": "shopee:22095409150:1797682257427",
+      "criadoEm": 1797682257427,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Mascara DESMAIA FIOS Coreana Salão in Casa Liso Coreano 300g | Desmaia Fios Anti Frizz Brilho 3D e Nutrição*\n🏷️ Oferta nº 15888 · Shopee\n\n💰 De ~R$ 58,28~ por *R$ 34,97* (-40%)\n⭐ 4,8 · 477 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5qAddh2Hgz\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82593-mwhlzs2gbi17dd",
+      "link": "https://s.shopee.com.br/5qAddh2Hgz"
+    },
+    {
+      "id": "shopee:44410683550:1797682260784",
+      "criadoEm": 1797682260784,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Feminino Calça Pantalona com Blusa feminina Manga Curta*\n🏷️ Oferta nº 15889 · Shopee\n\n💰 De ~R$ 79,91~ por *R$ 59,93* (-25%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 3,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1W1eTkMmFK\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mfl7ey8h27lw3b",
+      "link": "https://s.shopee.com.br/1W1eTkMmFK"
+    },
+    {
+      "id": "shopee:23499043471:1797682264121",
+      "criadoEm": 1797682264121,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Tricot Modal Midi Trançado nas costas Tricô alta qualidade Verão 2027 Carnaval Praia Festa*\n🏷️ Oferta nº 15890 · Shopee\n\n💰 De ~R$ 98,57~ por *R$ 69,00* (-30%)\n⭐ 4,9 · 1,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1gL1llAZPh\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mk2bbll329kw20",
+      "link": "https://s.shopee.com.br/1gL1llAZPh"
+    },
+    {
+      "id": "shopee:58273242592:1797684028789",
+      "criadoEm": 1797684028789,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Máscara Teia Marroquina Tesouro Marroquino 500g Hidratação Efeito Teia Argan e Marula Gecaps Latam*\n🏷️ Oferta nº 15906 · Shopee\n\n💰 De ~R$ 84,16~ por *R$ 31,98* (-62%)\n⭐ 4,8 · 5,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4B2Ped8yPp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825b6-mvmoh5zpsi6cc0",
+      "link": "https://s.shopee.com.br/4B2Ped8yPp"
+    },
+    {
+      "id": "shopee:41557489268:1797684032530",
+      "criadoEm": 1797684032530,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *MEGA HIDRATAÇÃO OURO MARROQUINO EFEITO TEIA | ANTIFRIZZ | ÓLEOS MILAGROSOS | FINA MARIA PROFESSIONAL*\n🏷️ Oferta nº 15905 · Shopee\n\n💰 De ~R$ 79,80~ por *R$ 39,90* (-50%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 28 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5LEN2m4X2u\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-8259h-mvrwlketvcw589",
+      "link": "https://s.shopee.com.br/5LEN2m4X2u"
+    },
+    {
+      "id": "shopee:58267993808:1797684035910",
+      "criadoEm": 1797684035910,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Casual Jeans Tencel com Botões e Bolsos para Mulheres Moda Verão Confortável*\n🏷️ Oferta nº 15911 · Shopee\n\n💰 De ~R$ 104,44~ por *R$ 65,80* (-37%)\n⭐ 4,9 · 5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5qAddh2d23\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lu-mt0ftram874440",
+      "link": "https://s.shopee.com.br/5qAddh2d23"
+    },
+    {
+      "id": "shopee:22995207631:1797684039215",
+      "criadoEm": 1797684039215,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Maiô Feminino com Argola Dourada Decote Frente Única Desfarça Barriga Moda Praia Verão elegante*\n🏷️ Oferta nº 15912 · Shopee\n\n💰 De ~R$ 80,56~ por *R$ 29,00* (-64%)\n⭐ 4,8 · 2,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8AYYPytOxj\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lp-mtd24kst0ttsce",
+      "link": "https://s.shopee.com.br/8AYYPytOxj"
+    },
+    {
+      "id": "shopee:50509332338:1797684042504",
+      "criadoEm": 1797684042504,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Plus Size G1, G2, G3 Soltinho Alcinha Fresquinho Verão Casual Tendencia Moda Feminina*\n🏷️ Oferta nº 15913 · Shopee\n\n💰 De ~R$ 89,94~ por *R$ 29,68* (-67%)\n⭐ 4,8 · 228 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5AuwqT5AO7\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l5-mnd1p3uxj40471",
+      "link": "https://s.shopee.com.br/5AuwqT5AO7"
+    },
+    {
+      "id": "shopee:58221979438:1797684045808",
+      "criadoEm": 1797684045808,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Longo em Linho Assimétrico Elegante com Bolsos Laterais e Fenda*\n🏷️ Oferta nº 15914 · Shopee\n\n💰 De ~R$ 145,63~ por *R$ 66,99* (-54%)\n⭐ 4,7 · 3,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8VBOoasTcJ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l4-muyxwt53jsw2e5",
+      "link": "https://s.shopee.com.br/8VBOoasTcJ"
+    },
+    {
+      "id": "shopee:23293531456:1797684049099",
+      "criadoEm": 1797684049099,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto feminino alfaiataria de 2 peças:Ragata Sem Mangas e Short Sólida P M G*\n🏷️ Oferta nº 15915 · Shopee\n\n💰 De ~R$ 150,92~ por *R$ 79,99* (-47%)\n⭐ 4,9 · 303 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUp0trqHM\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mfnscfwycwzr8b",
+      "link": "https://s.shopee.com.br/8fUp0trqHM"
+    },
+    {
+      "id": "shopee:22694296023:1797684052455",
+      "criadoEm": 1797684052455,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Sandália Chinelo Glitter/Brilho Elegância Bico Quadrado s/salto Feminina Envio Rapido.*\n🏷️ Oferta nº 15893 · Shopee\n\n💰 De ~R$ 49,91~ por *R$ 27,95* (-44%)\n⭐ 4,8 · 918 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/80F8Dfu2Ig\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mec5ngvu0r9cdc",
+      "link": "https://s.shopee.com.br/80F8Dfu2Ig"
+    },
+    {
+      "id": "shopee:22697351082:1797684055762",
+      "criadoEm": 1797684055762,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador de Coluna Mondial Super Power 6 Pás VSP-40C-NB - 40cm 220V*\n🏷️ Oferta nº 15916 · Shopee\n\n💰 De ~R$ 289,71~ por *R$ 199,90* (-31%)\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3VmirPBARG\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-821d2-mgzhbb5roetkcb",
+      "link": "https://s.shopee.com.br/3VmirPBARG"
+    },
+    {
+      "id": "shopee:22099485684:1797685787211",
+      "criadoEm": 1797685787211,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Saia Midi Feminino Evase Gode Couro Fake Moda Evangelica Cintura Alta Moderno*\n🏷️ Oferta nº 15919 · Shopee\n\n💰 De ~R$ 100,00~ por *R$ 40,00* (-60%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 4,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/70Mb5xE2cn\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lr-mo2y0ex7gah042",
+      "link": "https://s.shopee.com.br/70Mb5xE2cn"
+    },
+    {
+      "id": "shopee:58261760024:1797685791075",
+      "criadoEm": 1797685791075,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Aparador Feminino 4 Em 1 Recarregável USB Depilador Sobrancelha Nariz Axila Corpo 500mAh*\n🏷️ Oferta nº 15920 · Shopee\n\n💰 De ~R$ 59,00~ por *R$ 35,99* (-39%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 10,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5qAdhnRksC\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820la-moy94uiglu6862",
+      "link": "https://s.shopee.com.br/5qAdhnRksC"
+    },
+    {
+      "id": "shopee:58202957044:1797685794437",
+      "criadoEm": 1797685794437,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Feminino Cropped Manga Curta + Saia Midi Justa*\n🏷️ Oferta nº 15921 · Shopee\n\n💰 De ~R$ 60,99~ por *R$ 45,74* (-25%)\n⭐ 4,8 · 1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1LiELXZc8F\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82627-mj8rayvm80sm75",
+      "link": "https://s.shopee.com.br/1LiELXZc8F"
+    },
+    {
+      "id": "shopee:22693411676:1797685797829",
+      "criadoEm": 1797685797829,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Evangelico moda Cristã SAIA MIDI Ribana con BLUSA Tshirt Femenino moda elegante casual top 10*\n🏷️ Oferta nº 15922 · Shopee\n\n💰 De ~R$ 79,86~ por *R$ 58,30* (-27%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 756 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/W97M0cmou\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lo-mqb8pr05xm9t90",
+      "link": "https://s.shopee.com.br/W97M0cmou"
+    },
+    {
+      "id": "shopee:55066852442:1797687454690",
+      "criadoEm": 1797687454690,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Óleo Nutritivo Ox Nutre 3 em 1 120ml*\n🏷️ Oferta nº 15923 · Shopee\n\n💰 De ~R$ 36,75~ por *R$ 24,99* (-32%)\n⭐ 4,9 · 3,8 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9AR5bopavp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l9-mwq53m66a7sya6",
+      "link": "https://s.shopee.com.br/9AR5bopavp"
+    },
+    {
+      "id": "shopee:23893519387:1797692510039",
+      "criadoEm": 1797692510039,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Electro Nest Lanterna Recarregável USB Portátil LED Luz Forte Com Resistente A Água Super Brilhante HW04*\n🏷️ Oferta nº 15634 · Shopee\n\n💰 De ~R$ 55,53~ por *R$ 19,99* (-64%)\n📉 Menor preço em 29 dias\n⭐ 4,7 · 3,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/60U1SgDchn\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mas4puexv5hr9c",
+      "link": "https://s.shopee.com.br/60U1SgDchn"
+    },
+    {
+      "id": "shopee:58201517017:1797692513700",
+      "criadoEm": 1797692513700,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Livro Infantil Bilíngue Português Inglês Livro Interativo com Som Toque Inteligente Educativo Aprendizagem Crianças*\n🏷️ Oferta nº 15925 · Shopee\n\n💰 De ~R$ 100,86~ por *R$ 43,37* (-57%)\n⭐ 4,9 · 1,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/LphHQ8if6\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82580-mw74ufbnz8co34",
+      "link": "https://s.shopee.com.br/LphHQ8if6"
+    },
+    {
+      "id": "shopee:58210115370:1797692517096",
+      "criadoEm": 1797692517096,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Lousa Mágica LED 30x20cm - Brinquedo Educativo Infantil para Escrever e Desenhar com Caneta Apagável*\n🏷️ Oferta nº 15926 · Shopee\n\n💰 De ~R$ 120,82~ por *R$ 45,91* (-62%)\n⭐ 4,8 · 4,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2BHLSn1jwZ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lp-mohqc5dok268a7",
+      "link": "https://s.shopee.com.br/2BHLSn1jwZ"
+    },
+    {
+      "id": "shopee:58206970260:1797692520450",
+      "criadoEm": 1797692520450,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *MEDOOSI Jogo de Desafio de Corda e Nós | Quebra-Cabeça Lógico, Brinquedo Desatar Educativo para Crianças / Infantil*\n🏷️ Oferta nº 15927 · Shopee\n\n💰 De ~R$ 99,73~ por *R$ 36,90* (-63%)\n⭐ 4,9 · 2,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/40ize9ulEE\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820le-moi05u6t3y0zdb",
+      "link": "https://s.shopee.com.br/40ize9ulEE"
+    },
+    {
+      "id": "shopee:43201053975:1797692523811",
+      "criadoEm": 1797692523811,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *82pcs Jogo de Pesca Magnético de Madeira Brinquedo Montessori Brinquedo Educativo Presente para Crianças*\n🏷️ Oferta nº 15928 · Shopee\n\n💰 De ~R$ 56,42~ por *R$ 29,90* (-47%)\n⭐ 4,9 · 469 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/qlxsL6oeB\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/cn-11134207-820l4-mf3q7l1oledq37",
+      "link": "https://s.shopee.com.br/qlxsL6oeB"
+    },
+    {
+      "id": "shopee:23393141170:1797692528649",
+      "criadoEm": 1797692528649,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Lanterna Tatica Recarregavel Mais Forte Do Mundo Sitio Led UNIDADE OU KIT*\n🏷️ Oferta nº 15871 · Shopee\n\n💰 De ~R$ 39,98~ por *R$ 15,99* (-60%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 1,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7KzP388Xzv\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lxto8n49vf0f83",
+      "link": "https://s.shopee.com.br/7KzP388Xzv"
+    },
+    {
+      "id": "shopee:23297745234:1797692531989",
+      "criadoEm": 1797692531989,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Lanterna tatica Led Potente 1500m 4 Recarregável Usb Portátil Ultra Brilhante Com Uso Externo De Longo Alcance*\n🏷️ Oferta nº 15870 · Shopee\n\n💰 De ~R$ 49,97~ por *R$ 16,99* (-66%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 1,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4B2NHJKbQ6\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lzj8n1xm358h31",
+      "link": "https://s.shopee.com.br/4B2NHJKbQ6"
+    },
+    {
+      "id": "shopee:23294887151:1797692535554",
+      "criadoEm": 1797692535554,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Lanterna Potente 4 Núcleos LED - Prova d’Água e Recarregável via USB*\n🏷️ Oferta nº 15929 · Shopee\n\n💰 De ~R$ 60,00~ por *R$ 36,00* (-40%)\n⭐ 4,8 · 516 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7pvfe36dyy\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l5-mlli1aitekg777",
+      "link": "https://s.shopee.com.br/7pvfe36dyy"
+    },
+    {
+      "id": "shopee:23898692172:1797694219033",
+      "criadoEm": 1797694219033,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador de Teto com Luz Silencioso Controle Remoto Economica Instalação Fácil LED Bivolt E27*\n🏷️ Oferta nº 15937 · Shopee\n\n💰 De ~R$ 115,54~ por *R$ 57,77* (-50%)\n⭐ 4,8 · 26,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUpEfcVRY\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdwy-mbw84yf3pvcl00",
+      "link": "https://s.shopee.com.br/8fUpEfcVRY"
+    },
+    {
+      "id": "shopee:23498780349:1797694222565",
+      "criadoEm": 1797694222565,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador 100w de Teto Silencioso Potente LED 3 Cores Bulbo 12w Controle Bivolt 6 Pás BF BQ NW 3 Velocidades Dimerizado*\n🏷️ Oferta nº 15938 · Shopee\n\n💰 De ~R$ 125,97~ por *R$ 42,83* (-66%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 11,8 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9V3wECZKkf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820li-mw8orq16a5fn5c",
+      "link": "https://s.shopee.com.br/9V3wECZKkf"
+    },
+    {
+      "id": "shopee:23298776429:1797694225869",
+      "criadoEm": 1797694225869,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador 100w Turbo de Teto Silencioso Oval 6 Pás LED 3 Cores E27 Controle Função Timing Bivolt*\n🏷️ Oferta nº 15939 · Shopee\n\n💰 De ~R$ 89,23~ por *R$ 42,83* (-52%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 7,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7fcI2pgJTW\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825ay-mv7wpzz38s918f",
+      "link": "https://s.shopee.com.br/7fcI2pgJTW"
+    },
+    {
+      "id": "shopee:19113537114:1797694229185",
+      "criadoEm": 1797694229185,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Fadvan W cílios 3D ventiladores de volume premade extensão de cílios fornece cílio naturais de vison*\n🏷️ Oferta nº 15940 · Shopee\n\n💰 De ~R$ 74,96~ por *R$ 17,99* (-76%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 2,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/50bWrvqStG\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/cn-11134207-820l4-mwi6mprp9rf10a",
+      "link": "https://s.shopee.com.br/50bWrvqStG"
+    },
+    {
+      "id": "shopee:58219224104:1797694232512",
+      "criadoEm": 1797694232512,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador De Teto Com Luz LED 6 Hélices 42cm 60W Bivolt Com Controle Remoto 3 Tipos De Luz Para Quarto Sala Casa*\n🏷️ Oferta nº 15941 · Shopee\n\n💰 De ~R$ 103,73~ por *R$ 52,90* (-49%)\n⭐ 4,8 · 2,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5VXnSqoYsH\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825a9-mtp15a4x14w2cf",
+      "link": "https://s.shopee.com.br/5VXnSqoYsH"
+    },
+    {
+      "id": "shopee:49912454334:1797694235850",
+      "criadoEm": 1797694235850,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Maria 5D Wm Curl Cílios Fácil Ventilador Extensões De Atacado Volume Pré-Fabricado Estilo W Natural Macio*\n🏷️ Oferta nº 15942 · Shopee\n\n💰 De ~R$ 34,24~ por *R$ 23,97* (-30%)\n⭐ 4,7 · 13,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9fNMQVYhPi\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/cn-11134207-820l4-mpj7tsq5r0gb60",
+      "link": "https://s.shopee.com.br/9fNMQVYhPi"
+    },
+    {
+      "id": "shopee:58206129432:1797694239169",
+      "criadoEm": 1797694239169,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Luminária 80W 52CM 42CM 60W Ventilador De Teto 6 Hélices Luz Ajustável Controle Remoto Silencioso E Econômico*\n🏷️ Oferta nº 15943 · Shopee\n\n💰 De ~R$ 118,81~ por *R$ 49,90* (-58%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 4,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/70MbFbiqpS\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-8262k-mld2gm8ly4gf84",
+      "link": "https://s.shopee.com.br/70MbFbiqpS"
+    },
+    {
+      "id": "shopee:23793592187:1797697640894",
+      "criadoEm": 1797697640894,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Sanitário Higiênico Canino Pet Educador Xixi Sim Tapete Higiênico Cachorro Grande Banheiro*\n🏷️ Oferta nº 15954 · Shopee\n\n💰 De ~R$ 39,36~ por *R$ 15,35* (-61%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 894 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8Krv8IM3fp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mjqymtyu5p1ia4",
+      "link": "https://s.shopee.com.br/8Krv8IM3fp"
+    },
+    {
+      "id": "shopee:19699210101:1797697643914",
+      "criadoEm": 1797697643914,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Tapete Higiênico para Cães 80x60cm 50 ou 100 Unidades Pads Prime*\n🏷️ Oferta nº 15955 · Shopee\n\n💰 De ~R$ 100,87~ por *R$ 69,60* (-31%)\n⭐ 4,9 · 2,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9V3sWRHcIw\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l9-munml6491n2828",
+      "link": "https://s.shopee.com.br/9V3sWRHcIw"
+    },
+    {
+      "id": "shopee:40010431318:1797699330110",
+      "criadoEm": 1797699330110,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto De 4 Peças De Relógios Femininos Modernos Com Mostrador Pequeno-Relógio De Pulso Analógico Simples De Quartzo P*\n🏷️ Oferta nº 15956 · Shopee\n\n💰 De ~R$ 45,43~ por *R$ 18,17* (-60%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 397 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9fNJIS6VLB\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134301-7rd5o-m7q4ibl8ocus59",
+      "link": "https://s.shopee.com.br/9fNJIS6VLB"
+    },
+    {
+      "id": "shopee:42661612144:1797699333622",
+      "criadoEm": 1797699333622,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Elegante Sereia Pulseira Feminina Relógios Strass Banda De Quartzo Para Senhoras Meninas*\n🏷️ Oferta nº 15957 · Shopee\n\n💰 De ~R$ 32,80~ por *R$ 16,40* (-50%)\n⭐ 4,8 · 276 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7fcEumE7Oz\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134301-7reni-m8q4uuzhkdz4a8",
+      "link": "https://s.shopee.com.br/7fcEumE7Oz"
+    },
+    {
+      "id": "shopee:58269639745:1797699336931",
+      "criadoEm": 1797699336931,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Kit Feminino 5 Peças Relógio Digital LED Dourado Colar Coração e 3 Pulseiras*\n🏷️ Oferta nº 15958 · Shopee\n\n💰 De ~R$ 34,36~ por *R$ 21,99* (-36%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/LpeBIg2Gz\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825a1-mtu12em16xhfc7",
+      "link": "https://s.shopee.com.br/LpeBIg2Gz"
+    },
+    {
+      "id": "shopee:42279072333:1797699340257",
+      "criadoEm": 1797699340257,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Relógio Feminino Oval Formato Cobra Pulseira Flexível Dourado Relógio Gota Com Pedras Luxo*\n🏷️ Oferta nº 15959 · Shopee\n\n💰 De ~R$ 89,42~ por *R$ 16,99* (-81%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/20xsAMZgtP\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820me-mlgl640dfksm6f",
+      "link": "https://s.shopee.com.br/20xsAMZgtP"
+    },
+    {
+      "id": "shopee:48807589996:1797699343569",
+      "criadoEm": 1797699343569,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Relógio Feminino Cobra Pulseira Flexível Articulada Mais Colar e Brincos c Cristais Relógio serpente*\n🏷️ Oferta nº 15960 · Shopee\n\n💰 De ~R$ 99,96~ por *R$ 25,99* (-74%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 796 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnR81JpRa\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lv-mm68fkam3w9337",
+      "link": "https://s.shopee.com.br/6AnR81JpRa"
+    },
+    {
+      "id": "shopee:58210003056:1797699346891",
+      "criadoEm": 1797699346891,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Relógio Feminino Prova D´agua de Quartzo Pulseira Elástica Analógico Pulseira em Aço Bracelete de Mola Relógio de Metal*\n🏷️ Oferta nº 15961 · Shopee\n\n💰 De ~R$ 99,95~ por *R$ 19,99* (-80%)\n⭐ 4,8 · 1,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/W94NbfOw0\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-820mh-mnributtlwcme6",
+      "link": "https://s.shopee.com.br/W94NbfOw0"
+    },
+    {
+      "id": "shopee:22794313978:1797699350204",
+      "criadoEm": 1797699350204,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Relógio de Quartzo Liga Quatro Folhas de Quatro Folhas de Quartzo Pulseira de Moda Pulseira Esmeralda Senhoras Relógio*\n🏷️ Oferta nº 15962 · Shopee\n\n💰 De ~R$ 29,97~ por *R$ 17,98* (-40%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 804 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6L6rKKJC6b\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mdd3t0h6xvcx79",
+      "link": "https://s.shopee.com.br/6L6rKKJC6b"
+    },
+    {
+      "id": "shopee:54413646243:1797699353508",
+      "criadoEm": 1797699353508,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *2 peças de relógios de moda feminina com pulseira de silicone e bracelete em formato de coração (sem caixa)*\n🏷️ Oferta nº 15963 · Shopee\n\n💰 De ~R$ 29,27~ por *R$ 16,39* (-44%)\n⭐ 4,9 · 759 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/40iwY2S4pb\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134253-8258p-mqe2o5tp7kelac",
+      "link": "https://s.shopee.com.br/40iwY2S4pb"
+    },
+    {
+      "id": "shopee:58204541630:1797699356817",
+      "criadoEm": 1797699356817,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Relogio Smartwatch Feminino Masculino Series 10 Para Android ios Faz Recebe Chamada*\n🏷️ Oferta nº 15563 · Shopee\n\n💰 De ~R$ 204,30~ por *R$ 46,99* (-77%)\n⭐ 4,8 · 940 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AKd0GfFLDL\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mk9cs8cko8ap5e",
+      "link": "https://s.shopee.com.br/AKd0GfFLDL"
+    },
+    {
+      "id": "shopee:20299850354:1797701104162",
+      "criadoEm": 1797701104162,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Roupa de Inverno com Capuz para Cachorro Pet Quente Soft Frio Pequeno-Grande ShihTzu Golden Pinscher*\n🏷️ Oferta nº 15965 · Shopee\n\n💰 De ~R$ 52,97~ por *R$ 19,60* (-63%)\n📉 Menor preço em 28 dias\n⭐ 4,8 · 214 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7pviN2bfvW\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-mczgakoqoni94e",
+      "link": "https://s.shopee.com.br/7pviN2bfvW"
+    },
+    {
+      "id": "shopee:42653449620:1797701107190",
+      "criadoEm": 1797701107190,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Capas Para Orelhas De Cachorro , Protetor De Orelha Calmante Cães Antirruído Com Redução De Ruído , Protetores Ajus*\n🏷️ Oferta nº 15966 · Shopee\n\n💰 De ~R$ 73,06~ por *R$ 37,99* (-48%)\n📉 Menor preço em 28 dias\n⭐ 4,8 · 441 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnUNyi1J2\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/cn-11134211-820l4-mwl6o0dvo4jlb4",
+      "link": "https://s.shopee.com.br/6AnUNyi1J2"
+    },
+    {
+      "id": "shopee:54517076420:1797701110203",
+      "criadoEm": 1797701110203,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Roupa Papai Noel Cachorro Macho Natal Pet com Cinto e Pelúcia Pequeno Grande*\n🏷️ Oferta nº 15967 · Shopee\n\n💰 De ~R$ 89,98~ por *R$ 36,89* (-59%)\n⭐ 4,9 · 633 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4qI6nWn60e\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825aa-msjueuj3n9qaa8",
+      "link": "https://s.shopee.com.br/4qI6nWn60e"
+    },
+    {
+      "id": "shopee:24133201658:1797701113216",
+      "criadoEm": 1797701113216,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *2025 Primavera/Verão Novo Vestido Floral De Princesa Para Cachorro Pequeno , Adequado Pelúcia E Gatos , Saia Adorável An*\n🏷️ Oferta nº 15968 · Shopee\n\n💰 De ~R$ 31,57~ por *R$ 15,47* (-51%)\n⭐ 4,9 · 427 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/20xvQJxskr\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rcd7-ltwa2k2u8kmp2f",
+      "link": "https://s.shopee.com.br/20xvQJxskr"
+    },
+    {
+      "id": "shopee:27741303959:1797701116233",
+      "criadoEm": 1797701116233,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *10 Unidades/Pacote Filhote De Cachorro BB Clipe Onda Ponto Osso Grampo De Cabelo Nariz Ponte Maltês Yorkshire Terrier Cã*\n🏷️ Oferta nº 15969 · Shopee\n\n💰 De ~R$ 20,83~ por *R$ 15,00* (-28%)\n📉 Menor preço em 28 dias\n⭐ 4,9 · 298 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/50bWzpmSfj\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-824h8-mefjhn2yj66885",
+      "link": "https://s.shopee.com.br/50bWzpmSfj"
+    },
+    {
+      "id": "shopee:46667324396:1797701119249",
+      "criadoEm": 1797701119249,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Roupa Pós Cirúrgica Para Cachorro E Gato Pet Com Zíper Castração Body Protetor*\n🏷️ Oferta nº 15970 · Shopee\n\n💰 De ~R$ 27,00~ por *R$ 18,90* (-30%)\n📉 Menor preço em 28 dias\n⭐ 4,8 · 169 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5qAdzMjHz4\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l7-mso6z38yg8at1f",
+      "link": "https://s.shopee.com.br/5qAdzMjHz4"
+    },
+    {
+      "id": "shopee:41109136625:1797701122261",
+      "criadoEm": 1797701122261,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido de Malha para Cachorro de Verão Saia Fantasia de Aniversário de Casamento Suprimentos F8XG*\n🏷️ Oferta nº 15971 · Shopee\n\n💰 De ~R$ 34,10~ por *R$ 20,12* (-41%)\n📉 Menor preço em 28 dias\n⭐ 4,9 · 219 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5LENORlBzx\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdyj-mcdnfz9p51814d",
+      "link": "https://s.shopee.com.br/5LENORlBzx"
+    },
+    {
+      "id": "shopee:58262819338:1797704390811",
+      "criadoEm": 1797704390811,
+      "loja": "shopee",
+      "categoria": "pet",
+      "texto": "🔥 *Kit 20 Kg Areia Higiênica Sanitária para Gatos MiauCat (5x4kg) Biodegradável Controle de Odores*\n🏷️ Oferta nº 15711 · Shopee\n\n💰 De ~R$ 39,91~ por *R$ 25,94* (-35%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 2,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5AuvJQN35n\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mc-mpn5qk4rovepfa",
+      "link": "https://s.shopee.com.br/5AuvJQN35n"
+    },
+    {
+      "id": "shopee:51318865785:1797704394411",
+      "criadoEm": 1797704394411,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Cama Pet Redonda Sherpa Luxo 50cm Lavável Com Zíper E Refil Para Gatos E Cachorros*\n🏷️ Oferta nº 15973 · Shopee\n\n💰 De ~R$ 43,39~ por *R$ 26,90* (-38%)\n📉 Menor preço em 30 dias\n⭐ 5,0 · 1,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUpQKxAvk\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820ls-mu11fo5eqcjl03",
+      "link": "https://s.shopee.com.br/8fUpQKxAvk"
+    },
+    {
+      "id": "shopee:52115007524:1797704397423",
+      "criadoEm": 1797704397423,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Ração Úmida Gatos Castrados Salmão Frango GranPlus 18 Sachês*\n🏷️ Oferta nº 15974 · Shopee\n\n💰 De ~R$ 80,32~ por *R$ 42,57* (-47%)\n⭐ 5,0 · 3,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9pgkrzjHhq\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lb-mrgbnogn02knc2",
+      "link": "https://s.shopee.com.br/9pgkrzjHhq"
+    },
+    {
+      "id": "shopee:18598161767:1797704400435",
+      "criadoEm": 1797704400435,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Coleira Guia Retrátil 3/5 Metros Pets Cachorro Cães Gatos Resistente Com Trava Até 11.33kg*\n🏷️ Oferta nº 15975 · Shopee\n\n💰 De ~R$ 28,17~ por *R$ 16,90* (-40%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 1,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJbGbQPvB\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m9qxx0p1ifpe76",
+      "link": "https://s.shopee.com.br/AAJbGbQPvB"
+    },
+    {
+      "id": "shopee:22998482488:1797704403448",
+      "criadoEm": 1797704403448,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit 15 Unidades de Sachês Friskies Original para Gatos Adultos Ração Úmida 85g - Escolha o Sabor*\n🏷️ Oferta nº 15976 · Shopee\n\n💰 De ~R$ 76,61~ por *R$ 42,90* (-44%)\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9fNKfgjv2p\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lx-mtzp049rfh8j75",
+      "link": "https://s.shopee.com.br/9fNKfgjv2p"
+    },
+    {
+      "id": "shopee:29392573808:1797704406460",
+      "criadoEm": 1797704406460,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Whiskas Sachê 85g – 16 Unid +4 Grátis Leve 20*\n🏷️ Oferta nº 15483 · Shopee\n\n💰 De ~R$ 78,73~ por *R$ 55,90* (-29%)\n⭐ 5,0 · 9,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4fydGtTpPs\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-81zus-mn30gipk4ni911",
+      "link": "https://s.shopee.com.br/4fydGtTpPs"
+    },
+    {
+      "id": "shopee:19999598253:1797704410042",
+      "criadoEm": 1797704410042,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Tapete Higiênico para Caixa de Areia de Gatos Anti Sujeira Coletor De Areia EVA 70x100 cm - Petliz*\n🏷️ Oferta nº 15977 · Shopee\n\n💰 De ~R$ 49,23~ por *R$ 19,69* (-60%)\n⭐ 4,9 · 2,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2VuA8WXCV1\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mgf5deizhcefd3",
+      "link": "https://s.shopee.com.br/2VuA8WXCV1"
+    },
+    {
+      "id": "convite:2026-12-19:2",
+      "criadoEm": 1797700020000,
+      "loja": "convite",
+      "texto": "Boa tarde! ⏳ Oferta boa acaba rápido, e no canal ela chega na hora.\nSem grupo, sem conversa e sem mostrar o seu número.\n\n👇 Entre e fique na frente:\n✈️ Canal do Telegram: https://t.me/topfera_achadinhos\n\n👥 Prefere grupo? Também tem o grupo do WhatsApp, com as mesmas ofertas: https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw\n\nPrefere ver só pet? O grupo de pet tem só promoção de pet:\n🐶 Grupo de Pet: https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+      "textos": {
+        "canal": "Boa tarde! ⏳ Oferta boa acaba rápido, e no canal ela chega na hora.\nSem grupo, sem conversa e sem mostrar o seu número.\n\n👇 Entre e fique na frente:\n✈️ Canal do Telegram: https://t.me/topfera_achadinhos\n\n👥 Prefere grupo? Também tem o grupo do WhatsApp, com as mesmas ofertas: https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw\n\nPrefere ver só pet? O grupo de pet tem só promoção de pet:\n🐶 Grupo de Pet: https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+        "grupo": "Boa tarde! ⏳ Oferta boa acaba rápido, e no canal ela chega na hora.\nSem grupo, sem conversa e sem mostrar o seu número.\n\n👇 Entre e fique na frente:\n📢 Canal do WhatsApp: https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W\n✈️ Canal do Telegram: https://t.me/topfera_achadinhos\n\nPrefere ver só pet? O grupo de pet tem só promoção de pet:\n🐶 Grupo de Pet: https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3"
+      },
+      "link": ""
+    },
+    {
+      "id": "convite:2026-12-19:3",
+      "criadoEm": 1797705420000,
+      "loja": "convite",
+      "texto": "Boa tarde! ⏪ Passou batido? Veja tudo o que já saiu hoje, sem rolar a conversa.\n\n👇 Veja aqui:\n🌐 https://flavianoct.github.io/achadinhos/bio.html",
+      "textos": {
+        "canal": "Boa tarde! ⏪ Passou batido? Veja tudo o que já saiu hoje, sem rolar a conversa.\n\n👇 Veja aqui:\n🌐 https://flavianoct.github.io/achadinhos/bio.html",
+        "grupo": "Boa tarde! ⏪ Passou batido? Veja tudo o que já saiu hoje, sem rolar a conversa.\n\n👇 Veja aqui:\n🌐 https://flavianoct.github.io/achadinhos/bio.html"
+      },
+      "imagem": "https://flavianoct.github.io/achadinhos/bio-ofertas.png?v=1797705420000",
+      "link": ""
+    }
+  ]
+}
