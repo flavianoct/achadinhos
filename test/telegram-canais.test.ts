@@ -72,3 +72,21 @@ test('canais (robô): sem código de afiliado ou sem canais não coleta; nenhum 
   assert.match((await coletarCanais({ canais: [], afiliados: AFIL }, f)).erro!, /TELEGRAM_CANAIS/);
   assert.match((await coletarCanais({ canais: ['canal_a'], afiliados: AFIL }, f)).erro!, /nenhum canal abriu.*403/);
 });
+
+test('canais (robô): frase de efeito no lugar do nome vale o produto da vitrine se o preço bater, com o nome oficial do ML', async () => {
+  const pagina = msg(9, '2026-12-19T11:50:00+00:00', '2 LITROS PRA FACILITAR A LAVAGEM!<br/>Por R$ 59,59<br/><a href="https://meli.la/pulv99">https://meli.la/pulv99</a>');
+  const vitrine = (preco: string) => `<meta property="og:title" content="Pulverizador de Espuma Elétrico 2L USB-C - R$ ${preco}"/><script>{"url":"www.mercadolivre.com.br\\u002Fpulverizador-de-espuma-eletrico-2l-usb-c\\u002Fp\\u002FMLB82389361"}</script>`;
+  const rede = (preco: string) => (async (url: string) => {
+    const u = String(url);
+    if (u.startsWith('https://t.me/s/')) return new Response(pagina, { status: 200 });
+    if (u.startsWith('https://meli.la/pulv99')) return new Response('', { status: 301, headers: { location: 'https://www.mercadolivre.com.br/social/outro?ref=x' } });
+    if (u.includes('/social/outro')) return new Response(vitrine(preco), { status: 200 });
+    return new Response('', { status: 404 });
+  }) as unknown as typeof fetch;
+  const r = await coletarCanais({ canais: ['ofertas_teste'], afiliados: AFIL, agora: AGORA, intervaloMs: 0 }, rede('59,59'));
+  assert.equal(r.ofertas.length, 1);
+  assert.equal(r.ofertas[0]!.titulo, 'Pulverizador de Espuma Elétrico 2L USB-C');
+  assert.equal(r.ofertas[0]!.idProduto, 'MLB82389361');
+  const longe = await coletarCanais({ canais: ['ofertas_teste'], afiliados: AFIL, agora: AGORA, intervaloMs: 0 }, rede('99,90'));
+  assert.equal(longe.ofertas.length, 0, 'preço muito diferente: não confia');
+});

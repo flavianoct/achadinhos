@@ -122,7 +122,7 @@ export async function coletarEspelho(opcoes: OpcoesEspelho, fetchFn: Fetch = fet
  */
 export async function identificarItens(
   itens: ItemEspelho[],
-  opcoes: Pick<OpcoesEspelho, 'afiliados' | 'maximo' | 'idadeMaximaMin' | 'intervaloMs' | 'agora'>,
+  opcoes: Pick<OpcoesEspelho, 'afiliados' | 'maximo' | 'idadeMaximaMin' | 'intervaloMs' | 'agora'> & { tituloLivre?: boolean },
   r: ColetaEspelho,
   fetchFn: Fetch = fetch,
 ): Promise<ColetaEspelho> {
@@ -144,15 +144,20 @@ export async function identificarItens(
       // O link de quem divulgou leva à vitrine dele (/social/...): lê qual é o produto em destaque e o preço atual.
       if (final && new URL(final).pathname.startsWith('/social/')) {
         const v = await fetchFn(final, { headers: CABECALHOS, redirect: 'follow', signal: AbortSignal.timeout(15_000) });
-        const p = v.ok ? produtoDaVitrineML(await v.text(), item.titulo) : undefined;
-        produto = p && mesmoProduto(item.titulo, p.titulo) ? p.url : undefined;
+        const html = v.ok ? await v.text() : '';
+        // Canal que abre com frase de efeito ("2 LITROS PRA FACILITAR A LAVAGEM!") em vez do nome: vale o produto que o próprio
+        // link destaca na vitrine (og:title), desde que o preço bata de perto com o da mensagem.
+        const p = html ? (produtoDaVitrineML(html, item.titulo) ?? (opcoes.tituloLivre ? produtoDaVitrineML(html) : undefined)) : undefined;
+        const precoBate = !!p?.preco && Math.abs(p.preco - item.preco) / p.preco <= 0.15;
+        produto = p && (mesmoProduto(item.titulo, p.titulo) || (opcoes.tituloLivre && precoBate)) ? p.url : undefined;
         precoNaLoja = p?.preco;
         tituloML = p?.titulo;
       }
     } catch {
       produto = undefined;
     }
-    const oferta = produto ? converterItemEspelho(item, produto, opcoes.afiliados, precoNaLoja) : undefined;
+    // O nome oficial do ML é mais limpo que o da mensagem (sem enfeite nem frase de efeito).
+    const oferta = produto ? converterItemEspelho(tituloML ? { ...item, titulo: tituloML } : item, produto, opcoes.afiliados, precoNaLoja) : undefined;
     r.conferencia.push({ mensagem: item.titulo, ml: tituloML, link: oferta?.link });
     if (!oferta) {
       r.semProduto++;

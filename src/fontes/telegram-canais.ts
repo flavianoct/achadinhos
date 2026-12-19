@@ -128,7 +128,7 @@ export async function coletarCanais(opcoes: OpcoesCanais, fetchFn: Fetch = fetch
     r.erro = `nenhum canal abriu: ${r.porCanal.map((c) => `${c.canal} (${c.erro})`).join('; ')}`;
     return r;
   }
-  await identificarItens([...todos.values()], opcoes, r, fetchFn);
+  await identificarItens([...todos.values()], { ...opcoes, tituloLivre: true }, r, fetchFn);
   return r;
 }
 
