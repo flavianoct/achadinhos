@@ -25,6 +25,23 @@ export const desescaparHtml = (t: string) =>
     return ENTIDADES[e.toLowerCase()] ?? m;
   });
 
+/**
+ * O preço "de" (riscado) do produto destacado na vitrine /social/ do ML. A vitrine lista vários cartões; o primeiro preço anterior
+ * ("previous_price") e o primeiro "discount_pct" depois dele são do produto do link. Só vale se os três números conversam:
+ * o desconto calculado com o preço atual bate (até 4 pontos) com o que o ML mostra. Senão, undefined (melhor sem "de" que com "de" errado).
+ */
+export function precoAnteriorDaVitrine(html: string, precoAtual: number | undefined): number | undefined {
+  if (!precoAtual || !(precoAtual > 0)) return undefined;
+  const m = /"previous_price"\s*:\s*\{\s*"value"\s*:\s*([\d.]+)/.exec(html);
+  if (!m) return undefined;
+  const anterior = Number(m[1]);
+  if (!Number.isFinite(anterior) || anterior <= precoAtual) return undefined;
+  const pct = /"discount_pct"\s*:\s*(\d+)/.exec(html.slice(m.index, m.index + 4000));
+  if (!pct) return undefined;
+  const calculado = (1 - precoAtual / anterior) * 100;
+  return Math.abs(calculado - Number(pct[1])) <= 4 ? anterior : undefined;
+}
+
 /** Um item como o enviador o publica. */
 export interface ItemEspelho {
   id: string;
@@ -148,6 +165,7 @@ export async function identificarItens(
     let produto: string | undefined;
     let precoNaLoja: number | undefined;
     let tituloML: string | undefined;
+    let precoAnterior: number | undefined;
     try {
       const final = await expandirLink(item.link, fetchFn);
       produto = final;
@@ -162,12 +180,15 @@ export async function identificarItens(
         produto = p && (mesmoProduto(item.titulo, p.titulo) || (opcoes.tituloLivre && precoBate)) ? p.url : undefined;
         precoNaLoja = p?.preco;
         tituloML = p?.titulo ? desescaparHtml(p.titulo) : undefined;
+        // Muitos canais só dão o "por": o "de" vem da própria vitrine do ML (sem ele o filtro corta por falta de desconto).
+        if (produto && !item.precoOriginal) precoAnterior = precoAnteriorDaVitrine(html, p?.preco);
       }
     } catch {
       produto = undefined;
     }
     // O nome oficial do ML é mais limpo que o da mensagem (sem enfeite nem frase de efeito).
-    const oferta = produto ? converterItemEspelho(tituloML ? { ...item, titulo: tituloML } : item, produto, opcoes.afiliados, precoNaLoja) : undefined;
+    const ajustado = { ...item, ...(tituloML ? { titulo: tituloML } : {}), ...(precoAnterior ? { precoOriginal: precoAnterior } : {}) };
+    const oferta = produto ? converterItemEspelho(ajustado, produto, opcoes.afiliados, precoNaLoja) : undefined;
     r.conferencia.push({ mensagem: item.titulo, ml: tituloML, link: oferta?.link });
     if (!oferta) {
       r.semProduto++;

@@ -111,3 +111,28 @@ test('canais: nome do ML sem entidades HTML', async () => {
   const { desescaparHtml } = await import('../src/fontes/espelho.ts');
   assert.equal(desescaparHtml('Monitor 27&quot; Aoc 21.5&#x27;&#x27; Preto &amp; Branco'), `Monitor 27" Aoc 21.5'' Preto & Branco`);
 });
+
+test('canais: preço "de" vem da vitrine do ML quando os números conversam', async () => {
+  const { precoAnteriorDaVitrine } = await import('../src/fontes/espelho.ts');
+  const html = '{"price":{"previous_price":{"value":599,"currency":"BRL"},"current_price":{"value":389.9}},"discount_label":{"text":"34% OFF"},"discount_pct":34} {"previous_price":{"value":100}}';
+  assert.equal(precoAnteriorDaVitrine(html, 389.9), 599);
+  assert.equal(precoAnteriorDaVitrine(html, 250), undefined, 'desconto calculado (58%) não bate com 34%');
+  assert.equal(precoAnteriorDaVitrine(html, undefined), undefined);
+  assert.equal(precoAnteriorDaVitrine('{"discount_pct":34}', 389.9), undefined);
+});
+
+test('canais (robô): oferta só com "por" ganha o "de" da vitrine', async () => {
+  const pagina = msg(7, '2026-12-19T11:50:00+00:00', 'Fogão Cooktop gás Braslar 5 bocas Bivolt<br/>Por 389,90 no pix<br/><a href="https://meli.la/1q8SE4z">https://meli.la/1q8SE4z</a>');
+  const vitrine = '<meta property="og:title" content="Fogão Cooktop Braslar 5 Bocas Bivolt - R$ 389,90"/><script>{"url":"www.mercadolivre.com.br\\u002Ffogao-cooktop-braslar-5-bocas-bivolt\\u002Fp\\u002FMLB23456789","price":{"previous_price":{"value":599}},"discount_pct":34}</script>';
+  const rede = (async (url: string) => {
+    const u = String(url);
+    if (u.startsWith('https://t.me/s/')) return new Response(pagina, { status: 200 });
+    if (u.startsWith('https://meli.la/1q8SE4z')) return new Response('', { status: 301, headers: { location: 'https://www.mercadolivre.com.br/social/outro?ref=x' } });
+    if (u.includes('/social/outro')) return new Response(vitrine, { status: 200 });
+    return new Response('', { status: 404 });
+  }) as unknown as typeof fetch;
+  const r = await coletarCanais({ canais: ['ofertas_teste'], afiliados: AFIL, agora: AGORA, intervaloMs: 0 }, rede);
+  assert.equal(r.ofertas.length, 1);
+  assert.equal(r.ofertas[0]!.precoOriginal, 599);
+  assert.equal(r.ofertas[0]!.desconto, 35);
+});
