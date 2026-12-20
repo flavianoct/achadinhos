@@ -54,7 +54,7 @@ test('promobit: a oferta sai com o SEU código de afiliado, foto e preço do Pro
   const o = converterOfertaPromobit(oferta(7) as any, 'https://produto.mercadolivre.com.br/MLB-123456-x-_JM?matt_word=promobit&matt_tool=111', { mercadolivre: { mattWord: 'eu', mattTool: '42' } });
   assert.deepEqual(o, {
     loja: 'mercadolivre', idProduto: 'MLB123456', titulo: 'Produto 7', preco: 100, precoOriginal: 200, desconto: 50,
-    imagem: 'https://i.promobit.com.br/7.png', link: 'https://produto.mercadolivre.com.br/MLB-123456-x-_JM?matt_word=eu&matt_tool=42', nomeLoja: 'Mercado Livre',
+    imagem: 'https://i.promobit.com.br/7.png', link: 'https://produto.mercadolivre.com.br/MLB-123456?matt_word=eu&matt_tool=42', nomeLoja: 'Mercado Livre',
   });
   // Amazon sem tag (desligada) não vira oferta.
   assert.equal(converterOfertaPromobit(oferta(8) as any, 'https://www.amazon.com.br/dp/B0ABCDEFGH', { mercadolivre: { mattWord: 'eu', mattTool: '42' } }), undefined);
@@ -76,8 +76,8 @@ test('promobit: coleta completa; oferta sem link do produto fica de fora; nunca 
   }) as typeof fetch;
   const r = await coletarPromobit({ afiliados: { mercadolivre: { mattWord: 'eu', mattTool: '42' } }, intervaloMs: 0 }, falso);
   assert.deepEqual(r.ofertas.map((o) => [o.idProduto, o.link]), [
-    ['MLB1110000', 'https://produto.mercadolivre.com.br/MLB-1110000-a-_JM?matt_word=eu&matt_tool=42'],
-    ['MLB2220000', 'https://www.mercadolivre.com.br/b/p/MLB2220000?matt_word=eu&matt_tool=42'],
+    ['MLB1110000', 'https://produto.mercadolivre.com.br/MLB-1110000?matt_word=eu&matt_tool=42'],
+    ['MLB2220000', 'https://www.mercadolivre.com.br/p/MLB2220000?matt_word=eu&matt_tool=42'],
   ]);
   assert.equal(r.lidas, 3, 'a oferta da Amazon não entra com a Amazon desligada');
   assert.equal(r.semLink, 1);
@@ -127,7 +127,7 @@ test('promobit: link do Promobit que cai na vitrine dele vira link limpo do prod
   const r = await coletarPromobit({ afiliados: { mercadolivre: { mattWord: 'eu', mattTool: '42' } }, intervaloMs: 0 }, falso);
   assert.equal(r.ofertas.length, 1);
   const o = r.ofertas[0]!;
-  assert.equal(o.link, 'https://www.mercadolivre.com.br/ar-condicionado-portatil-kabum-smart-700/p/MLB80139594?matt_word=eu&matt_tool=42');
+  assert.equal(o.link, 'https://www.mercadolivre.com.br/p/MLB80139594?matt_word=eu&matt_tool=42');
   assert.equal(o.idProduto, 'MLB80139594');
   assert.equal(o.preco, 1869, 'vale o preço atual do ML, não o do Promobit com cupom');
   assert.equal(o.precoOriginal, 2444.43);

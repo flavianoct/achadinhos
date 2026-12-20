@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { extrairAsin, linkAfiliadoAmazon } from '../src/fontes/amazon.ts';
-import { categoriasDoTurno, converterCartaoML, FonteMercadoLivre, linkAfiliadoML } from '../src/fontes/mercadolivre.ts';
+import { categoriasDoTurno, converterCartaoML, encurtarLinkML, FonteMercadoLivre, linkAfiliadoML } from '../src/fontes/mercadolivre.ts';
 import { assinarShopee, cabecalhoShopee, converterItemShopee, FonteShopee } from '../src/fontes/shopee.ts';
 
 function json(corpo: unknown, status = 200): Response {
@@ -77,6 +77,19 @@ test('ml: link de afiliado acrescenta os parâmetros sem perder os que já exist
   );
 });
 
+test('ml: link curto tira o nome do produto do endereço e mantém o código e os parâmetros', () => {
+  assert.equal(
+    linkAfiliadoML('https://www.mercadolivre.com.br/cadeira-de-escritorio-ergonomica-nr17/p/MLB67278068?pdp_filters=item_id:MLB2', 'topfera', '25960771'),
+    'https://www.mercadolivre.com.br/p/MLB67278068?pdp_filters=item_id%3AMLB2&matt_word=topfera&matt_tool=25960771',
+  );
+  assert.equal(encurtarLinkML('https://www.mercadolivre.com.br/kit-2-chinelos-polo/up/MLBU3787539971'), 'https://www.mercadolivre.com.br/up/MLBU3787539971');
+  assert.equal(encurtarLinkML('https://produto.mercadolivre.com.br/MLB-5186467460-kit-4-cuecas-boxer-_JM'), 'https://produto.mercadolivre.com.br/MLB-5186467460');
+  // Já curto ou de outro formato: fica igual.
+  for (const u of ['https://www.mercadolivre.com.br/p/MLB1', 'https://www.mercadolivre.com.br/ofertas', 'https://www.mercadolivre.com.br/social/x?ref=1', 'https://shopee.com.br/a/p/MLB123456']) {
+    assert.equal(encurtarLinkML(u), u);
+  }
+});
+
 const CARTAO_ML = {
   unique_id: 'x',
   metadata: { id: 'MLB2793858589', product_id: 'MLB15345686', url: 'www.mercadolivre.com.br/lavadora-wap/p/MLB15345686', url_fragments: '#polycard_client=offers' },
@@ -116,7 +129,7 @@ test('ml: converte um cartão da página de ofertas (preço, desconto, foto, not
     precoOriginal: 649,
     desconto: 34,
     imagem: 'https://http2.mlstatic.com/D_Q_NP_2X_694471-MLA96077668763_102025-AB.webp',
-    link: 'https://www.mercadolivre.com.br/lavadora-wap/p/MLB15345686?matt_word=w&matt_tool=t',
+    link: 'https://www.mercadolivre.com.br/p/MLB15345686?matt_word=w&matt_tool=t',
     nota: 4.7,
     vendas: 100000,
     nomeLoja: 'WAP',

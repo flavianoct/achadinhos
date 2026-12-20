@@ -7,13 +7,37 @@ const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 
 const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Tira do endereço do produto o nome escrito por extenso (o "slug"), que o Mercado Livre ignora: só o código identifica o produto.
+ *   /cadeira-gamer-xyz/p/MLB123       -> /p/MLB123
+ *   /kit-chinelos/up/MLBU123          -> /up/MLBU123
+ *   produto...com.br/MLB-123-cueca-_JM -> produto...com.br/MLB-123
+ * Os parâmetros (pdp_filters, matt_word...) ficam como estão. Endereço de outro formato volta sem mudança.
+ */
+export function encurtarLinkML(url: string): string {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return url;
+  }
+  if (!/(?:^|\.)mercadolivre\.com\.br$/i.test(u.hostname)) return url;
+  const catalogo = /^\/[^/]+\/(p|up)\/(MLBU?\d{5,})\/?$/i.exec(u.pathname);
+  if (catalogo) u.pathname = `/${catalogo[1]!.toLowerCase()}/${catalogo[2]!.toUpperCase()}`;
+  else if (/^produto\./i.test(u.hostname)) {
+    const anuncio = /^\/(MLB-\d{5,})(?:-[^/]*)?$/i.exec(u.pathname);
+    if (anuncio) u.pathname = `/${anuncio[1]!.toUpperCase()}`;
+  }
+  return u.toString();
+}
+
+/**
  * Coloca os seus parâmetros de afiliado (matt_word e matt_tool) no link do produto.
  * O Mercado Livre não tem API oficial para gerar link de afiliado; esses dois valores
  * vêm de um link gerado por você no painel. Confira no painel se os cliques estão sendo
  * contados antes de confiar neste formato.
  */
 export function linkAfiliadoML(url: string, mattWord: string, mattTool: string): string {
-  const u = new URL(url);
+  const u = new URL(encurtarLinkML(url));
   u.hash = '';
   u.searchParams.set('matt_word', mattWord);
   u.searchParams.set('matt_tool', mattTool);
