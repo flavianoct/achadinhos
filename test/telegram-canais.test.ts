@@ -106,3 +106,8 @@ test('canais: tira convite do canal e regra do cupom, e entende preço sem R$; o
   assert.equal(item('Sofá Retrátil 2 lugares\nPOR 849,91\nhttps://meli.la/1q8SE4z\nhttps://link.amazon/B02lyi1WV'), undefined, 'ML e Amazon na mesma mensagem');
   assert.equal(item('Torradeira Tostapane 800w\nPOR 86,31 em até 3x\nhttps://meli.la/2dCAcQG').preco, 86.31);
 });
+
+test('canais: nome do ML sem entidades HTML', async () => {
+  const { desescaparHtml } = await import('../src/fontes/espelho.ts');
+  assert.equal(desescaparHtml('Monitor 27&quot; Aoc 21.5&#x27;&#x27; Preto &amp; Branco'), `Monitor 27" Aoc 21.5'' Preto & Branco`);
+});

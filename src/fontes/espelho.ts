@@ -14,6 +14,16 @@ type Fetch = typeof fetch;
 const NAVEGADOR = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36';
 const CABECALHOS = { 'user-agent': NAVEGADOR, 'accept-language': 'pt-BR,pt;q=0.9' };
 const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const ENTIDADES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+/** O og:title da vitrine vem com entidades HTML (&quot;, &#x27;, &amp;): volta ao texto normal. */
+export const desescaparHtml = (t: string) =>
+  t.replace(/&(#x[\da-f]+|#\d+|\w+);/gi, (m, e: string) => {
+    if (e[0] === '#') {
+      const n = e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : Number(e.slice(1));
+      return Number.isFinite(n) && n > 0 ? String.fromCodePoint(n) : m;
+    }
+    return ENTIDADES[e.toLowerCase()] ?? m;
+  });
 
 /** Um item como o enviador o publica. */
 export interface ItemEspelho {
@@ -151,7 +161,7 @@ export async function identificarItens(
         const precoBate = !!p?.preco && Math.abs(p.preco - item.preco) / p.preco <= 0.15;
         produto = p && (mesmoProduto(item.titulo, p.titulo) || (opcoes.tituloLivre && precoBate)) ? p.url : undefined;
         precoNaLoja = p?.preco;
-        tituloML = p?.titulo;
+        tituloML = p?.titulo ? desescaparHtml(p.titulo) : undefined;
       }
     } catch {
       produto = undefined;
