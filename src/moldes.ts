@@ -78,6 +78,7 @@ export const CORES_DO_NICHO: Record<string, string> = {
   pet: '#EA580C',
   bebe: '#0EA5E9',
   ferramentas: '#D97706',
+  impressao3d: '#0891B2',
   geral: '#E10600',
 };
 

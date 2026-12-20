@@ -262,13 +262,16 @@ test('nichos: nicho com canal ou grupo próprio ganha mínimo diário, e o míni
 
 test('buscas: todos os nichos entram no rodízio da Shopee, e os nichos com grupo próprio ganham uma busca extra por rodada', async () => {
   const { BUSCAS_POR_NICHO, BUSCAS_PADRAO, buscasIntercaladas, planoDeBuscas } = await import('../src/fontes/shopee.ts');
-  assert.deepEqual(Object.keys(BUSCAS_POR_NICHO).sort(), ['bebe', 'beleza', 'casa', 'esporte', 'ferramentas', 'games', 'moda', 'pet', 'tech']);
+  assert.deepEqual(Object.keys(BUSCAS_POR_NICHO).sort(), ['bebe', 'beleza', 'casa', 'esporte', 'ferramentas', 'games', 'impressao3d', 'moda', 'pet', 'tech']);
   assert.deepEqual(buscasIntercaladas(), BUSCAS_PADRAO);
   assert.equal(new Set(BUSCAS_PADRAO).size, BUSCAS_PADRAO.length, 'sem busca repetida');
   // Num ciclo inteiro do rodízio, cada nicho é lido.
   const vistas = new Set<string>();
   for (let turno = 0; turno < Math.ceil(BUSCAS_PADRAO.length / 2); turno++) for (const b of planoDeBuscas([], 2, [], 0, turno)) vistas.add(b);
-  for (const [nicho, termos] of Object.entries(BUSCAS_POR_NICHO)) assert.ok(termos.some((t) => vistas.has(t)), `o nicho ${nicho} é lido no ciclo`);
+  for (const [nicho, termos] of Object.entries(BUSCAS_POR_NICHO)) {
+    if (nicho === 'impressao3d') assert.ok(!termos.some((t) => vistas.has(t)), 'impressão 3D fica fora do rodízio geral (só com grupo próprio)');
+    else assert.ok(termos.some((t) => vistas.has(t)), `o nicho ${nicho} é lido no ciclo`);
+  }
   // Com grupo de pets, todo turno traz uma busca de pet, e os termos de pet giram.
   const dePet = new Set(BUSCAS_POR_NICHO.pet);
   const termosDePet = new Set<string>();
@@ -297,6 +300,7 @@ test('mercado livre: as categorias padrão cobrem todos os nichos, inclusive pet
 test('nichos: cada nicho tem categorias na Shopee e no Mercado Livre, sem repetir categoria', async () => {
   const { CATEGORIAS_SHOPEE, CATEGORIAS_ML, NICHOS_DAS_LOJAS, categoriasShopeeDosNichos, categoriasMlDosNichos } = await import('../src/nichos.ts');
   for (const n of NICHOS_DAS_LOJAS) {
+    if (n === 'impressao3d') continue; // só por busca: as lojas não têm categoria própria de impressão 3D
     assert.ok(CATEGORIAS_SHOPEE[n]?.length, `${n}: tem categoria na Shopee`);
     assert.ok(CATEGORIAS_ML[n]?.length, `${n}: tem categoria no Mercado Livre`);
   }
@@ -609,4 +613,31 @@ test('filtro: produto viral (vendendo rápido agora) passa com poucas vendas no 
   // Com FEBRE_VENDAS_POR_DIA=0 o recurso fica desligado.
   const c0 = lerConfig({ ...base, SHOPEE_VENDAS_MINIMAS: '2000', FEBRE_VENDAS_POR_DIA: '0' });
   assert.deepEqual(avaliar(o, banco, c0, AGORA), { aprovada: false, motivo: 'poucas vendas' });
+});
+
+test('impressão 3D: o classificador separa filamento, impressora 3D e peças, sem pegar freio ABS, capinha TPU ou impressora comum', async () => {
+  const casos: Array<[string, string]> = [
+    ['Filamento PLA 1kg 1.75mm Branco Voolt', 'impressao3d'],
+    ['Impressora 3D Bambu Lab A1 Mini Combo AMS', 'impressao3d'],
+    ['Mesa PEI Magnética 235x235 Ender 3', 'impressao3d'],
+    ['Bico Hotend MK8 0.4mm Latão Kit 10', 'impressao3d'],
+    ['Resina UV 1kg Elegoo Lavável em Água', 'impressao3d'],
+    ['Secador de Filamento Sunlu S2', 'impressao3d'],
+    ['Filamento PETG 1kg Creality Hyper', 'impressao3d'],
+    ['Impressora Multifuncional HP Deskjet', 'tech'],
+    ['Capa TPU iPhone 15', 'tech'],
+    ['Mesa de jantar 4 lugares', 'casa'],
+  ];
+  for (const [titulo, nicho] of casos) assert.equal(categorizar(titulo), nicho, titulo);
+  assert.notEqual(categorizar('Pastilha de Freio ABS Gol'), 'impressao3d');
+  const { BUSCAS_POR_NICHO, planoDeBuscas, buscasIntercaladas } = await import('../src/fontes/shopee.ts');
+  for (const t of BUSCAS_POR_NICHO.impressao3d!) assert.equal(categorizar(t), 'impressao3d', `a busca "${t}" traz produto de impressão 3D`);
+  // Com o grupo (WHATSAPP_ROTAS=impressao3d=...), todo turno traz busca do nicho; com NICHOS_ATIVOS=impressao3d, só ele.
+  const de3d = new Set(BUSCAS_POR_NICHO.impressao3d);
+  for (let turno = 0; turno < 6; turno++) assert.ok(planoDeBuscas([], 2, ['impressao3d'], 1, turno).some((b) => de3d.has(b)), `turno ${turno}`);
+  assert.ok(buscasIntercaladas(['impressao3d']).every((b) => de3d.has(b)));
+  const { lerConfig, nichosComDestino } = await import('../src/config.ts');
+  const c = lerConfig({ WHATSAPP_ROTAS: 'pet=https://chat.whatsapp.com/PETPET1234,impressao3d=https://chat.whatsapp.com/IMPRESSAO3D1' });
+  assert.deepEqual(nichosComDestino(c).sort(), ['impressao3d', 'pet']);
+  assert.ok(c.shopee.nichosPrioritarios.includes('impressao3d'));
 });

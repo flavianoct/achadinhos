@@ -123,7 +123,7 @@ export async function gravarPngsDoCarrossel(banco: Banco, config: Config, agora:
 }
 
 /** Como o nicho aparece no título da capa ("5 ACHADOS DE PET"). */
-const NICHO_NA_CAPA: Record<string, string> = { tech: 'TECNOLOGIA', casa: 'CASA', games: 'GAMER', beleza: 'BELEZA', moda: 'MODA', esporte: 'ACADEMIA', pet: 'PET', bebe: 'BEBÊ', ferramentas: 'FERRAMENTAS' };
+const NICHO_NA_CAPA: Record<string, string> = { tech: 'TECNOLOGIA', casa: 'CASA', games: 'GAMER', beleza: 'BELEZA', moda: 'MODA', esporte: 'ACADEMIA', pet: 'PET', bebe: 'BEBÊ', ferramentas: 'FERRAMENTAS', impressao3d: 'IMPRESSÃO 3D' };
 /** Quantos produtos o carrossel de achados mostra, e por quantos dias um nicho espera para voltar. */
 const ITENS_DOS_ACHADOS = 5;
 const DIAS_SEM_REPETIR_NICHO = 3;
