@@ -276,7 +276,7 @@ async function conectar(config = {}) {
 let ganchoDoEspelho = null;
 
 /** O que o menu do Telegram mostra do WhatsApp: se há código de conexão esperando e quando saiu a última mensagem. */
-const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0, enviados: {} };
+const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0, enviados: {}, destinos: [] };
 
 /** O socket que está valendo agora. Muda a cada reconexão, por isso o envio sempre lê daqui (e não guarda o primeiro). */
 const sockAtual = { sock: null, aberto: false };
@@ -309,10 +309,12 @@ async function listar() {
  * Resolve os destinos em códigos (JID), guardando os nichos de cada um: { jid, nichos }. Links de canal viram o código do canal.
  * Destino sem nichos é geral (recebe o que o filtro do geral aceita).
  */
-async function resolverDestinos(sock, config) {
+async function resolverDestinos(sock, config, situacao = []) {
   const prontos = [];
   for (const d of config.destinos ?? []) {
     const nichos = typeof d === 'string' ? undefined : d.nichos;
+    // Situação de cada destino, para o /whatsapp do Telegram e para o aviso ao dono quando um grupo não serve.
+    const anotar = (nome, jid, problema) => situacao.push({ nome, jid, nichos, problema });
     const add = (jid) => {
       const ja = prontos.find((p) => p.jid === jid);
       // O mesmo grupo listado como geral e como de nicho fica geral (recebe mais, não menos).
@@ -336,29 +338,73 @@ async function resolverDestinos(sock, config) {
         const papel = completo.viewer_metadata?.role ?? meta.viewer_metadata?.role ?? 'não informado';
         log(`  dados do canal: campos da conta = ${Object.keys(completo.viewer_metadata ?? {}).join(',') || 'nenhum'}; estado = ${completo.state?.type ?? '?'}`);
         log(`Canal encontrado: ${meta.thread_metadata?.name?.text ?? meta.id} (papel desta conta: ${papel}; seguidores: ${meta.thread_metadata?.subscribers_count ?? '?'})`);
-        if (papel !== 'OWNER' && papel !== 'ADMIN') log('  ATENÇÃO: esta conta não é dona nem administradora do canal. O WhatsApp aceita o envio e não publica. Escaneie o QR com a conta que criou o canal.');
+        const admin = papel === 'OWNER' || papel === 'ADMIN';
+        if (!admin) log('  ATENÇÃO: esta conta não é dona nem administradora do canal. O WhatsApp aceita o envio e não publica. Escaneie o QR com a conta que criou o canal.');
+        anotar(`canal ${meta.thread_metadata?.name?.text ?? meta.id}`, meta.id, admin || papel === 'não informado' ? undefined : 'esta conta não é dona nem admin do canal');
       } catch (e) {
         log(`Não consegui abrir o canal pelo link (${e.message}). Confira o link e se a conta é dona do canal.`);
+        anotar(`canal ${t.codigo}`, undefined, `o link não abriu (${e.message})`);
       }
     } else if (t.tipo === 'grupo-por-link') {
       try {
-        const info = await sock.groupGetInviteInfo(t.codigo);
+        let info = await sock.groupGetInviteInfo(t.codigo);
+        // Link de uma COMUNIDADE: a comunidade em si não recebe mensagens. O lugar onde todos leem é o grupo de avisos dela.
+        if (info.isCommunity) {
+          const avisos = await grupoDeAvisosDaComunidade(sock, info.id);
+          log(`O link é da comunidade "${info.subject ?? info.id}". ${avisos ? `Vou postar no grupo de avisos dela ("${avisos.subject ?? avisos.id}").` : 'Não achei o grupo de avisos dela entre os grupos deste número.'}`);
+          if (!avisos) {
+            anotar(`comunidade ${info.subject ?? info.id}`, undefined, 'o link é de uma comunidade e não achei o grupo de avisos dela');
+            continue;
+          }
+          info = avisos;
+        }
         // Só dá para postar em grupo do qual o número é membro: confere (e avisa o que fazer se não for).
         let membro = true;
+        let detalhes;
         try {
-          await sock.groupMetadata(info.id);
-        } catch {
+          detalhes = await sock.groupMetadata(info.id);
+        } catch (e) {
           membro = false;
+          log(`  conferência do grupo falhou: ${e.message}`);
         }
         log(`Grupo encontrado: ${info.subject ?? info.id} (${info.size ?? '?'} membros; este número ${membro ? 'é membro' : 'NÃO é membro'}).`);
-        if (membro) add(info.id);
-        else log('  ATENÇÃO: o número do enviador não está nesse grupo. Entre no grupo com ele (abra o link de convite no WhatsApp desse número) ou peça a um administrador para adicioná-lo. Enquanto isso, o grupo é pulado.');
+        if (membro) {
+          add(info.id);
+          // Grupo com "só admins enviam" e este número sem ser admin: o WhatsApp recusa o envio.
+          const eu = String(sock.user?.id ?? '').split(':')[0].split('@')[0];
+          const participante = detalhes?.participants?.find((p) => [p.id, p.phoneNumber, p.jid].some((x) => String(x ?? '').split('@')[0] === eu));
+          const naoAdmin = detalhes?.announce === true && participante && !participante.admin;
+          anotar(`grupo ${info.subject ?? info.id}`, info.id, naoAdmin ? 'o grupo está em "só admins enviam" e este número não é admin' : undefined);
+        } else {
+          log('  ATENÇÃO: o número do enviador não está nesse grupo. Entre no grupo com ele (abra o link de convite no WhatsApp desse número) ou peça a um administrador para adicioná-lo. Enquanto isso, o grupo é pulado.');
+          anotar(`grupo ${info.subject ?? info.id}`, undefined, 'não consegui confirmar que este número está no grupo, e o grupo foi pulado');
+        }
       } catch (e) {
         log(`Não consegui abrir o grupo pelo link (${e.message}). Confira se o convite ainda vale.`);
+        anotar(`grupo ${t.codigo}`, undefined, `o link de convite não abriu (${e.message})`);
       }
     } else log(`Destino ignorado (não entendi): ${JSON.stringify(d)}`);
   }
   return prontos;
+}
+
+/** O grupo de avisos de uma comunidade (onde os membros leem), entre os grupos de que este número participa. */
+async function grupoDeAvisosDaComunidade(sock, idDaComunidade) {
+  try {
+    const grupos = Object.values(await sock.groupFetchAllParticipating());
+    return grupos.find((g) => g.linkedParent === idDaComunidade && g.isCommunityAnnounce) ?? grupos.find((g) => g.linkedParent === idDaComunidade);
+  } catch {
+    return undefined;
+  }
+}
+
+/** Avisa o dono no Telegram, no máximo uma vez a cada 6 horas por problema, quando um destino não serve ou recusa o envio. */
+const avisosDeDestino = new Map();
+function avisarProblemaDeDestino(config, chave, texto) {
+  if (Date.now() - (avisosDeDestino.get(chave) ?? 0) < 6 * 3_600_000) return;
+  avisosDeDestino.set(chave, Date.now());
+  log(texto);
+  avisarNoTelegram(config, texto);
 }
 
 /** Filtro do canal geral publicado pelo robô (GERAL_NICHOS e GERAL_SEM_NICHOS). */
@@ -676,8 +722,11 @@ async function rodar() {
   let destinos = [];
   let destinosEm = 0;
   const recarregarDestinos = async () => {
-    const lista = await resolverDestinos(sockAtual.sock ?? sock, { destinos: await destinosCompletos(config) });
+    const situacao = [];
+    const lista = await resolverDestinos(sockAtual.sock ?? sock, { destinos: await destinosCompletos(config) }, situacao);
     if (JSON.stringify(lista) !== JSON.stringify(destinos)) log(`Destinos atuais: ${lista.length}.`);
+    estadoZap.destinos = situacao;
+    for (const s of situacao.filter((x) => x.problema)) avisarProblemaDeDestino(config, `destino:${s.nome}:${s.problema}`, `⚠️ WhatsApp: ${s.nome}${s.nichos ? ` (${s.nichos.join(', ')})` : ''}: ${s.problema}.`);
     destinos = lista;
     destinosEm = Date.now();
   };
@@ -746,6 +795,10 @@ async function rodar() {
           } catch (e) {
             log(`  falhou em ${alvos[i].jid}: ${e.message}`);
             if (ehQuedaDeConexao(e)) queda = true;
+            else {
+              const nome = estadoZap.destinos.find((s) => s.jid === alvos[i].jid)?.nome ?? alvos[i].jid;
+              avisarProblemaDeDestino(config, `envio:${alvos[i].jid}`, `⚠️ WhatsApp: o envio para ${nome} falhou: ${e.message}`);
+            }
           }
         }
         if (algumOk) {

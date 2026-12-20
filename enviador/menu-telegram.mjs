@@ -58,7 +58,11 @@ export function textoDoWhatsapp(zap) {
   const ultima = zap.ultimoEnvioEm ? `Última mensagem enviada às ${hora(zap.ultimoEnvioEm)}.` : 'Ainda sem mensagem enviada desde que o enviador ligou.';
   const convites = convitesEnviadosHoje(zap.enviados, Date.now());
   const linhaConvites = `\n📣 Convites enviados hoje no WhatsApp: ${convites.length}${convites.length ? ` (${convites.map((c) => hora(c.em)).join(', ')})` : ''}.`;
-  if (zap.aberto) return `✅ WhatsApp conectado.\n${ultima}${linhaConvites}`;
+  // Cada grupo e canal: ✅ pronto, ⚠️ com problema (o motivo vem junto). Mostra por que um grupo não está recebendo.
+  const linhasDestinos = (zap.destinos ?? []).length
+    ? `\n\nDestinos:\n${zap.destinos.map((d) => `${d.problema ? '⚠️' : '✅'} ${d.nome}${d.nichos ? ` (${d.nichos.join(', ')})` : ''}${d.problema ? `: ${d.problema}` : ''}`).join('\n')}`
+    : '';
+  if (zap.aberto) return `✅ WhatsApp conectado.\n${ultima}${linhaConvites}${linhasDestinos}`;
   const codigo = zap.codigo && Date.now() - zap.codigoEm < 5 * 60_000 ? `\n\nDigite este código no celular do robô:\nWhatsApp → Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone\n👉 ${zap.codigo}` : '\n\nO código de conexão chega aqui sozinho. Se já passou, toque em 🔄 Atualizar.';
   return `❌ WhatsApp desconectado.\n${ultima}${linhaConvites}${codigo}`;
 }
