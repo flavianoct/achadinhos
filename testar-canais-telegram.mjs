@@ -23,3 +23,13 @@ if (ruins.length) {
   process.exit(1);
 }
 console.log(r.ofertas.length ? `\nOK: ${r.ofertas.length} ofertas do ML com o link de afiliado certo.` : '\nNenhuma oferta pronta com esses canais (veja a lista acima).');
+
+if (process.env.DETALHE) {
+  const { extrairMensagensDoCanal, itensDoCanal } = await import('./src/fontes/telegram-canais.ts');
+  for (const canal of canais) {
+    const html = await (await fetch(`https://t.me/s/${canal}`)).text();
+    const itens = itensDoCanal(extrairMensagensDoCanal(html), canal);
+    console.log(`\n--- ${canal}: itens ---`);
+    for (const i of itens) console.log(`${new Date(i.criadoEm).toISOString()} R$ ${i.preco} ${i.link} | ${i.titulo.slice(0, 60)}`);
+  }
+}

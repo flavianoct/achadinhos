@@ -37,6 +37,7 @@ jobs:
         env:
           CANAIS: ${{ github.event.inputs.canais }}
           IDADE_MIN: ${{ github.event.inputs.idade }}
+          DETALHE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           set -o pipefail
           node --disable-warning=ExperimentalWarning testar-canais-telegram.mjs | tee canais.txt
