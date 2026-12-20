@@ -31,6 +31,26 @@ if (config.shopee.appId) {
   }
 } else console.log('Shopee: sem SHOPEE_APP_ID/SHOPEE_SECRET.');
 
+// Diagnóstico da busca da Shopee: para alguns termos, quantos itens cada ordenação devolve e quantos são mesmo do nicho.
+if (config.shopee.appId && process.env.SHOPEE_ORDENS !== '0') {
+  const fonte = new FonteShopee({ appId: config.shopee.appId, secret: config.shopee.secret });
+  const termos = (BUSCAS_POR_NICHO[nicho] ?? []).slice(0, 6);
+  console.log('\n--- busca da Shopee por ordenação (itens / do nicho) ---');
+  for (const termo of termos) {
+    const partes = [];
+    for (const sort of [1, 2, 5]) {
+      try {
+        const d = await fonte.consultar(`{ productOfferV2(keyword: ${JSON.stringify(termo)}, sortType: ${sort}, page: 1, limit: 50) { nodes { productName } } }`);
+        const nomes = (d?.productOfferV2?.nodes ?? []).map((n) => n.productName ?? '');
+        partes.push(`sort ${sort}: ${nomes.length}/${nomes.filter((t) => categorizar(t) === nicho).length}${nomes[0] ? ` (1º: ${nomes[0].slice(0, 40)})` : ''}`);
+      } catch (e) {
+        partes.push(`sort ${sort}: erro ${e.message.slice(0, 40)}`);
+      }
+    }
+    console.log(`${termo.padEnd(24)} ${partes.join(' | ')}`);
+  }
+}
+
 const canais = await coletarCanais({ canais: canaisDoNicho, afiliados: { mercadolivre: { mattWord: env.ML_MATT_WORD || 'MEU_WORD', mattTool: env.ML_MATT_TOOL || 'MEU_TOOL' } }, maximo: 30, idadeMaximaMin: 24 * 60 });
 console.log(`Canais ${canaisDoNicho.join(', ')}: ${canais.lidos} itens do ML, ${canais.ofertas.length} prontos${canais.erro ? ` | erro: ${canais.erro}` : ''}.`);
 ofertas.push(...canais.ofertas);

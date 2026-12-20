@@ -1,7 +1,7 @@
 name: Testar nicho
 
 # Diagnóstico de um nicho (padrão: impressão 3D): coleta de verdade na Shopee e nos canais do nicho e mostra por que cada oferta
-# passou ou foi barrada pelo filtro. Não grava nada. Com "telegram" marcado, manda uma mensagem de teste para o canal do nicho.
+# passou ou foi barrada pelo filtro. Não grava nada. Com "telegram" marcado (Run workflow), manda uma mensagem de teste para o canal do nicho.
 on:
   pull_request:
     paths:
@@ -45,7 +45,7 @@ jobs:
         env:
           NICHO: ${{ github.event.inputs.nicho || 'impressao3d' }}
           CANAIS: ${{ github.event.inputs.canais || 'bambu_lab_br' }}
-          TESTE_TELEGRAM: ${{ (github.event_name == 'pull_request' || github.event.inputs.telegram == 'true') && '1' || '' }}
+          TESTE_TELEGRAM: ${{ github.event.inputs.telegram == 'true' && '1' || '' }}
           DB: /tmp/copia.db
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
