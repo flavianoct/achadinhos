@@ -43,3 +43,19 @@ if (process.env.DETALHE) {
     if (botoes.length) console.log(`botões: ${botoes.slice(0, 5).join(' ')}`);
   }
 }
+
+if (process.env.VITRINE) {
+  // Diagnóstico: o que a vitrine /social/ do ML traz de preço (para achar o preço "de").
+  const { expandirLink } = await import('./src/fontes/promobit.ts');
+  for (const link of process.env.VITRINE.split(',')) {
+    const final = await expandirLink(link);
+    const html = await (await fetch(final, { headers: { 'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36', 'accept-language': 'pt-BR' } })).text();
+    console.log(`\n=== ${link} -> ${final} (${html.length} bytes)`);
+    const og = /og:title"\s*content="([^"]+)"/.exec(html)?.[1];
+    console.log(`og:title: ${og}`);
+    for (const re of [/"original_price"\s*:\s*[^,}]+/g, /"previous_price"[^}]{0,120}/g, /"price"\s*:\s*\{[^}]{0,200}/g, /"discount[^"]*"\s*:\s*[^,}]{0,60}/g, /andes-money-amount--previous[^>]*aria-label="[^"]+"/g, /aria-label="Antes:[^"]+"/g]) {
+      const ms = [...html.matchAll(re)].map((m) => m[0]).slice(0, 6);
+      console.log(`${re.source.slice(0, 40)}: ${ms.length ? ms.join(' || ') : '-'}`);
+    }
+  }
+}

@@ -14,6 +14,10 @@ on:
         description: 'Canais separados por vírgula (vazio = lista de teste)'
         required: false
         default: ''
+      vitrine:
+        description: 'Diagnóstico: links meli.la para ver os preços da vitrine (vazio = não)'
+        required: false
+        default: ''
       idade:
         description: 'Idade máxima das mensagens em minutos (vazio = 1440, 24h)'
         required: false
@@ -37,6 +41,7 @@ jobs:
         env:
           CANAIS: ${{ github.event.inputs.canais }}
           IDADE_MIN: ${{ github.event.inputs.idade }}
+          VITRINE: ${{ github.event.inputs.vitrine }}
           DETALHE: ${{ github.event_name == 'workflow_dispatch' && '1' || '' }}
         run: |
           set -o pipefail
