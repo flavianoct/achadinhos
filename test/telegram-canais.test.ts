@@ -90,3 +90,19 @@ test('canais (robô): frase de efeito no lugar do nome vale o produto da vitrine
   const longe = await coletarCanais({ canais: ['ofertas_teste'], afiliados: AFIL, agora: AGORA, intervaloMs: 0 }, rede('99,90'));
   assert.equal(longe.ofertas.length, 0, 'preço muito diferente: não confia');
 });
+
+test('canais: tira convite do canal e regra do cupom, e entende preço sem R$; oferta junto com outra loja segue fora', async () => {
+  const { normalizarTextoDoCanal } = await import('../src/fontes/telegram-canais.ts');
+  // @ts-ignore: módulo .mjs puro, sem tipos
+  const { itemDaMensagem } = await import('../enviador/espelho.mjs');
+  const item = (t: string) => itemDaMensagem(normalizarTextoDoCanal(t), { agora: 1 });
+  const kotas = item('BEBER CORRENDO CANSA\n🥤 Copo Térmico Electrolux 560ml\n🔥 DE 111 | POR 57,85 no Pix\n⭐️Anúncio | ML\n🔗  https://meli.la/1q8SE4z\n🔗 Encaminhe pra um amigo:  https://promo.clubekotas.com.br/EntreNoClube');
+  assert.equal(kotas.preco, 57.85);
+  assert.equal(kotas.precoOriginal, 111);
+  assert.equal(kotas.link, 'https://meli.la/1q8SE4z');
+  const bambu = item('#MercadoLivre\nBambu Lab A1 Sem AMS\nPor: R$ 2.449\n(1x no crédito Mercado Pago)\n🏷 Cupom: MELIGARANTEHOJE\n10% OFF acima de R$ 199, máx de R$ 100\n🔗Link do produto:\n https://meli.la/1h7KsTw');
+  assert.equal(bambu.preco, 2449);
+  assert.equal(bambu.titulo, 'Bambu Lab A1 Sem AMS');
+  assert.equal(item('Sofá Retrátil 2 lugares\nPOR 849,91\nhttps://meli.la/1q8SE4z\nhttps://link.amazon/B02lyi1WV'), undefined, 'ML e Amazon na mesma mensagem');
+  assert.equal(item('Torradeira Tostapane 800w\nPOR 86,31 em até 3x\nhttps://meli.la/2dCAcQG').preco, 86.31);
+});

@@ -64,11 +64,42 @@ export function extrairMensagensDoCanal(html: string): MensagemDoCanal[] {
   return msgs;
 }
 
+/** Lojas: link de uma delas junto com o do ML indica mensagem com ofertas de lojas diferentes (fica de fora). */
+const LOJAS = /(?:^|\.)(?:amazon|amzn|shopee|magazineluiza|magalu|aliexpress|kabum|terabyteshop|pichau|casasbahia|americanas|shein|temu|netshoes|centauro|carrefour|onelink)(?:\.|$)/i;
+const ehDoML = (host: string) => /(?:^|\.)(?:meli\.la|mercadolivre\.com(?:\.br)?|mercadolibre\.com)$/i.test(host);
+
+/**
+ * Ajusta o texto do canal ao formato que as regras do espelho entendem, sem afrouxar as regras:
+ * - tira as linhas de convite/divulgação do próprio canal (link que não é de loja: "Encaminhe pra um amigo: promo.canal.com.br/...");
+ * - tira as linhas das regras do cupom ("10% OFF acima de R$ 199, máx de R$ 100"), que traziam um segundo preço e tornavam a mensagem ambígua;
+ * - tira linhas só de hashtag ("#MercadoLivre");
+ * - "POR 849,91" e "DE 111 | POR 57,85" (sem R$, com barra no meio) viram "por R$ 849,91" e "de R$ 111 por R$ 57,85".
+ */
+export function normalizarTextoDoCanal(texto: string): string {
+  const linhas: string[] = [];
+  for (const linha of texto.split('\n')) {
+    const links = linha.match(/https?:\/\/[^\s<>]+/gi) ?? [];
+    const divulgacao = links.length > 0 && links.every((l) => {
+      try {
+        const host = new URL(l).hostname.toLowerCase();
+        return !ehDoML(host) && !LOJAS.test(host);
+      } catch {
+        return false;
+      }
+    });
+    if (divulgacao) continue;
+    if (/%\s*off|acima de\s*R\$|m[aá]x(?:imo)?\.?\s*(?:de\s*)?R\$|limitado a\s*R\$|compras? (?:de|acima)/i.test(linha) && !links.length) continue;
+    if (/^\s*(?:#[\p{L}\d_]+\s*)+$/u.test(linha)) continue;
+    linhas.push(linha.replace(/\s*\|\s*(?=por\b)/i, ' ').replace(/\b(de|por)(\s*:?\s*)(?!R\$)(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{1,2}|\d{2,})(?![\d,.]*\s*(?:x\b|%|vezes|parcelas))/gi, '$1$2R$ $3'));
+  }
+  return linhas.join('\n');
+}
+
 /** Os itens (mesmo formato do espelho) das mensagens que têm UM produto do ML, um preço claro e um título. */
 export function itensDoCanal(msgs: MensagemDoCanal[], canal: string, palavrasBloqueadas: string[] = []): ItemEspelho[] {
   const itens: ItemEspelho[] = [];
   for (const m of msgs) {
-    const item = itemDaMensagem(m.texto, { grupo: canal, agora: m.criadoEm, palavrasBloqueadas }) as ItemEspelho | undefined;
+    const item = itemDaMensagem(normalizarTextoDoCanal(m.texto), { grupo: canal, agora: m.criadoEm, palavrasBloqueadas }) as ItemEspelho | undefined;
     if (item) itens.push({ ...item, ...(m.imagem ? { imagem: m.imagem } : {}) });
   }
   return itens;
