@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { lerComandosDoTelegram } from '../src/comandos.ts';
 import { Banco } from '../src/db.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
-import { ehToqueQueCorrige, ehToqueQueGeraCodigo, ehToqueQueMuda, iniciar, menuPrincipal, respostaDeNavegacao, respostaDeRecebido, respostaDeTexto } from '../enviador/menu-telegram.mjs';
+import { ehToqueQueCorrige, ehToqueQueGeraCodigo, ehToqueQueMuda, iniciar, menuPrincipal, respostaDeNavegacao, respostaDeRecebido, respostaDeTexto, textoDoWhatsapp } from '../enviador/menu-telegram.mjs';
 
 const sexta = new Date('2026-11-06T15:00:00-03:00');
 
@@ -112,4 +112,20 @@ test('menu da VPS: o código de conexão também pede confirmação, e o menu do
   assert.equal(ehToqueQueCorrige('codigo:sim'), false);
   const zap = respostaDeNavegacao('whatsapp', undefined, { aberto: false }).teclado.flat().map((b: any) => b.callback_data);
   assert.ok(zap.includes('corrigir') && zap.includes('codigo'));
+});
+
+test('menu: /whatsapp lista cada grupo e canal com o motivo quando um não está recebendo', () => {
+  const zap = {
+    aberto: true,
+    ultimoEnvioEm: Date.now(),
+    enviados: {},
+    destinos: [
+      { nome: 'grupo Achadinhos', jid: '1@g.us' },
+      { nome: 'grupo Impressão 3D', jid: '2@g.us', nichos: ['impressao3d'], problema: 'o grupo está em "só admins enviam" e este número não é admin' },
+    ],
+  };
+  const texto = textoDoWhatsapp(zap);
+  assert.match(texto, /✅ grupo Achadinhos/);
+  assert.match(texto, /⚠️ grupo Impressão 3D \(impressao3d\): o grupo está em "só admins enviam"/);
+  assert.doesNotMatch(textoDoWhatsapp({ ...zap, destinos: [] }), /Destinos/);
 });
