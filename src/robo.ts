@@ -8,6 +8,7 @@ import { FonteMercadoLivreApi } from './fontes/mercadolivre-api.ts';
 import { FonteShopee, planoDeBuscas } from './fontes/shopee.ts';
 import { FontePromobit } from './fontes/promobit.ts';
 import { FonteEspelho } from './fontes/espelho.ts';
+import { FonteCanaisTelegram } from './fontes/telegram-canais.ts';
 import { convitesDeHoje } from './convite.ts';
 import { escaparHtml } from './mensagem.ts';
 import { carregarCampanhas, chaveDaFase, fasesDevidas, grandesDeHoje, lembretesDoDono, lerDatas, textoDaData, textoDosMelhores, todasAsCampanhas } from './datas.ts';
@@ -70,6 +71,12 @@ function fontesReais(config: Config, banco?: Banco): Fonte[] {
     const repo = process.env.GITHUB_REPOSITORY || 'flavianoct/achadinhos';
     const afiliados = { mercadolivre: config.ml.mattWord && config.ml.mattTool ? { mattWord: config.ml.mattWord, mattTool: config.ml.mattTool } : undefined };
     fontes.push(new FonteEspelho({ url: config.espelho.url || `https://raw.githubusercontent.com/${repo}/espelho/espelho.json`, afiliados, maximo: config.espelho.maximo, idadeMaximaMin: config.espelho.idadeMaximaMin }));
+  }
+  // Fonte extra: canais PÚBLICOS de ofertas do Telegram (página aberta t.me/s/NOME), só ML, com o SEU código. Desligada por padrão.
+  if (config.canaisTelegram.ativo) {
+    const afiliados = { mercadolivre: config.ml.mattWord && config.ml.mattTool ? { mattWord: config.ml.mattWord, mattTool: config.ml.mattTool } : undefined };
+    const ct = config.canaisTelegram;
+    fontes.push(new FonteCanaisTelegram({ canais: ct.canais, afiliados, maximo: ct.maximo, idadeMaximaMin: ct.idadeMaximaMin, palavrasBloqueadas: ct.palavrasBloqueadas }));
   }
   return fontes;
 }

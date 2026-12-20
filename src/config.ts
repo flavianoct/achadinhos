@@ -57,6 +57,8 @@ export interface Config {
   promobit: { ativo: boolean; maximo: number };
   /** Espelho de grupos de WhatsApp (o enviador da VPS publica na branch espelho). Só ML. url vazia = a do próprio repositório. */
   espelho: { ativo: boolean; maximo: number; idadeMaximaMin: number; url: string };
+  /** Canais públicos de ofertas do Telegram (página t.me/s/NOME) como fonte de produtos do ML. Só ML. Desligado por padrão. */
+  canaisTelegram: { ativo: boolean; canais: string[]; maximo: number; idadeMaximaMin: number; palavrasBloqueadas: string[] };
   filtro: {
     /** Tema: só ofertas com uma destas palavras no título são coletadas e postadas (ex.: celular, projetor). Vazio = todos os assuntos. */
     tema: string[];
@@ -475,6 +477,13 @@ function lerConfigBase(env: Env): Config {
       idadeMaximaMin: Math.max(10, numero(env, 'ESPELHO_IDADE_MAXIMA_MIN', 180)),
       url: (env.ESPELHO_URL ?? '').trim(),
     },
+    canaisTelegram: {
+      ativo: ligado(env, 'TELEGRAM_CANAIS_ATIVO', false),
+      canais: lista(env.TELEGRAM_CANAIS),
+      maximo: Math.max(0, numero(env, 'TELEGRAM_CANAIS_MAXIMO', 15)),
+      idadeMaximaMin: Math.max(10, numero(env, 'TELEGRAM_CANAIS_IDADE_MAXIMA_MIN', 180)),
+      palavrasBloqueadas: lista(env.TELEGRAM_CANAIS_BLOQUEAR),
+    },
     filtro: {
       tema: lista(env.TEMA),
       descontoMinimo: numero(env, 'DESCONTO_MINIMO', 25),
@@ -658,11 +667,13 @@ export function problemasDeConfig(c: Config): string[] {
   const p: string[] = [];
   if (!c.telegram.token) p.push('TELEGRAM_BOT_TOKEN está vazio (crie o bot no @BotFather).');
   if (!c.telegram.chatId) p.push('TELEGRAM_CHAT_ID está vazio (ex.: @seucanal).');
-  if (!c.shopee.ativo && !c.ml.ativo && !c.amazon.ativo && !c.promobit.ativo && !c.espelho.ativo) p.push('Nenhuma loja está ativa.');
+  if (!c.shopee.ativo && !c.ml.ativo && !c.amazon.ativo && !c.promobit.ativo && !c.espelho.ativo && !c.canaisTelegram.ativo) p.push('Nenhuma loja está ativa.');
   if (c.shopee.ativo && (!c.shopee.appId || !c.shopee.secret)) {
     p.push('Shopee ativa, mas SHOPEE_APP_ID ou SHOPEE_SECRET estão vazios.');
   }
   if (c.espelho.ativo && (!c.ml.mattWord || !c.ml.mattTool)) p.push('Espelho ativo, mas ML_MATT_WORD ou ML_MATT_TOOL estão vazios (sem eles nenhuma oferta do espelho sai com o seu código).');
+  if (c.canaisTelegram.ativo && (!c.ml.mattWord || !c.ml.mattTool)) p.push('Canais do Telegram ativos, mas ML_MATT_WORD ou ML_MATT_TOOL estão vazios (sem eles nenhuma oferta sai com o seu código).');
+  if (c.canaisTelegram.ativo && !c.canaisTelegram.canais.length) p.push('TELEGRAM_CANAIS_ATIVO=1, mas TELEGRAM_CANAIS está vazio (liste os canais públicos, separados por vírgula).');
   if (c.promobit.ativo && (!c.ml.mattWord || !c.ml.mattTool)) p.push('Promobit ativo, mas ML_MATT_WORD ou ML_MATT_TOOL estão vazios (sem eles nenhuma oferta do ML sai com o seu código).');
   if (c.ml.ativo) {
     if (!c.ml.mattWord || !c.ml.mattTool) p.push('Mercado Livre ativo, mas ML_MATT_WORD ou ML_MATT_TOOL estão vazios (sem eles o link não leva seu código).');
