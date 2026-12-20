@@ -14,6 +14,10 @@ on:
         description: 'Canais separados por vírgula (vazio = lista de teste)'
         required: false
         default: ''
+      idade:
+        description: 'Idade máxima das mensagens em minutos (vazio = 1440, 24h)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -32,6 +36,7 @@ jobs:
       - name: Coletar nos canais
         env:
           CANAIS: ${{ github.event.inputs.canais }}
+          IDADE_MIN: ${{ github.event.inputs.idade }}
         run: |
           set -o pipefail
           node --disable-warning=ExperimentalWarning testar-canais-telegram.mjs | tee canais.txt

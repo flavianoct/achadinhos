@@ -8,8 +8,8 @@ import { coletarCanais } from './src/fontes/telegram-canais.ts';
 const PADRAO = 'cupomorg,cupons_desconto,pelando,gatry,ofertasdodia,promocoesdodia,achadinhosml,achadinhosdomercadolivre';
 const canais = (process.argv[2] || process.env.CANAIS || PADRAO).split(',').map((c) => c.trim()).filter(Boolean);
 const inicio = Date.now();
-const r = await coletarCanais({ canais, afiliados: { mercadolivre: { mattWord: 'MEU_WORD', mattTool: 'MEU_TOOL' } }, maximo: 15, idadeMaximaMin: 24 * 60 });
-console.log(`===== ${canais.length} canais, ${r.lidos} itens do ML recentes (24h), ${r.ofertas.length} prontas, ${r.semProduto} sem produto, ${((Date.now() - inicio) / 1000).toFixed(1)} s${r.erro ? ` | erro: ${r.erro}` : ''}\n`);
+const r = await coletarCanais({ canais, afiliados: { mercadolivre: { mattWord: 'MEU_WORD', mattTool: 'MEU_TOOL' } }, maximo: 15, idadeMaximaMin: Number(process.env.IDADE_MIN || 24 * 60) });
+console.log(`===== ${canais.length} canais, ${r.lidos} itens do ML recentes, ${r.ofertas.length} prontas, ${r.semProduto} sem produto, ${((Date.now() - inicio) / 1000).toFixed(1)} s${r.erro ? ` | erro: ${r.erro}` : ''}\n`);
 for (const c of r.porCanal) console.log(`${c.itens ? '✅' : '  '} ${c.canal.padEnd(28)} ${String(c.mensagens).padStart(3)} mensagens, ${String(c.itens).padStart(3)} com UM produto do ML${c.erro ? ` | ${c.erro}` : ''}`);
 for (const o of r.ofertas) {
   const de = o.precoOriginal ? ` (de R$ ${o.precoOriginal.toFixed(2)}, -${o.desconto}%)` : '';
