@@ -45,6 +45,7 @@ const ASSUNTO_DA_BUSCA: Record<string, string> = {
   bebe: 'bebê e infantil',
   ferramentas: 'ferramentas',
   pet: 'pet',
+  impressao3d: 'impressão 3D',
 };
 
 /** O que o público de cada assunto digita na busca: entra na linha de assunto, para o Instagram saber a quem mostrar. */
@@ -58,6 +59,7 @@ const TERMOS_DA_BUSCA: Record<string, string> = {
   bebe: 'enxoval, maternidade e brinquedos',
   ferramentas: 'ferramentas elétricas, consertos e obra',
   pet: 'cachorro, gato e acessórios pet',
+  impressao3d: 'impressora 3D, filamento e peças',
 };
 
 /**
@@ -81,6 +83,7 @@ const ROTULO_DA_CATEGORIA: Record<string, string> = {
   pet: 'PET',
   bebe: 'BEBÊ E INFANTIL',
   ferramentas: 'FERRAMENTAS',
+  impressao3d: 'IMPRESSÃO 3D',
   geral: 'VARIEDADES',
 };
 
@@ -240,6 +243,7 @@ const PARA_QUEM: Record<string, string[]> = {
   pet: ['Pra quem tem pet e quer o melhor pra ele', 'Pra tutor que faz tudo pelo bichinho'],
   bebe: ['Pra mamãe e papai que querem economizar no enxoval', 'Pra quem tem criança em casa e sabe como o gasto cresce'],
   ferramentas: ['Pra quem gosta de resolver as coisas em casa', 'Pra quem tem uma reforma ou um conserto na lista'],
+  impressao3d: ['Pra quem vive com a impressora 3D ligada', 'Pra maker que sabe quanto o filamento pesa no bolso'],
   geral: ['Pra quem gosta de comprar bem e pagar menos', 'Pra quem não perde achado bom'],
 };
 

@@ -88,11 +88,24 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
   ],
   bebe: ['carrinho de bebê', 'mamadeira', 'kit enxoval bebê', 'babá eletrônica', 'brinquedo educativo'],
   ferramentas: ['furadeira', 'parafusadeira', 'kit ferramentas', 'trena a laser', 'lanterna recarregável'],
+  impressao3d: [
+    'filamento pla', 'impressora 3d', 'filamento petg', 'bico impressora 3d', 'mesa pei', 'resina impressora 3d', 'secador de filamento',
+    'filamento pla silk', 'hotend impressora 3d', 'filamento tpu', 'creality', 'bambu lab', 'filamento abs', 'extrusora impressora 3d',
+    'tubo ptfe impressora 3d', 'caneta 3d', 'filamento pla 1kg', 'elegoo', 'anycubic', 'fep impressora resina',
+  ],
 };
+
+/**
+ * Nichos que só são buscados quando têm grupo ou canal próprio (WHATSAPP_ROTAS ou ROTAS_TELEGRAM) ou estão em NICHOS_ATIVOS.
+ * Ficam fora do rodízio geral, para não encher o canal geral de filamento antes de o grupo existir.
+ */
+export const NICHOS_SO_COM_GRUPO = ['impressao3d'];
 
 /** As buscas dos nichos intercaladas (a 1ª de cada nicho, depois a 2ª de cada...), para o rodízio visitar todos os nichos com a mesma frequência. */
 export function buscasIntercaladas(soNichos: string[] = []): string[] {
-  const nichos = Object.entries(BUSCAS_POR_NICHO).filter(([n]) => !soNichos.length || soNichos.includes(n)).map(([, termos]) => termos);
+  const nichos = Object.entries(BUSCAS_POR_NICHO)
+    .filter(([n]) => (soNichos.length ? soNichos.includes(n) : !NICHOS_SO_COM_GRUPO.includes(n)))
+    .map(([, termos]) => termos);
   if (!nichos.length) return [];
   const maior = Math.max(...nichos.map((n) => n.length));
   const lista: string[] = [];

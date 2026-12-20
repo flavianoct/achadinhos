@@ -420,7 +420,7 @@ const t=new Date(s.atualizadoEm).getTime();
   const gravarPrefs=()=>{try{localStorage.setItem('painel-prefs',JSON.stringify(prefs))}catch(e){}};
   const prefs=lerPrefs();
   const po=document.getElementById('posts');
-  const NOMES={tech:'Tecnologia',casa:'Casa e Cozinha',games:'Games',beleza:'Beleza',moda:'Moda',esporte:'Esporte e Fitness',pet:'Pet',bebe:'Bebê e Infantil',ferramentas:'Ferramentas',geral:'Variedades'};
+  const NOMES={tech:'Tecnologia',casa:'Casa e Cozinha',games:'Games',beleza:'Beleza',moda:'Moda',esporte:'Esporte e Fitness',pet:'Pet',bebe:'Bebê e Infantil',ferramentas:'Ferramentas',impressao3d:'Impressão 3D',geral:'Variedades'};
   const LOJAS={mercadolivre:'Mercado Livre',shopee:'Shopee',amazon:'Amazon'};
   const nomeDe=ch=>{const n=nichos.find(x=>x.chave===ch);return n?n.emoji+' '+n.nome:(NOMES[ch]||ch)};
   const semAcento=x=>String(x).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();

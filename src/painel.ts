@@ -66,7 +66,7 @@ export const CAMPOS: Campo[] = [
   { grupo: 'Ritmo', chave: 'MAX_POSTS_POR_DIA', rotulo: 'Máximo de posts por dia', tipo: 'numero', padrao: '60' },
   { grupo: 'Ritmo', chave: 'POSTS_POR_RODADA', rotulo: 'Posts por rodada (modo nuvem)', tipo: 'numero', padrao: '2' },
 
-  { grupo: 'Nichos e canais', chave: 'ROTAS_TELEGRAM', rotulo: 'Canal do Telegram por nicho', tipo: 'texto', padrao: '', ajuda: 'nicho=canal, separados por vírgula. Ex.: tech=@canaltech,moda=@canalmoda. Nichos: tech, games, moda, casa, esporte, beleza, bebe, pet, ferramentas, geral.' },
+  { grupo: 'Nichos e canais', chave: 'ROTAS_TELEGRAM', rotulo: 'Canal do Telegram por nicho', tipo: 'texto', padrao: '', ajuda: 'nicho=canal, separados por vírgula. Ex.: tech=@canaltech,moda=@canalmoda. Nichos: tech, games, moda, casa, esporte, beleza, bebe, pet, ferramentas, impressao3d, geral.' },
   { grupo: 'Nichos e canais', chave: 'ROTAS_TAMBEM_NO_GERAL', rotulo: 'Nicho com canal próprio também sai no geral', tipo: 'simnao', padrao: '0' },
   { grupo: 'Nichos e canais', chave: 'GERAL_NICHOS', rotulo: 'Só estes nichos no canal geral', tipo: 'texto', padrao: '', ajuda: 'Vazio = todos.' },
   { grupo: 'Nichos e canais', chave: 'GERAL_SEM_NICHOS', rotulo: 'Nichos fora do canal geral', tipo: 'texto', padrao: '', ajuda: 'Ex.: bebe,pet' },

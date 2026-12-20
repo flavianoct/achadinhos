@@ -46,6 +46,7 @@ const PUBLICO: Record<string, string[]> = {
   bebe: ['#maternidade', '#maedeprimeiraviagem'],
   ferramentas: ['#ferramentas', '#facavocemesmo'],
   pet: ['#maedepet', '#petlovers'],
+  impressao3d: ['#impressao3d', '#impressora3d'],
 };
 
 /** Moda que não é claramente feminina não leva hashtag feminina. */

@@ -8,6 +8,12 @@
  * Escreva as palavras sem acento e em minúsculas.
  */
 const REGRAS: Array<[categoria: string, palavras: string[]]> = [
+  // Impressão 3D vem antes de tech: "Impressora 3D" é do nicho, não de eletrônicos (a palavra "impressora" sozinha continua em tech).
+  // Palavras ambíguas fora do nicho (abs = freio, tpu = capinha de celular, resina = unha e artesanato) só valem com o complemento.
+  [
+    'impressao3d',
+    ['impressora 3d', 'impressao 3d', 'impressoras 3d', 'filamento', 'pla', 'petg', 'filamento abs', 'filamento tpu', 'filamento asa', 'resina 3d', 'resina uv', 'resina lavavel', 'resina para impressora', 'bambu lab', 'bambulab', 'creality', 'elegoo', 'anycubic', 'prusa', 'flashforge', 'sovol', 'kingroon', 'ender 3', 'ender-3', 'hotend', 'extrusora', 'extrusor', 'nozzle', 'mesa pei', 'placa pei', 'chapa pei', 'cama aquecida', 'secador de filamento', 'caneta 3d', 'scanner 3d'],
+  ],
   ['games', ['playstation', 'ps5', 'ps4', 'xbox', 'nintendo', 'gamer', 'joystick', 'gamepad', 'videogame']],
   ['pet', ['pet', 'cachorro', 'gato', 'racao', 'coleira', 'arranhador', 'caes']],
   ['bebe', ['bebe', 'fralda', 'infantil', 'mamadeira', 'chupeta', 'brinquedo']],
@@ -30,6 +36,7 @@ const REGRAS: Array<[categoria: string, palavras: string[]]> = [
  * Ficam separadas da lista principal só para ser fácil acrescentar mais.
  */
 const PALAVRAS_EXTRAS: Record<string, string[]> = {
+  impressao3d: ['3d printer', 'fdm', 'msla', 'impressora de resina', 'bico de impressora', 'bico para impressora', 'bicos 0.4', 'tubo ptfe', 'heatbreak', 'termistor', 'cartucho de aquecimento', 'fep', 'lavagem e cura', 'wash and cure', 'sunlu', 'esun', 'voolt', '3dlab', '3d lab', 'polymaker', 'kobra', 'ams lite', 'k1 max', 'a1 mini', 'p1s', 'x1 carbon', 'bico endurecido', 'carretel de filamento'],
   pet: ['cao', 'gaiola', 'calopsita', 'periquito', 'passaro', 'viveiro', 'aquario', 'caixa de transporte', 'comedouro', 'bebedouro', 'tapete higienico', 'granulado', 'formula natural'],
   bebe: ['babador', 'berco', 'enxoval', 'mordedor', 'pelucia', 'boneca', 'carrinho de bebe', 'cadeirinha', 'lenco umedecido', 'banheira', 'quebra-cabeca', 'lego', 'educativo'],
   tech: ['hub usb', 'hd externo', 'nobreak', 'no break', 'estabilizador', 'pilha', 'bateria recarregavel', 'adaptador', 'projetor', 'tela de projecao', 'comunicador', 'radio comunicador', 'cartao de memoria', 'micro sd', 'pen drive', 'placa de video', 'processador', 'gabinete', 'tomada inteligente', 'drone', 'gopro', 'airpods', 'relogio inteligente', 'controle remoto'],
@@ -40,8 +47,11 @@ const PALAVRAS_EXTRAS: Record<string, string[]> = {
   ferramentas: ['talha', 'terminal', 'conector eletrico', 'pontas', 'bits', 'soquete', 'maleta de ferramentas', 'martelo', 'esmerilhadeira', 'lixadeira', 'compressor', 'solda', 'multimetro', 'fita isolante', 'refletor', 'holofote', 'lanterna', 'nivel', 'parafuso', 'broca', 'pulverizador', 'bomba submersa', 'mangueira', 'cadeado', 'fechadura', 'extensao eletrica', 'disco de corte', 'chave'],
 };
 
-/** Palavra de pet quase nunca é ambígua ("cachorro", "gato", "pet"), então vale em dobro contra as palavras de casa e moda do mesmo anúncio (cama colchonete almofada PARA CACHORRO). */
-const PESO_DO_NICHO: Record<string, number> = { pet: 2 };
+/**
+ * Palavra de pet quase nunca é ambígua ("cachorro", "gato", "pet"), então vale em dobro contra as palavras de casa e moda do mesmo anúncio (cama colchonete almofada PARA CACHORRO).
+ * Impressão 3D também: "filamento", "PETG", "Creality" só aparecem em anúncio do nicho, mesmo com "mesa", "bico" ou "impressora" no título.
+ */
+const PESO_DO_NICHO: Record<string, number> = { pet: 2, impressao3d: 2 };
 
 /** Minúsculas e sem acento, para comparar texto. */
 export function normalizar(texto: string): string {
@@ -72,6 +82,7 @@ export const NICHOS: Record<string, { nome: string; emoji: string }> = {
   bebe: { nome: 'Bebê & Infantil', emoji: '🧸' },
   pet: { nome: 'Pet', emoji: '🐶' },
   ferramentas: { nome: 'Ferramentas', emoji: '🔧' },
+  impressao3d: { nome: 'Impressão 3D', emoji: '🖨️' },
   geral: { nome: 'Geral', emoji: '🛍️' },
 };
 

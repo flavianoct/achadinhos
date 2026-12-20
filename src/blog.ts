@@ -41,6 +41,7 @@ const NOME_DA_CATEGORIA: Record<string, string> = {
   pet: 'Pet',
   bebe: 'Bebê e Infantil',
   ferramentas: 'Ferramentas',
+  impressao3d: 'Impressão 3D',
   geral: 'Variedades',
 };
 
