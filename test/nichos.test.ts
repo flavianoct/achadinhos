@@ -402,7 +402,33 @@ test('shopee: categoria vazia ou com erro é substituída por uma busca do mesmo
   }) as typeof fetch;
   assert.deepEqual((await new FonteShopee(opcoes, comErro).coletar()).map((o) => o.idProduto), ['8']);
   const tudoErro = (async () => new Response(JSON.stringify({ errors: [{ message: 'fora do ar', extensions: { code: 10000 } }] }), { status: 200 })) as typeof fetch;
-  await assert.rejects(() => new FonteShopee(opcoes, tudoErro).coletar(), /Shopee/);
+  await assert.rejects(() => new FonteShopee({ ...opcoes, esperaDaNovaTentativaMs: 0 }, tudoErro).coletar(), /Shopee/);
+});
+
+test('shopee: um "System Error" numa busca não para as buscas seguintes (as dos nichos vêm no fim); tenta de novo uma vez', async () => {
+  const { FonteShopee } = await import('../src/fontes/shopee.ts');
+  const palavras = ['a', 'b', 'c', 'd'];
+  const tentativas = new Map<string, number>();
+  // "a" falha sempre; "b" falha só na primeira tentativa; "c" e "d" respondem.
+  const f = (async (_url: any, init: any) => {
+    const q = JSON.parse(init.body).query as string;
+    const termo = /keyword: "(\w)"/.exec(q)?.[1];
+    if (!termo) return respostaDaShopee([]);
+    const n = (tentativas.get(termo) ?? 0) + 1;
+    tentativas.set(termo, n);
+    if (termo === 'a' || (termo === 'b' && n === 1)) return new Response(JSON.stringify({ errors: [{ message: 'System Error', extensions: { code: 10000 } }] }), { status: 200 });
+    return respostaDaShopee([itemDaShopee({ b: 2, c: 3, d: 4 }[termo]!)]);
+  }) as typeof fetch;
+  const ofertas = await new FonteShopee({ appId: 'A', secret: 'S', palavras, buscasPorRodada: 4, paginas: 1, nichosAtivos: ['x'], esperaDaNovaTentativaMs: 0 }, f).coletar();
+  assert.deepEqual(ofertas.map((o) => o.idProduto).sort(), ['2', '3', '4']);
+  assert.equal(tentativas.get('a'), 2, 'a busca que falhou foi tentada de novo uma vez');
+  // Três buscas seguidas falhando: desiste das restantes.
+  const caiu = (async (_url: any, init: any) => {
+    const q = JSON.parse(init.body).query as string;
+    if (q.includes('"e"')) return respostaDaShopee([itemDaShopee(5)]);
+    return new Response(JSON.stringify({ errors: [{ message: 'System Error', extensions: { code: 10000 } }] }), { status: 200 });
+  }) as typeof fetch;
+  await assert.rejects(() => new FonteShopee({ appId: 'A', secret: 'S', palavras: ['a', 'b', 'c', 'e'], buscasPorRodada: 4, paginas: 1, nichosAtivos: ['x'], esperaDaNovaTentativaMs: 0 }, caiu).coletar(), /Shopee/);
 });
 
 test('geral: um nicho com canal próprio manda ao geral só a cota do dia (GERAL_LIMITES); o resto vai só para o dele', async () => {
