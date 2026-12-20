@@ -1,0 +1,59 @@
+name: Testar nicho
+
+# Diagnóstico de um nicho (padrão: impressão 3D): coleta de verdade na Shopee e nos canais do nicho e mostra por que cada oferta
+# passou ou foi barrada pelo filtro. Não grava nada. Com "telegram" marcado (Run workflow), manda uma mensagem de teste para o canal do nicho.
+on:
+  pull_request:
+    paths:
+      - 'testar-nicho.mjs'
+      - '.github/workflows/nicho-teste.yml'
+  workflow_dispatch:
+    inputs:
+      nicho:
+        description: 'Nicho (padrão impressao3d)'
+        required: false
+        default: 'impressao3d'
+      canais:
+        description: 'Canais do Telegram do nicho, separados por vírgula'
+        required: false
+        default: 'bambu_lab_br'
+      telegram:
+        description: 'Mandar uma mensagem de teste no canal do Telegram do nicho'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  testar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Cópia do banco (histórico de preços)
+        run: git show origin/dados:dados.db > /tmp/copia.db || true
+
+      - name: Diagnóstico
+        env:
+          NICHO: ${{ github.event.inputs.nicho || 'impressao3d' }}
+          CANAIS: ${{ github.event.inputs.canais || 'bambu_lab_br' }}
+          TESTE_TELEGRAM: ${{ github.event.inputs.telegram == 'true' && '1' || '' }}
+          DB: /tmp/copia.db
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          ML_MATT_WORD: ${{ secrets.ML_MATT_WORD }}
+          ML_MATT_TOOL: ${{ secrets.ML_MATT_TOOL }}
+        run: |
+          set -o pipefail
+          node --disable-warning=ExperimentalWarning testar-nicho.mjs | tee nicho.txt
+          { echo '## Teste do nicho'; echo; echo '```'; cat nicho.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

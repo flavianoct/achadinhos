@@ -2,6 +2,10 @@ import type { CategoriaDaShopee } from '../nichos.ts';
 import { createHash } from 'node:crypto';
 import type { Fonte, Oferta } from '../types.ts';
 
+/** Falhas seguidas nas buscas por palavra que fazem a rodada desistir das buscas restantes (a API caiu de verdade). */
+const FALHAS_SEGUIDAS_PARA_PARAR = 3;
+const pausa = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
 type Fetch = typeof fetch;
 
 const ENDPOINT = 'https://open-api.affiliate.shopee.com.br/graphql';
@@ -176,9 +180,10 @@ export class FonteShopee implements Fonte {
   private categoriasDeNicho: number;
   private nichosAtivos: string[];
   private agora: () => number;
+  private esperaDaNovaTentativaMs: number;
   private fetchFn: Fetch;
 
-  constructor(opcoes: { appId: string; secret: string; palavras?: string[]; paginas?: number; buscasPorRodada?: number; nichosPrioritarios?: string[]; buscasDeNicho?: number; categorias?: CategoriaDaShopee[]; categoriasPorRodada?: number; categoriasDeNicho?: number; nichosAtivos?: string[]; agora?: () => number }, fetchFn: Fetch = fetch) {
+  constructor(opcoes: { appId: string; secret: string; palavras?: string[]; paginas?: number; buscasPorRodada?: number; nichosPrioritarios?: string[]; buscasDeNicho?: number; categorias?: CategoriaDaShopee[]; categoriasPorRodada?: number; categoriasDeNicho?: number; nichosAtivos?: string[]; agora?: () => number; esperaDaNovaTentativaMs?: number }, fetchFn: Fetch = fetch) {
     this.appId = opcoes.appId;
     this.secret = opcoes.secret;
     this.palavras = opcoes.palavras ?? [];
@@ -191,6 +196,7 @@ export class FonteShopee implements Fonte {
     this.categoriasDeNicho = opcoes.categoriasDeNicho ?? 0;
     this.nichosAtivos = opcoes.nichosAtivos ?? [];
     this.agora = opcoes.agora ?? Date.now;
+    this.esperaDaNovaTentativaMs = opcoes.esperaDaNovaTentativaMs ?? 1500;
     this.fetchFn = fetchFn;
   }
 
@@ -300,14 +306,26 @@ export class FonteShopee implements Fonte {
       const termo = termos?.[turno % (termos?.length || 1)];
       if (termo && !buscas.includes(termo)) buscas.push(termo);
     }
+    // A Shopee devolve "System Error" (10000) de vez em quando numa consulta solta: tenta de novo uma vez e segue para a próxima busca.
+    // Antes, a primeira falha parava todas as buscas seguintes, e as buscas dos nichos (que vêm no fim da lista) quase nunca rodavam.
+    // Só desiste das buscas depois de FALHAS_SEGUIDAS_PARA_PARAR falhas seguidas (a API caiu de verdade).
+    let falhasSeguidas = 0;
     for (const palavra of buscas) {
+      const consulta = `keyword: ${JSON.stringify(palavra)}, sortType: 2, page: 1, limit: 50`;
       try {
-        const { itens } = await this.pagina(`keyword: ${JSON.stringify(palavra)}, sortType: 2, page: 1, limit: 50`);
+        let itens: any[];
+        try {
+          ({ itens } = await this.pagina(consulta));
+        } catch {
+          await pausa(this.esperaDaNovaTentativaMs);
+          ({ itens } = await this.pagina(consulta));
+        }
         guardar(itens);
+        falhasSeguidas = 0;
       } catch (e) {
-        if (vistos.size === 0) throw e;
+        ultimoErro = e as Error;
         console.log(`[shopee] busca "${palavra}" falhou: ${(e as Error).message}`);
-        break;
+        if (++falhasSeguidas >= FALHAS_SEGUIDAS_PARA_PARAR) break;
       }
     }
     if (vistos.size === 0 && ultimoErro) throw ultimoErro;
