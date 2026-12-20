@@ -31,5 +31,15 @@ if (process.env.DETALHE) {
     const itens = itensDoCanal(extrairMensagensDoCanal(html), canal);
     console.log(`\n--- ${canal}: itens ---`);
     for (const i of itens) console.log(`${new Date(i.criadoEm).toISOString()} R$ ${i.preco} ${i.link} | ${i.titulo.slice(0, 60)}`);
+    // Mensagens que falam do ML ou têm link, mas não viraram item: mostra o texto para ver o formato.
+    console.log(`--- ${canal}: outras mensagens com link (até 8) ---`);
+    let n = 0;
+    for (const m of extrairMensagensDoCanal(html)) {
+      if (itens.some((i) => i.criadoEm === m.criadoEm) || !/https?:\/\//.test(m.texto)) continue;
+      if (n++ >= 8) break;
+      console.log(`[${new Date(m.criadoEm).toISOString()}] ${m.texto.replace(/\n+/g, ' ⏎ ').slice(0, 400)}`);
+    }
+    const botoes = [...html.matchAll(/tgme_widget_message_inline_button[^>]*href="([^"]+)"/g)].map((x) => x[1]);
+    if (botoes.length) console.log(`botões: ${botoes.slice(0, 5).join(' ')}`);
   }
 }
