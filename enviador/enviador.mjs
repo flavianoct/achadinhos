@@ -276,7 +276,7 @@ async function conectar(config = {}) {
 let ganchoDoEspelho = null;
 
 /** O que o menu do Telegram mostra do WhatsApp: se há código de conexão esperando e quando saiu a última mensagem. */
-const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0, enviados: {}, destinos: [] };
+const estadoZap = { codigo: undefined, codigoEm: 0, ultimoEnvioEm: 0, enviados: {}, destinos: [], ultimoPorDestino: {} };
 
 /** O socket que está valendo agora. Muda a cada reconexão, por isso o envio sempre lê daqui (e não guarda o primeiro). */
 const sockAtual = { sock: null, aberto: false };
@@ -386,6 +386,29 @@ async function resolverDestinos(sock, config, situacao = []) {
     } else log(`Destino ignorado (não entendi): ${JSON.stringify(d)}`);
   }
   return prontos;
+}
+
+/**
+ * "/testar NICHO" no Telegram (só o dono): manda uma frase curta de teste para cada grupo e canal desse nicho e devolve, por destino,
+ * se o WhatsApp aceitou (com o id da mensagem) ou o erro. Serve para descobrir pelo celular por que um grupo não recebe.
+ */
+async function testarDestinosDoNicho(nicho, destinos) {
+  const alvos = destinos.filter((d) => Array.isArray(d.nichos) && d.nichos.includes(nicho));
+  if (!alvos.length) return `🧪 Nenhum grupo ou canal do nicho "${nicho}" está pronto agora. Veja o /whatsapp.`;
+  if (!sockAtual.aberto) return '🧪 O WhatsApp está desconectado agora. Veja o /whatsapp.';
+  const linhas = [];
+  for (const d of alvos) {
+    const nome = estadoZap.destinos.find((s) => s.jid === d.jid)?.nome ?? d.jid;
+    try {
+      const r = await enviarMsg(sockAtual.sock, d.jid, { text: `🧪 Teste do robô (${nicho}): se você está lendo isto, o envio para cá funciona.` });
+      linhas.push(`✅ ${nome}: aceito pelo WhatsApp (id ${r?.key?.id ?? '?'})`);
+      log(`Teste /testar ${nicho}: ${nome} aceito (id ${r?.key?.id ?? '?'}).`);
+    } catch (e) {
+      linhas.push(`❌ ${nome}: ${String(e.message).slice(0, 150)}`);
+      log(`Teste /testar ${nicho}: ${nome} falhou (${e.message}).`);
+    }
+  }
+  return `🧪 Teste do nicho ${nicho}:\n${linhas.join('\n')}\n\nConfira se a frase de teste apareceu em cada um.`;
 }
 
 /** O grupo de avisos de uma comunidade (onde os membros leem), entre os grupos de que este número participa. */
@@ -735,7 +758,7 @@ async function rodar() {
   log(`Pronto. Deixe este serviço rodando. Ctrl+C para parar.`);
   // Menu do Telegram respondido na hora (só liga com "telegram" no config.json). Isolado: se falhar, o WhatsApp segue normal.
   import('./menu-telegram.mjs')
-    .then((m) => m.iniciar({ token: config.telegram?.token, chat: config.telegram?.chat, urlDoSite: config.urlDoSite, estadoDoWhatsapp: () => ({ aberto: sockAtual.aberto, ...estadoZap }), corrigir: corrigirAgora, gerarCodigo: () => gerarCodigoAgora(config), vistosPath: join(PASTA_DE_DADOS, 'telegram-vistos.json'), log }))
+    .then((m) => m.iniciar({ token: config.telegram?.token, chat: config.telegram?.chat, urlDoSite: config.urlDoSite, estadoDoWhatsapp: () => ({ aberto: sockAtual.aberto, ...estadoZap }), corrigir: corrigirAgora, testar: (nicho) => testarDestinosDoNicho(nicho, destinos), gerarCodigo: () => gerarCodigoAgora(config), vistosPath: join(PASTA_DE_DADOS, 'telegram-vistos.json'), log }))
     .catch((e) => log(`Menu do Telegram não ligou (${e.message}). O envio do WhatsApp segue normal.`));
 
   await ligarEspelho(config, sock);
@@ -792,7 +815,9 @@ async function rodar() {
           try {
             await enviarUma(sockAtual.sock, alvos[i].jid, m);
             algumOk = true;
+            estadoZap.ultimoPorDestino[alvos[i].jid] = { em: Date.now() };
           } catch (e) {
+            estadoZap.ultimoPorDestino[alvos[i].jid] = { em: Date.now(), erro: String(e.message).slice(0, 120) };
             log(`  falhou em ${alvos[i].jid}: ${e.message}`);
             if (ehQuedaDeConexao(e)) queda = true;
             else {

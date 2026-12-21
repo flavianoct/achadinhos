@@ -27,6 +27,7 @@ export const COMANDOS_DO_MENU = [
   { command: 'temas', description: 'Ver os temas' },
   { command: 'status', description: 'Como o robô está' },
   { command: 'corrigir', description: 'Atualizar e reiniciar o enviador do WhatsApp' },
+  { command: 'testar', description: 'Testar o envio aos grupos de um nicho (ex.: /testar impressao3d)' },
   { command: 'codigo', description: 'Gerar código para reconectar o WhatsApp' },
   { command: 'ajuda', description: 'Lista de comandos' },
 ];
@@ -38,7 +39,7 @@ export function menuPrincipal() {
   };
 }
 
-const AJUDA = ['Comandos do robô:', '/menu — abre o menu com botões', '/temas — lista os temas', '/tema vestidos — liga o tema HOJE', '/tema vestidos sexta — liga TODA sexta', '/tema desligar — desliga o tema', '/novotema calcas calça, jeans, legging — cria um tema', '/apagartema calcas — apaga um tema criado', '/status — como o robô está', '/whatsapp — estado do WhatsApp', '/corrigir — atualiza e reinicia o enviador (pede confirmação)', '/codigo — gera um código para reconectar o WhatsApp (pede confirmação)', '', 'O menu responde na hora; mudanças de tema valem na rodada seguinte do robô (até 30 min).'].join('\n');
+const AJUDA = ['Comandos do robô:', '/menu — abre o menu com botões', '/temas — lista os temas', '/tema vestidos — liga o tema HOJE', '/tema vestidos sexta — liga TODA sexta', '/tema desligar — desliga o tema', '/novotema calcas calça, jeans, legging — cria um tema', '/apagartema calcas — apaga um tema criado', '/status — como o robô está', '/whatsapp — estado do WhatsApp', '/corrigir — atualiza e reinicia o enviador (pede confirmação)', '/testar impressao3d — manda uma frase de teste aos grupos e canais do nicho e diz se o WhatsApp aceitou', '/codigo — gera um código para reconectar o WhatsApp (pede confirmação)', '', 'O menu responde na hora; mudanças de tema valem na rodada seguinte do robô (até 30 min).'].join('\n');
 
 /** O estado que o robô publica no site (comandos.json): temas disponíveis e o tema de hoje. Sem ele, vale a lista de fábrica. */
 export function estadoOuPadrao(estado) {
@@ -51,6 +52,14 @@ const minutosAtras = (iso) => {
   return Number.isFinite(t) ? Math.max(0, Math.round((Date.now() - t) / 60_000)) : undefined;
 };
 
+/** Último envio a um destino desde que o enviador ligou: a hora, ou a hora e o erro. */
+function ultimoDoDestino(zap, jid, hora) {
+  const u = jid ? zap.ultimoPorDestino?.[jid] : undefined;
+  if (!jid) return '';
+  if (!u) return '\n   ainda sem envio desde que o enviador ligou';
+  return u.erro ? `\n   último envio às ${hora(u.em)} FALHOU: ${u.erro}` : `\n   último envio às ${hora(u.em)}`;
+}
+
 /** O estado do WhatsApp em texto: conectado (com a hora da última mensagem) ou desconectado (com o código de conexão, se houver). */
 export function textoDoWhatsapp(zap) {
   if (!zap) return '🔌 WhatsApp: estado indisponível agora.';
@@ -60,7 +69,7 @@ export function textoDoWhatsapp(zap) {
   const linhaConvites = `\n📣 Convites enviados hoje no WhatsApp: ${convites.length}${convites.length ? ` (${convites.map((c) => hora(c.em)).join(', ')})` : ''}.`;
   // Cada grupo e canal: ✅ pronto, ⚠️ com problema (o motivo vem junto). Mostra por que um grupo não está recebendo.
   const linhasDestinos = (zap.destinos ?? []).length
-    ? `\n\nDestinos:\n${zap.destinos.map((d) => `${d.problema ? '⚠️' : '✅'} ${d.nome}${d.nichos ? ` (${d.nichos.join(', ')})` : ''}${d.problema ? `: ${d.problema}` : ''}`).join('\n')}`
+    ? `\n\nDestinos:\n${zap.destinos.map((d) => `${d.problema ? '⚠️' : '✅'} ${d.nome}${d.nichos ? ` (${d.nichos.join(', ')})` : ''}${d.problema ? `: ${d.problema}` : ''}${ultimoDoDestino(zap, d.jid, hora)}`).join('\n')}`
     : '';
   if (zap.aberto) return `✅ WhatsApp conectado.\n${ultima}${linhaConvites}${linhasDestinos}`;
   const codigo = zap.codigo && Date.now() - zap.codigoEm < 5 * 60_000 ? `\n\nDigite este código no celular do robô:\nWhatsApp → Aparelhos conectados → Conectar um aparelho → Conectar com número de telefone\n👉 ${zap.codigo}` : '\n\nO código de conexão chega aqui sozinho. Se já passou, toque em 🔄 Atualizar.';
@@ -139,7 +148,7 @@ export function respostaDeTexto(texto, estadoBruto, zap) {
  * Liga o menu: de poucos em poucos segundos, lê o Telegram (sem confirmar) e responde o que é do dono. `vistosPath` guarda o último
  * update já respondido (para não responder duas vezes, mesmo depois de reiniciar). Nunca lança erro.
  */
-export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, corrigir, gerarCodigo, vistosPath, log, fetchFn = fetch, intervaloMs = 4000 }) {
+export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, corrigir, testar, gerarCodigo, vistosPath, log, fetchFn = fetch, intervaloMs = 4000 }) {
   if (!token || !/^-?\d{5,}$/.test(String(chat))) return () => undefined;
   const dono = String(chat);
   const base = `https://api.telegram.org/bot${token}`;
@@ -201,6 +210,20 @@ export function iniciar({ token, chat, urlDoSite, estadoDoWhatsapp, corrigir, ge
         }
         const m = u.message;
         if (!m?.text || m.chat?.type !== 'private' || String(m.chat.id) !== dono || !m.text.startsWith('/')) continue;
+        const pedidoDeTeste = /^\/testar(?:@\w+)?(?:\s+(\S+))?/i.exec(m.text.trim());
+        if (pedidoDeTeste) {
+          const nicho = (pedidoDeTeste[1] ?? '').toLowerCase();
+          let texto = 'Use assim: /testar impressao3d (ou /testar pet). Manda uma frase de teste aos grupos e canais do nicho.';
+          if (nicho) {
+            try {
+              texto = (await testar?.(nicho)) ?? '🧪 O teste só funciona na VPS.';
+            } catch (e) {
+              texto = '❌ O teste falhou: ' + String(e?.message ?? e).slice(0, 120);
+            }
+          }
+          await chamar('sendMessage', { chat_id: dono, text: texto, reply_markup: { inline_keyboard: [[VOLTAR]] } });
+          continue;
+        }
         const res = respostaDeTexto(m.text, await lerEstado(), estadoDoWhatsapp?.());
         if (res) await chamar('sendMessage', { chat_id: dono, text: res.texto, reply_markup: { inline_keyboard: res.teclado } });
       }

@@ -128,4 +128,9 @@ test('menu: /whatsapp lista cada grupo e canal com o motivo quando um não está
   assert.match(texto, /✅ grupo Achadinhos/);
   assert.match(texto, /⚠️ grupo Impressão 3D \(impressao3d\): o grupo está em "só admins enviam"/);
   assert.doesNotMatch(textoDoWhatsapp({ ...zap, destinos: [] }), /Destinos/);
+  // O último envio de cada destino: a hora, ou o erro que o WhatsApp devolveu.
+  const comEnvios = textoDoWhatsapp({ ...zap, ultimoPorDestino: { '1@g.us': { em: Date.now() }, '2@g.us': { em: Date.now(), erro: 'not-acceptable' } } });
+  assert.match(comEnvios, /grupo Achadinhos\n   último envio às \d\d:\d\d(?!.*FALHOU)/);
+  assert.match(comEnvios, /último envio às \d\d:\d\d FALHOU: not-acceptable/);
+  assert.match(textoDoWhatsapp(zap), /ainda sem envio desde que o enviador ligou/);
 });
