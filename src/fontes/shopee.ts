@@ -105,6 +105,28 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
 };
 
 /**
+ * Buscas a mais de um nicho que só rodam quando ele tem grupo ou canal próprio (nas buscas de nicho de cada rodada, depois das de BUSCAS_POR_NICHO).
+ * Ficam fora do rodízio geral, para o canal geral não mudar de mistura só porque o nicho ganhou um grupo.
+ * tech: o grupo de celular e eletrônicos (celulares, acessórios de celular, áudio, informática e casa inteligente).
+ */
+export const BUSCAS_DO_GRUPO: Record<string, string[]> = {
+  tech: [
+    'celular xiaomi', 'smartphone samsung galaxy', 'iphone', 'redmi note', 'motorola moto g', 'celular poco', 'realme',
+    'capinha celular', 'capinha iphone', 'película celular', 'película 3d', 'carregador turbo', 'carregador iphone', 'cabo usb c',
+    'carregador portátil', 'carregador por indução', 'suporte celular carro', 'fone bluetooth tws', 'fone jbl', 'headphone bluetooth',
+    'caixa de som jbl', 'smartwatch amoled', 'mi band', 'airpods', 'tablet', 'tablet samsung', 'ipad', 'notebook', 'mouse sem fio',
+    'teclado bluetooth', 'ssd', 'pendrive', 'cartão de memória', 'hub usb c', 'monitor', 'webcam', 'roteador wifi', 'repetidor wifi',
+    'câmera wifi', 'echo dot', 'fire tv stick', 'smart tv', 'lâmpada inteligente', 'tomada inteligente', 'ring light', 'microfone lapela',
+    'mini projetor', 'gimbal celular', 'controle bluetooth celular',
+  ],
+};
+
+/** Todas as buscas de um nicho com grupo ou canal próprio: as do rodízio geral e, depois, as que só o grupo usa. */
+export function buscasDoNichoComGrupo(nicho: string): string[] {
+  return [...(BUSCAS_POR_NICHO[nicho] ?? []), ...(BUSCAS_DO_GRUPO[nicho] ?? [])];
+}
+
+/**
  * Nichos que só são buscados quando têm grupo ou canal próprio (WHATSAPP_ROTAS ou ROTAS_TELEGRAM) ou estão em NICHOS_ATIVOS.
  * Ficam fora do rodízio geral, para não encher o canal geral de filamento antes de o grupo existir.
  */
@@ -138,11 +160,11 @@ export function buscasDoTurno(palavras: string[], porRodada: number, turno: numb
 export function planoDeBuscas(palavrasDoDono: string[], porRodada: number, nichosPrioritarios: string[], buscasDeNicho: number, turno: number, nichosAtivos: string[] = []): string[] {
   const base = buscasDoTurno(palavrasDoDono.length ? palavrasDoDono : nichosAtivos.length ? buscasIntercaladas(nichosAtivos) : BUSCAS_PADRAO, porRodada, turno);
   if (palavrasDoDono.length || buscasDeNicho <= 0) return base;
-  const nichos = nichosPrioritarios.filter((n) => BUSCAS_POR_NICHO[n]?.length && (!nichosAtivos.length || nichosAtivos.includes(n)));
+  const nichos = nichosPrioritarios.filter((n) => buscasDoNichoComGrupo(n).length && (!nichosAtivos.length || nichosAtivos.includes(n)));
   const extras: string[] = [];
   for (let j = 0; j < buscasDeNicho && nichos.length; j++) {
     const passo = turno * buscasDeNicho + j;
-    const termos = BUSCAS_POR_NICHO[nichos[passo % nichos.length]!]!;
+    const termos = buscasDoNichoComGrupo(nichos[passo % nichos.length]!);
     const termo = termos[Math.floor(passo / nichos.length) % termos.length]!;
     if (!base.includes(termo) && !extras.includes(termo)) extras.push(termo);
   }
