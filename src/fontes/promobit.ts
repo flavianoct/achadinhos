@@ -170,6 +170,19 @@ export interface ProdutoDaVitrine {
   idProduto: string;
   titulo?: string;
   preco?: number;
+  /** Foto do produto em destaque na vitrine (og:image), no tamanho grande do ML. */
+  imagem?: string;
+}
+
+/**
+ * A foto do produto em destaque na vitrine (og:image, a mesma do og:title). O og:image vem pequeno ("-P.webp"); troca pelo tamanho
+ * grande que a fonte do ML sempre usou (D_Q_NP_2X_...-AB.webp). Só aceita foto do próprio ML (mlstatic).
+ */
+export function fotoDaVitrineML(html: string): string | undefined {
+  const og = /property="og:image"\s+content="([^"]+)"/.exec(html)?.[1] ?? /og:image"\s*content="([^"]+)"/.exec(html)?.[1];
+  if (!og || !/^https:\/\/[\w.-]*mlstatic\.com\//i.test(og)) return undefined;
+  const id = /\/D_[A-Z0-9_]*?_?(\d+-ML[A-Z]\d+_\d+)-/.exec(og)?.[1];
+  return id ? `https://http2.mlstatic.com/D_Q_NP_2X_${id}-AB.webp` : og.replace(/&amp;/g, '&');
 }
 
 /** Nota de 0 a 1: quanto das palavras de `referencia` aparecem em `texto`. */
@@ -216,7 +229,8 @@ export function produtoDaVitrineML(html: string, tituloDaOferta = ''): ProdutoDa
   }
   // Sem título para comparar, vale o primeiro; com título, o nome do link tem de bater em boa parte.
   if (!melhor || (referencia && melhor.nota < 0.5)) return undefined;
-  return { url: melhor.url, idProduto: melhor.id, titulo, preco: preco && Number.isFinite(preco) && preco > 0 ? preco : undefined };
+  const imagem = fotoDaVitrineML(html);
+  return { url: melhor.url, idProduto: melhor.id, titulo, preco: preco && Number.isFinite(preco) && preco > 0 ? preco : undefined, ...(imagem ? { imagem } : {}) };
 }
 
 /** O produto da vitrine é o mesmo da oferta? (ao menos um terço das palavras do título do Promobit aparecem no título do ML). */

@@ -136,3 +136,27 @@ test('canais (robô): oferta só com "por" ganha o "de" da vitrine', async () =>
   assert.equal(r.ofertas[0]!.precoOriginal, 599);
   assert.equal(r.ofertas[0]!.desconto, 35);
 });
+
+test('canais (robô): a foto do produto vem do ML (og:image em tamanho grande), mesmo se a mensagem não tem foto', async () => {
+  const pagina = msg(7, '2026-12-19T11:50:00+00:00', '<b>Fone JBL Tune 520BT Bluetooth</b><br/>De R$ 299 por R$ 199,90<br/><a href="https://meli.la/semfoto">https://meli.la/semfoto</a>');
+  const vitrine = '<meta property="og:title" content="Fone JBL Tune 520BT Bluetooth - R$ 189,90"/><meta property="og:image" content="https://http2.mlstatic.com/D_NQ_NP_924225-MLB112891519339_062026-P.webp"/><script>{"url":"www.mercadolivre.com.br\\u002Ffone-jbl-tune-520bt-bluetooth\\u002Fp\\u002FMLB1234567"}</script>';
+  const rede = (async (url: string) => {
+    const u = String(url);
+    if (u === 'https://t.me/s/ofertas_teste') return new Response(`<html>${pagina}</html>`, { status: 200 });
+    if (u.startsWith('https://meli.la/semfoto')) return new Response('', { status: 301, headers: { location: 'https://www.mercadolivre.com.br/social/outro?ref=x' } });
+    if (u.includes('/social/outro')) return new Response(vitrine, { status: 200 });
+    return new Response('', { status: 404 });
+  }) as unknown as typeof fetch;
+  const r = await coletarCanais({ canais: ['ofertas_teste'], afiliados: AFIL, agora: AGORA, intervaloMs: 0 }, rede);
+  assert.equal(r.ofertas.length, 1);
+  assert.equal(r.ofertas[0]!.imagem, 'https://http2.mlstatic.com/D_Q_NP_2X_924225-MLB112891519339_062026-AB.webp');
+});
+
+test('canais: sem foto na mensagem, usa a capa do vídeo ou a imagem da prévia do link', () => {
+  const corpo = 'Fone JBL<br/>R$ 199,90<br/><a href="https://meli.la/abc123">x</a>';
+  const video = msg(4, '2026-12-19T11:50:00+00:00', corpo).replace('<div class="tgme_widget_message_text', `<a class="tgme_widget_message_video_player"><i class="tgme_widget_message_video_thumb" style="background-image:url('https://cdn4.telesco.pe/file/capa.jpg')"></i></a><div class="tgme_widget_message_text`);
+  const previa = msg(5, '2026-12-19T11:50:00+00:00', corpo).replace('<div class="tgme_widget_message_footer', `<a class="tgme_widget_message_link_preview" href="https://meli.la/abc123"><i class="link_preview_image" style="background-image:url('https://cdn4.telesco.pe/file/previa.jpg')"></i></a><div class="tgme_widget_message_footer`);
+  const [v, p] = extrairMensagensDoCanal(`<html>${video}${previa}</html>`);
+  assert.equal(v!.imagem, 'https://cdn4.telesco.pe/file/capa.jpg');
+  assert.equal(p!.imagem, 'https://cdn4.telesco.pe/file/previa.jpg');
+});

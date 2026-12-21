@@ -58,7 +58,10 @@ export function extrairMensagensDoCanal(html: string): MensagemDoCanal[] {
     const data = /<time[^>]*datetime="([^"]+)"/.exec(parte)?.[1];
     const criadoEm = data ? Date.parse(data) : NaN;
     if (!Number.isFinite(criadoEm)) continue;
-    const foto = /tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)/.exec(parte)?.[1];
+    // Foto da mensagem; sem ela, a capa do vídeo ou a imagem da prévia do link (reserva: a foto do ML, quando acha o produto, vale mais).
+    const foto = /tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)/.exec(parte)?.[1] ??
+      /tgme_widget_message_video_thumb[^>]*background-image:url\('([^']+)'\)/.exec(parte)?.[1] ??
+      /link_preview_(?:right_)?image[^>]*background-image:url\('([^']+)'\)/.exec(parte)?.[1];
     msgs.push({ post, texto: textoDoHtml(corpo), criadoEm, imagem: foto && foto.startsWith('https://') ? decodificar(foto) : undefined });
   }
   return msgs;

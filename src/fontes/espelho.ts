@@ -166,6 +166,7 @@ export async function identificarItens(
     let precoNaLoja: number | undefined;
     let tituloML: string | undefined;
     let precoAnterior: number | undefined;
+    let fotoML: string | undefined;
     try {
       const final = await expandirLink(item.link, fetchFn);
       produto = final;
@@ -180,6 +181,9 @@ export async function identificarItens(
         produto = p && (mesmoProduto(item.titulo, p.titulo) || (opcoes.tituloLivre && precoBate)) ? p.url : undefined;
         precoNaLoja = p?.preco;
         tituloML = p?.titulo ? desescaparHtml(p.titulo) : undefined;
+        // A foto do ML é a do mesmo produto do título oficial (og:title/og:image) e nunca falta: a mensagem do canal pode vir sem
+        // foto (só texto, vídeo, álbum) ou com a arte de quem divulgou. A foto da mensagem fica só como reserva.
+        fotoML = produto ? p?.imagem : undefined;
         // Muitos canais só dão o "por": o "de" vem da própria vitrine do ML (sem ele o filtro corta por falta de desconto).
         if (produto && !item.precoOriginal) precoAnterior = precoAnteriorDaVitrine(html, p?.preco);
       }
@@ -187,7 +191,7 @@ export async function identificarItens(
       produto = undefined;
     }
     // O nome oficial do ML é mais limpo que o da mensagem (sem enfeite nem frase de efeito).
-    const ajustado = { ...item, ...(tituloML ? { titulo: tituloML } : {}), ...(precoAnterior ? { precoOriginal: precoAnterior } : {}) };
+    const ajustado = { ...item, ...(tituloML ? { titulo: tituloML } : {}), ...(precoAnterior ? { precoOriginal: precoAnterior } : {}), ...(fotoML ? { imagem: fotoML } : {}) };
     const oferta = produto ? converterItemEspelho(ajustado, produto, opcoes.afiliados, precoNaLoja) : undefined;
     r.conferencia.push({ mensagem: item.titulo, ml: tituloML, link: oferta?.link });
     if (!oferta) {
