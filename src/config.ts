@@ -179,6 +179,8 @@ export interface Config {
     destinos: string[];
     /** Canais e grupos de um nicho (WHATSAPP_ROTAS=moda=https://chat.whatsapp.com/...): recebem só as ofertas desse nicho. */
     rotas: Array<{ nicho: string; link: string }>;
+    /** Nichos cujos grupos recebem a oferta só com texto e a prévia do link, sem foto (WHATSAPP_SEM_FOTO): nada fica salvo na galeria dos membros. */
+    semFoto: string[];
     avisos: string[];
   };
   /** Arte de Story, legenda e roteiro de vídeo das ofertas postadas (aparecem no painel). */
@@ -586,7 +588,7 @@ function lerConfigBase(env: Env): Config {
         return f === 'sombra' || f === 'prefere' ? f : 'preco';
       }),
     },
-    whatsapp: { ativo: ligado(env, 'WHATSAPP_ATIVO', true), porRodada: numero(env, 'WHATSAPP_POR_RODADA', 0), envio: { maximoPorHora: Math.min(30, Math.max(1, numero(env, 'WHATSAPP_MAX_POR_HORA', 10))), esperaMinSeg: Math.max(20, numero(env, 'WHATSAPP_ESPERA_MIN_SEG', 60)), esperaMaxSeg: Math.max(30, numero(env, 'WHATSAPP_ESPERA_MAX_SEG', 150)), idadeMaximaMin: Math.max(15, numero(env, 'WHATSAPP_IDADE_MAXIMA_MIN', 45)), maisNovaPrimeiro: ligado(env, 'WHATSAPP_MAIS_NOVA_PRIMEIRO', true) }, rodape: ligado(env, 'WHATSAPP_RODAPE', true), destinos: destinosDoWhatsapp(env.WHATSAPP_DESTINOS ?? ''), ...rotasDoWhatsapp(env.WHATSAPP_ROTAS) },
+    whatsapp: { ativo: ligado(env, 'WHATSAPP_ATIVO', true), porRodada: numero(env, 'WHATSAPP_POR_RODADA', 0), envio: { maximoPorHora: Math.min(30, Math.max(1, numero(env, 'WHATSAPP_MAX_POR_HORA', 10))), esperaMinSeg: Math.max(20, numero(env, 'WHATSAPP_ESPERA_MIN_SEG', 60)), esperaMaxSeg: Math.max(30, numero(env, 'WHATSAPP_ESPERA_MAX_SEG', 150)), idadeMaximaMin: Math.max(15, numero(env, 'WHATSAPP_IDADE_MAXIMA_MIN', 45)), maisNovaPrimeiro: ligado(env, 'WHATSAPP_MAIS_NOVA_PRIMEIRO', true) }, rodape: ligado(env, 'WHATSAPP_RODAPE', true), destinos: destinosDoWhatsapp(env.WHATSAPP_DESTINOS ?? ''), semFoto: lista(env.WHATSAPP_SEM_FOTO).map((n) => n.toLowerCase()), ...rotasDoWhatsapp(env.WHATSAPP_ROTAS) },
     social: { ativo: ligado(env, 'SOCIAL_ATIVO', true) },
     instagram: {
       ativo: ligado(env, 'INSTAGRAM_ATIVO', false),

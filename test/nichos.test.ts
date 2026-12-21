@@ -667,3 +667,14 @@ test('impressão 3D: o classificador separa filamento, impressora 3D e peças, s
   assert.deepEqual(nichosComDestino(c).sort(), ['impressao3d', 'pet']);
   assert.ok(c.shopee.nichosPrioritarios.includes('impressao3d'));
 });
+
+test('whatsapp: WHATSAPP_SEM_FOTO marca os grupos do nicho para receberem só texto com prévia (sem foto na galeria)', async () => {
+  const { montarWhatsapp } = await import('../src/exportar.ts');
+  const c = lerConfig({ ...base, WHATSAPP_DESTINOS: 'https://chat.whatsapp.com/GERAL12345', WHATSAPP_ROTAS: 'pet=https://chat.whatsapp.com/PETPET1234,impressao3d=https://chat.whatsapp.com/IMPRESSAO3D1', WHATSAPP_SEM_FOTO: 'impressao3d' });
+  const { destinos } = montarWhatsapp(c, [], new Date());
+  assert.equal(destinos.find((d) => d.nichos?.includes('impressao3d'))?.semFoto, true);
+  assert.equal(destinos.find((d) => d.nichos?.includes('pet'))?.semFoto, undefined);
+  assert.equal(destinos.find((d) => !d.nichos)?.semFoto, undefined);
+  const todos = montarWhatsapp(lerConfig({ ...base, WHATSAPP_DESTINOS: 'https://chat.whatsapp.com/GERAL12345', WHATSAPP_SEM_FOTO: 'geral' }), [], new Date());
+  assert.equal(todos.destinos[0]!.semFoto, true);
+});

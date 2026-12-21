@@ -313,12 +313,14 @@ async function resolverDestinos(sock, config, situacao = []) {
   const prontos = [];
   for (const d of config.destinos ?? []) {
     const nichos = typeof d === 'string' ? undefined : d.nichos;
+    // "semFoto" (WHATSAPP_SEM_FOTO no robô): o grupo recebe só o texto com a prévia do link, para as fotos não irem para a galeria dos membros.
+    const semFoto = typeof d === 'object' && d?.semFoto === true;
     // Situação de cada destino, para o /whatsapp do Telegram e para o aviso ao dono quando um grupo não serve.
     const anotar = (nome, jid, problema) => situacao.push({ nome, jid, nichos, problema });
     const add = (jid) => {
       const ja = prontos.find((p) => p.jid === jid);
       // O mesmo grupo listado como geral e como de nicho fica geral (recebe mais, não menos).
-      if (!ja) prontos.push({ jid, nichos });
+      if (!ja) prontos.push(semFoto ? { jid, nichos, semFoto } : { jid, nichos });
       else if (!nichos || !ja.nichos) ja.nichos = undefined;
       else ja.nichos = [...new Set([...ja.nichos, ...nichos])];
     };
@@ -441,7 +443,7 @@ async function destinosCompletos(config) {
   let remotos = [];
   try {
     const dados = await lerWhatsappJson(config);
-    remotos = (dados.destinos ?? []).filter((d) => d.link).map((d) => ({ link: d.link, nichos: d.nichos }));
+    remotos = (dados.destinos ?? []).filter((d) => d.link).map((d) => ({ link: d.link, nichos: d.nichos, semFoto: d.semFoto === true }));
     filtroGeral = dados.geral ?? {};
   } catch {
     // sem o site agora: segue só com os destinos locais
@@ -553,7 +555,7 @@ async function montarPrevia(m) {
 const LIMITE_DO_ENVIO_MS = 75_000;
 const enviarMsg = (sock, jid, conteudo, limiteMs = LIMITE_DO_ENVIO_MS) => comLimiteDeTempo(sock.sendMessage(jid, conteudo), limiteMs, 'o WhatsApp não respondeu ao envio');
 
-async function enviarUma(sock, jid, m) {
+async function enviarUma(sock, jid, m, { semFoto = false } = {}) {
   // O convite aos outros canais é só texto, sem foto e sem cartão de prévia.
   if (String(m.id).startsWith('convite:')) {
     // Convite do blog: no GRUPO vai o banner com o texto (e o link) na legenda; se a foto não baixar, vai só o texto. Canal: só texto.
@@ -573,7 +575,7 @@ async function enviarUma(sock, jid, m) {
     return;
   }
   // Grupo aceita imagem normalmente (a foto do produto, como no Telegram, com a legenda); canal só aceita texto.
-  if (enviarImagem || jid.endsWith('@g.us')) {
+  if (!semFoto && (enviarImagem || jid.endsWith('@g.us'))) {
     const arte = await imagemParaGrupo(m);
     if (arte) {
       try {
@@ -813,7 +815,7 @@ async function rodar() {
         for (let i = 0; i < alvos.length; i++) {
           if (i > 0) await pausa(esperaAleatoria(8000, 20_000));
           try {
-            await enviarUma(sockAtual.sock, alvos[i].jid, m);
+            await enviarUma(sockAtual.sock, alvos[i].jid, m, { semFoto: alvos[i].semFoto });
             algumOk = true;
             estadoZap.ultimoPorDestino[alvos[i].jid] = { em: Date.now() };
           } catch (e) {
