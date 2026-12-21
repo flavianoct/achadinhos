@@ -112,3 +112,31 @@ test('whatsapp: com WHATSAPP_POR_RODADA=2, só as 2 melhores de cada rodada entr
   for (let i = 0; i < 3; i++) await postarProxima({ async publicar() {} } as any, b2, lerConfig({ ...base, WHATSAPP_POR_RODADA: '0' }), AGORA);
   assert.equal(b2.mensagensDoWhatsapp(1, AGORA).length, 3);
 });
+
+test('parecidos: no nicho de impressão 3D, filamentos de material ou marca diferentes não contam como o mesmo produto', () => {
+  const silk = 'Filamento PLA Silk SOL3D 1kg 1,75mm Brilho Sedoso Impressora 3D';
+  const petg = 'Filamento PETG 1kg 1.75mm Para Impressora 3D Alta Resistência';
+  const matte = 'Filamento PLA Matte Sol3D 1kg 1,75mm Para Impressão 3D Alta Precisão';
+  assert.ok(mesmoTipoDeProduto(petg, 'Filamento ABS 1kg Para Impressora 3D Alta Resistência Preto'), 'sem o nicho, a regra geral junta os dois');
+  assert.ok(!mesmoTipoDeProduto(petg, 'Filamento ABS 1kg Para Impressora 3D Alta Resistência Preto', 'impressao3d'));
+  assert.ok(!mesmoTipoDeProduto(silk, petg, 'impressao3d'));
+  assert.ok(!mesmoTipoDeProduto(silk, matte, 'impressao3d'), 'mesma marca, acabamento diferente');
+  // O mesmo produto de dois vendedores continua sendo o mesmo.
+  assert.ok(mesmoTipoDeProduto('Hotend Bambu Lab A1 Mini Bico Completo 0.4mm', 'Bico Hotend Bambu Lab A1 Mini Aço Endurecido', 'impressao3d'));
+});
+
+test('pipeline: com NICHO_PARECIDOS_HORAS, filamentos diferentes do nicho 3D saem todos; o mesmo produto repetido não', async () => {
+  const base = { TELEGRAM_BOT_TOKEN: 't', TELEGRAM_CHAT_ID: '1', HORA_INICIO: '8', HORA_FIM: '23', ROTAS_TELEGRAM: 'impressao3d=@canal3d' };
+  const tresD = (n: number, titulo: string, pontos: number): OfertaAvaliada => ({ ...oferta(n, titulo, pontos), categoria: 'impressao3d' });
+  const titulos = ['Filamento PETG 1kg 1.75mm Para Impressora 3D Alta Resistência', 'Filamento ABS 1kg Para Impressora 3D Alta Resistência', 'Filamento PLA Silk SOL3D 1kg Brilho Sedoso Impressora 3D'];
+  const rodar = async (env: Record<string, string>) => {
+    const banco = new Banco(':memory:');
+    titulos.forEach((t, i) => banco.enfileirar(tresD(i + 1, t, 90 - i), AGORA));
+    banco.enfileirar(tresD(9, 'Filamento PETG 1kg 1.75mm Impressora 3D Alta Resistência Cinza', 60), AGORA);
+    const publicados: string[] = [];
+    for (let i = 0; i < 4; i++) await postarProxima({ async publicar(o: OfertaAvaliada) { publicados.push(o.idProduto); } } as any, banco, lerConfig({ ...base, ...env }), AGORA);
+    return publicados;
+  };
+  assert.deepEqual(await rodar({ NICHO_PARECIDOS_HORAS: 'impressao3d=4' }), ['MLB1', 'MLB2', 'MLB3'], 'o PETG cinza é o mesmo produto do primeiro PETG');
+  assert.ok((await rodar({})).length < 3, 'sem a regra do nicho, PETG e ABS contavam como o mesmo produto');
+});

@@ -96,6 +96,11 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
     'filamento pla', 'impressora 3d', 'filamento petg', 'bico impressora 3d', 'mesa pei', 'resina impressora 3d', 'secador de filamento',
     'filamento pla silk', 'hotend impressora 3d', 'filamento tpu', 'creality', 'bambu lab', 'filamento abs', 'extrusora impressora 3d',
     'tubo ptfe impressora 3d', 'caneta 3d', 'filamento pla 1kg', 'elegoo', 'anycubic', 'fep impressora resina',
+    'filamento pla velvet', 'filamento pla matte', 'filamento petg 1kg', 'filamento sunlu', 'filamento masterprint', 'filamento voolt3d',
+    'filamento 3dfila', 'filamento sol3d', 'filamento esun', 'filamento pla+', 'filamento asa', 'filamento nylon', 'filamento abs 1kg',
+    'resina uv 3d', 'resina lavavel em agua', 'impressora 3d resina', 'impressora 3d creality ender', 'impressora 3d bambu lab a1',
+    'placa pei impressora 3d', 'bico hardened impressora 3d', 'kit bicos impressora 3d', 'extrusora dual gear', 'cama aquecida impressora 3d',
+    'motor de passo impressora 3d', 'estacao de cura resina 3d', 'caixa seca filamento', 'organizador de filamento', 'cola mesa impressora 3d',
   ],
 };
 

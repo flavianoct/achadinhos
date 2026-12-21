@@ -27,6 +27,8 @@ export interface Config {
     minimos: Record<string, number>;
     /** Mínimo diário dos nichos com canal ou grupo próprio que não têm mínimo definido (NICHO_MINIMO_PADRAO). */
     minimoPadrao: number;
+    /** Janela própria, em horas, da regra de "produto parecido" de alguns nichos (NICHO_PARECIDOS_HORAS=impressao3d=4); vale mais que PARECIDOS_HORAS. */
+    parecidosHoras?: Record<string, number>;
     avisos: string[];
   };
   shopee: { ativo: boolean; appId: string; secret: string; palavras: string[]; paginas: number; buscasPorRodada: number; nichosPrioritarios: string[]; buscasDeNicho: number; categorias: CategoriaDaShopee[]; categoriasPorRodada: number; categoriasDeNicho: number; nichosAtivos: string[] };
@@ -403,6 +405,7 @@ export function lerConfig(envOriginal: Env = process.env, agora: Date = new Date
   c.filtro.pontosPorNicho = mapaPorNicho(env.NICHO_PONTOS_MINIMOS ?? PONTOS_POR_NICHO_PADRAO, 'NICHO_PONTOS_MINIMOS', c.rotas.avisos);
   c.rotas.minimos = mapaPorNicho(env.NICHO_MINIMOS, 'NICHO_MINIMOS', c.rotas.avisos);
   c.rotas.minimoPadrao = Math.max(0, numero(env, 'NICHO_MINIMO_PADRAO', 6));
+  c.rotas.parecidosHoras = mapaPorNicho(env.NICHO_PARECIDOS_HORAS, 'NICHO_PARECIDOS_HORAS', c.rotas.avisos);
   // Moda entra nas buscas de toda rodada quando há roupa feminina para o Reel de destaque.
   c.shopee.nichosPrioritarios = [...new Set([...nichosComDestino(c), ...(c.instagram.destaquePrefere.length ? ['moda'] : [])])];
   c.shopee.buscasDeNicho = Math.max(0, numero(env, 'SHOPEE_BUSCAS_DE_NICHO', 1));

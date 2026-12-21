@@ -321,11 +321,12 @@ export class Banco {
   }
 
   /** Títulos postados nas últimas `horas` horas, para não repetir o mesmo tipo de produto. */
-  titulosPostados(horas: number, agora: Date): string[] {
-    return this.db
-      .prepare(`SELECT titulo FROM postados WHERE postado_em >= ? ORDER BY postado_em DESC`)
-      .all(agora.getTime() - horas * 3_600_000)
-      .map((l) => String(l.titulo));
+  titulosPostados(horas: number, agora: Date, categoria?: string): string[] {
+    const desde = agora.getTime() - horas * 3_600_000;
+    const linhas = categoria
+      ? this.db.prepare(`SELECT titulo FROM postados WHERE postado_em >= ? AND categoria = ? ORDER BY postado_em DESC`).all(desde, categoria)
+      : this.db.prepare(`SELECT titulo FROM postados WHERE postado_em >= ? ORDER BY postado_em DESC`).all(desde);
+    return linhas.map((l) => String(l.titulo));
   }
 
   /** Posts por categoria nos últimos `dias` dias (1 = só hoje), do maior para o menor. */

@@ -197,7 +197,17 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
   if (somenteGeral) for (const n of CATEGORIAS) if (!cheios.includes(n) && nichoTemDestinoProprio(n, config) && soDoGrupo(n)) cheios.push(n);
   // Nicho com mínimo diário (NICHO_MINIMOS, ou o padrão dos nichos com canal próprio) que está atrás da meta de agora passa na frente do ranking geral.
   const preferidos = nichosAbaixoDaMeta(postsHoje, config, hora).filter((n) => !cheios.includes(n));
-  const recentes = config.ritmo.parecidosHoras > 0 ? banco.titulosPostados(config.ritmo.parecidosHoras, agora) : [];
+  const recentesGeral = config.ritmo.parecidosHoras > 0 ? banco.titulosPostados(config.ritmo.parecidosHoras, agora) : [];
+  // Nicho com janela própria (NICHO_PARECIDOS_HORAS): compara só com os posts do próprio nicho nessa janela, com as palavras comuns do nicho fora.
+  const janelaDoNicho = (n: string) => config.rotas.parecidosHoras?.[n];
+  const recentesPorNicho = new Map<string, string[]>();
+  const recentesDe = (n: string): string[] => {
+    const h = janelaDoNicho(n);
+    if (h === undefined) return recentesGeral;
+    if (!recentesPorNicho.has(n)) recentesPorNicho.set(n, h > 0 ? banco.titulosPostados(h, agora, n) : []);
+    return recentesPorNicho.get(n)!;
+  };
+  const nichoDaRegra = (n: string) => (janelaDoNicho(n) !== undefined ? n : undefined);
   // Teto por loja (LOJA_TETO): a loja que já passou da fatia máxima do dia (com pelo menos 20 posts no dia) espera a outra repor a fila.
   const semLojas: string[] = [];
   const tetos = Object.entries(config.ritmo.tetoDasLojas);
@@ -214,7 +224,7 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
     oferta = (preferidos.length ? banco.melhorDaFila(evitarLoja, cheios, preferidos, semLojas) : undefined) ?? banco.melhorDaFila(evitarLoja, cheios, [], semLojas);
     if (!oferta) break;
     // Outro anúncio do mesmo tipo de produto já saiu há pouco (ex.: 3 chapas de policarbonato de vendedores diferentes): sai da fila.
-    if (parecidoComAlgum(oferta.titulo, recentes)) {
+    if (parecidoComAlgum(oferta.titulo, recentesDe(oferta.categoria), nichoDaRegra(oferta.categoria))) {
       banco.removerDaFila(oferta.loja, oferta.idProduto);
       if (descartes) descartes.parecidosComPostados++;
       oferta = undefined;
@@ -223,7 +233,8 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
     // Vários anúncios do mesmo tipo de produto na fila: fica só o do melhor vendedor (maior nota, depois mais vendas); os outros saem.
     if (config.ritmo.parecidosHoras > 0) {
       const base = oferta;
-      const grupo = banco.itensDaFila(1000).filter((o) => o.loja === base.loja && o.idProduto === base.idProduto || mesmoTipoDeProduto(o.titulo, base.titulo));
+      const nichoBase = nichoDaRegra(base.categoria);
+      const grupo = banco.itensDaFila(1000).filter((o) => o.loja === base.loja && o.idProduto === base.idProduto || (nichoBase ? o.categoria === base.categoria && mesmoTipoDeProduto(o.titulo, base.titulo, nichoBase) : mesmoTipoDeProduto(o.titulo, base.titulo)));
       if (grupo.length > 1) {
         const melhor = melhorVendedor(grupo);
         for (const o of grupo) {
@@ -233,7 +244,7 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
         }
         if (melhor.idProduto !== base.idProduto || melhor.loja !== base.loja) {
           // O melhor pode ser parecido com algo já postado (a semelhança não é transitiva): confere de novo.
-          oferta = parecidoComAlgum(melhor.titulo, recentes) ? undefined : melhor;
+          oferta = parecidoComAlgum(melhor.titulo, recentesDe(melhor.categoria), nichoDaRegra(melhor.categoria)) ? undefined : melhor;
           if (!oferta && descartes) descartes.parecidosComPostados++;
           if (!oferta) banco.removerDaFila(melhor.loja, melhor.idProduto);
           if (!oferta) continue;
