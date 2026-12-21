@@ -156,14 +156,17 @@ export function montarStatus(banco: Banco, config: Config, dados: DadosDaRodada,
  */
 export function montarWhatsapp(config: Config, mensagens: unknown[], agora: Date) {
   const tipo = (link: string) => (link.includes('/channel/') ? 'canal' : 'grupo');
-  const destinos: Array<{ tipo: string; link: string; nichos?: string[] }> = [];
+  const destinos: Array<{ tipo: string; link: string; nichos?: string[]; semFoto?: boolean }> = [];
   if (config.whatsapp.ativo) {
-    for (const link of config.whatsapp.destinos) destinos.push({ tipo: tipo(link), link });
+    const semFoto = config.whatsapp.semFoto;
+    for (const link of config.whatsapp.destinos) destinos.push({ tipo: tipo(link), link, ...(semFoto.includes('geral') ? { semFoto: true } : {}) });
     for (const r of config.whatsapp.rotas) {
       const ja = destinos.find((d) => d.link === r.link && d.nichos);
       if (ja) ja.nichos!.push(r.nicho);
       else destinos.push({ tipo: tipo(r.link), link: r.link, nichos: [r.nicho] });
     }
+    // WHATSAPP_SEM_FOTO: os grupos desses nichos recebem só o texto com a prévia do link (canal já recebe só texto).
+    for (const d of destinos) if (d.nichos?.some((n) => semFoto.includes(n))) d.semFoto = true;
   }
   // `envio`: o ritmo do enviador (limite por hora, espera entre mensagens, idade máxima, horário e ordem). Sem isto o enviador usa o config.json da VPS.
   const e = config.whatsapp.envio;
