@@ -18,16 +18,35 @@ function semAcento(s: string): string {
   return s.normalize('NFD').replace(/[̀-ͯ]/g, '');
 }
 
+/**
+ * Palavras que, dentro de um nicho, todo título tem e não dizem que produto é. No grupo de impressão 3D quase tudo é
+ * "Filamento ... para Impressora 3D": sem tirar essas palavras, um PLA Silk da Sol3D e um PETG da Masterprint contavam como o
+ * mesmo produto e só saía um filamento por dia. O que diferencia fica: material (pla, petg, silk, velvet), marca e peça.
+ */
+const COMUNS_DO_NICHO: Record<string, Set<string>> = {
+  impressao3d: new Set(['filamento', 'impressora', 'impressao', 'imprimir', 'alta', 'precisao', 'rolo', 'para', 'efeito', 'fdm', 'importado', 'diversa', 'variada', 'varia', 'varias', 'facil', 'acabamento']),
+};
+
+/** Palavras curtas (menos de 4 letras) que, no nicho, dizem que produto é: o material do filamento (PLA e ABS são produtos diferentes). */
+const CURTAS_DO_NICHO: Record<string, Set<string>> = {
+  impressao3d: new Set(['pla', 'abs', 'asa', 'tpu', 'pet', 'hips', 'pva', 'a1', 'p1s', 'x1c', 'k1']),
+};
+
 /** Parte das palavras do título mais curto que o outro precisa ter. Era 50%, mas cortava mais de 70% dos bons produtos de um dia; 60% ainda pega "Telha/Chapa Policarbonato Alveolar" (2 de 3). */
 const RAZAO_MINIMA = 0.6;
 
 /** As palavras que identificam o produto: só letras, 4 ou mais, sem as genéricas e sem plural ("telhas" = "telha"). */
-export function palavrasDoProduto(titulo: string): string[] {
+export function palavrasDoProduto(titulo: string, nicho?: string): string[] {
+  const comuns = nicho ? COMUNS_DO_NICHO[nicho] : undefined;
   const vistas = new Set<string>();
-  for (const bruta of semAcento(titulo.toLowerCase()).split(/[^a-z]+/)) {
-    if (bruta.length < 4) continue;
+  for (const bruta of semAcento(titulo.toLowerCase()).split(nicho ? /[^a-z0-9]+/ : /[^a-z]+/)) {
+    if (/[0-9]/.test(bruta) && !CURTAS_DO_NICHO[nicho ?? '']?.has(bruta)) continue;
+    if (bruta.length < 4) {
+      if (nicho && CURTAS_DO_NICHO[nicho]?.has(bruta)) vistas.add(bruta);
+      continue;
+    }
     const p = bruta.length > 4 && bruta.endsWith('s') ? bruta.slice(0, -1) : bruta;
-    if (!GENERICAS.has(p) && !GENERICAS.has(bruta)) vistas.add(p);
+    if (!GENERICAS.has(p) && !GENERICAS.has(bruta) && !comuns?.has(p) && !comuns?.has(bruta)) vistas.add(p);
   }
   return [...vistas];
 }
@@ -37,14 +56,15 @@ export function palavrasDoProduto(titulo: string): string[] {
  * metade das palavras do mais curto ("Telha Policarbonato Alveolar" e "Chapa Policarbonato Alveolar Cristal" sim; "Fone Bluetooth"
  * e "Caixa de Som Bluetooth" não, porque só dividem "bluetooth"). Título de uma palavra só compara essa palavra.
  */
-export function mesmoTipoDeProduto(a: string, b: string): boolean {
-  const pa = palavrasDoProduto(a);
-  const pb = palavrasDoProduto(b);
+export function mesmoTipoDeProduto(a: string, b: string, nicho?: string): boolean {
+  const pa = palavrasDoProduto(a, nicho);
+  const pb = palavrasDoProduto(b, nicho);
   if (!pa.length || !pb.length) return false;
   const conjuntoB = new Set(pb);
   const comuns = pa.filter((p) => conjuntoB.has(p)).length;
   const menor = Math.min(pa.length, pb.length);
-  return comuns >= Math.min(2, menor) && comuns / menor >= RAZAO_MINIMA;
+  // No nicho, um título genérico ("Filamento PLA 1kg") tem uma palavra só e bateria com todo PLA: lá são precisas 2 em comum.
+  return comuns >= (nicho ? 2 : Math.min(2, menor)) && comuns / menor >= RAZAO_MINIMA;
 }
 
 /**
@@ -62,6 +82,6 @@ export function melhorVendedor<T extends { nota?: number; vendas?: number; ponto
 }
 
 /** O título é do mesmo tipo de algum dos recentes? Devolve o primeiro que bate. */
-export function parecidoComAlgum(titulo: string, recentes: string[]): string | undefined {
-  return recentes.find((r) => mesmoTipoDeProduto(titulo, r));
+export function parecidoComAlgum(titulo: string, recentes: string[], nicho?: string): string | undefined {
+  return recentes.find((r) => mesmoTipoDeProduto(titulo, r, nicho));
 }
