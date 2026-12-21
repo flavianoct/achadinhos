@@ -678,3 +678,29 @@ test('whatsapp: WHATSAPP_SEM_FOTO marca os grupos do nicho para receberem só te
   const todos = montarWhatsapp(lerConfig({ ...base, WHATSAPP_DESTINOS: 'https://chat.whatsapp.com/GERAL12345', WHATSAPP_SEM_FOTO: 'geral' }), [], new Date());
   assert.equal(todos.destinos[0]!.semFoto, true);
 });
+
+test('celular e eletrônicos: o classificador põe celular e acessórios em tech, e as buscas a mais só rodam com o grupo', async () => {
+  const casos: Array<[string, string]> = [
+    ['Celular Xiaomi Redmi Note 14 256GB 8GB RAM', 'tech'],
+    ['Smartphone Motorola Moto G85 5G 256GB', 'tech'],
+    ['Capinha Anti Impacto Para iPhone 15 Pro Max', 'tech'],
+    ['Película 3D de Vidro Galaxy A55', 'tech'],
+    ['Carregador Turbo 33W Cabo Tipo C', 'tech'],
+    ['Fone JBL Tune 520BT', 'tech'],
+    ['Repetidor Wifi 300Mbps', 'tech'],
+    ['Geladeira Samsung Frost Free 460L', 'casa'],
+    ['Bomba Submersa para Poço Artesiano', 'ferramentas'],
+  ];
+  for (const [titulo, nicho] of casos) assert.equal(categorizar(titulo), nicho, titulo);
+  const { BUSCAS_DO_GRUPO, BUSCAS_PADRAO, planoDeBuscas } = await import('../src/fontes/shopee.ts');
+  for (const t of BUSCAS_DO_GRUPO.tech!) assert.equal(categorizar(t), 'tech', `a busca "${t}" traz produto de eletrônicos`);
+  // O rodízio geral não muda: as buscas do grupo só entram nas buscas de nicho, quando tech tem grupo ou canal próprio.
+  const doGrupo = new Set(BUSCAS_DO_GRUPO.tech);
+  assert.ok(BUSCAS_PADRAO.every((b) => !doGrupo.has(b)));
+  const vistas = new Set<string>();
+  for (let turno = 0; turno < 120; turno++) for (const b of planoDeBuscas([], 2, ['tech'], 2, turno)) vistas.add(b);
+  assert.ok([...doGrupo].every((b) => vistas.has(b)), 'com o grupo, todas as buscas do grupo rodam');
+  const semGrupo = new Set<string>();
+  for (let turno = 0; turno < 120; turno++) for (const b of planoDeBuscas([], 2, [], 2, turno)) semGrupo.add(b);
+  assert.ok([...doGrupo].every((b) => !semGrupo.has(b)), 'sem o grupo, nenhuma');
+});
