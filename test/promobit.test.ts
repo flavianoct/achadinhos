@@ -133,3 +133,10 @@ test('promobit: link do Promobit que cai na vitrine dele vira link limpo do prod
   assert.equal(o.precoOriginal, 2444.43);
   assert.ok(!o.link.includes('promobit'));
 });
+
+test('vitrine do ML: foto do produto em destaque (og:image) no tamanho grande; foto de fora do ML é ignorada', async () => {
+  const { fotoDaVitrineML } = await import('../src/fontes/promobit.ts');
+  assert.equal(fotoDaVitrineML('<meta property="og:image" content="https://http2.mlstatic.com/D_NQ_NP_974922-MLB118087970434_102026-P.webp">'), 'https://http2.mlstatic.com/D_Q_NP_2X_974922-MLB118087970434_102026-AB.webp');
+  assert.equal(fotoDaVitrineML('<meta property="og:image" content="https://exemplo.com/x.jpg">'), undefined);
+  assert.equal(fotoDaVitrineML('<html></html>'), undefined);
+});
