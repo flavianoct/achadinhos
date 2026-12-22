@@ -17,7 +17,8 @@ import type { OfertaAvaliada } from './types.ts';
  * Regra de ouro: só números registrados, sempre com o período, e nunca acusar a loja (o "de" pode ser de antes do nosso registro).
  */
 export type TipoDeDados = 'historico' | 'desconto' | 'duelo';
-export const TIPOS_DE_DADOS: TipoDeDados[] = ['historico', 'desconto', 'duelo'];
+/** A ordem do dia: o gráfico (o preferido do dono) sai em dobro. */
+export const ORDEM_DOS_DADOS: TipoDeDados[] = ['historico', 'desconto', 'historico', 'duelo'];
 
 export interface DiaDePreco { dia: string; preco: number }
 export interface AnaliseDoPreco { dias: number; desde: string; atual: number; menor: number; maior: number; /** Mediana: o preço da maior parte dos dias. */ normal: number; /** Hoje contra o preço normal, em fração (-0,2 = 20% abaixo). */ variacao: number; /** Já custou isso (ou menos) antes desta queda? */ repetido: boolean }

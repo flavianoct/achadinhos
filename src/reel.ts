@@ -11,7 +11,7 @@ import { CORES_DO_NICHO, esc, fundo, marca, MARCA } from './moldes.ts';
 import { formatarVendas } from './mensagem.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
 import { baixarImagemComoDataUri, comentaQueroAtivo, hashtagsDaCategoria, linhaDeAssunto, reduzirFoto, renderizarPng, seloDaOferta, temWhatsapp, tituloParaArte, type Fetch } from './social.ts';
-import { efeitosDosDados, pautasDeDados, propsDosDados, QUADROS_DOS_DADOS, TIPOS_DE_DADOS, type DadosDoReelDeDados } from './dados.ts';
+import { efeitosDosDados, pautasDeDados, propsDosDados, QUADROS_DOS_DADOS, ORDEM_DOS_DADOS, type DadosDoReelDeDados } from './dados.ts';
 import { gravarComposicao, QUADROS_DA_FICHA, gravarComRemotion, formatosDaTemporada, gravarDestaqueComRemotion, nomesDaIa } from './remotion.ts';
 import { passaNoFiltroDoInstagram } from './instagram.ts';
 import { linhaPorDia, numerosDoGrupo } from './grupo.ts';
@@ -105,10 +105,10 @@ export async function prepararReel(banco: Banco, config: Config, agora: Date, fe
 /** Cria o próximo Reel de dados: os tipos se revezam, e um produto não volta em 7 dias. A 4ª pauta de histórico dá a vez a um "espera". */
 export async function prepararReelDeDados(banco: Banco, config: Config, agora: Date, fetchFn: Fetch = fetch): Promise<boolean> {
   const feitos = Number(banco.textoSalvo('reel:dados:n', 30, agora) ?? 0) || 0;
-  for (let k = 0; k < TIPOS_DE_DADOS.length; k++) {
-    const tipo = TIPOS_DE_DADOS[(feitos + k) % TIPOS_DE_DADOS.length]!;
+  for (let k = 0; k < ORDEM_DOS_DADOS.length; k++) {
+    const tipo = ORDEM_DOS_DADOS[(feitos + k) % ORDEM_DOS_DADOS.length]!;
     let pautas = pautasDeDados(tipo, banco, config, agora);
-    if (tipo === 'historico' && Math.floor(feitos / TIPOS_DE_DADOS.length) % 4 === 3) pautas = [...pautas.filter((e) => e.veredito.tom === 'ruim'), ...pautas.filter((e) => e.veredito.tom !== 'ruim')];
+    if (tipo === 'historico' && Math.floor(feitos / ORDEM_DOS_DADOS.length) % 4 === 3) pautas = [...pautas.filter((e) => e.veredito.tom === 'ruim'), ...pautas.filter((e) => e.veredito.tom !== 'ruim')];
     for (const escolha of pautas.slice(0, 60)) {
       const o = escolha.oferta;
       if (banco.textoSalvo(`destaque:${o.loja}:${o.idProduto}`, DIAS_SEM_REPETIR_DESTAQUE, agora)) continue;
@@ -508,7 +508,9 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     const codigo = config.instagram.codigoNaBio ? banco.numeroDaOferta(lido.escolha.oferta, agora) : undefined;
     const duracao = (Object.values(QUADROS_DOS_DADOS).reduce((a, b) => a + b, 0) + QUADROS_DA_FICHA) / FPS;
     const erro = await gravarComposicao('Dados', propsDosDados(lido, pendente.chave, codigo, config.instagram.directEuQuero), duracao, efeitosDosDados(lido.escolha.tipo), pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config);
-    if (!erro) anotarFormatoDoReel(banco, pendente.chave, `dados-${lido.escolha.tipo}`, agora);
+    // Não existe plano B em ffmpeg para o Reel de dados: depois de 3 falhas ele sai da vez e o robô escolhe outra pauta.
+    if (erro) banco.registrarFalhaDoReel(pendente.chave);
+    else anotarFormatoDoReel(banco, pendente.chave, `dados-${lido.escolha.tipo}`, agora);
     return erro;
   }
   if (lido.formato === 'destaque') {

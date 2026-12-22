@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { analisarDesconto, analisarPreco, compararOfertas, daParaComparar, efeitosDosDados, legendaDosDados, perguntaDosDados, propsDosDados, QUADROS_DOS_DADOS, vereditoDoHistorico, type DadosDoReelDeDados } from '../src/dados.ts';
+import { analisarDesconto, analisarPreco, compararOfertas, daParaComparar, efeitosDosDados, legendaDosDados, ORDEM_DOS_DADOS, perguntaDosDados, propsDosDados, QUADROS_DOS_DADOS, vereditoDoHistorico, type DadosDoReelDeDados } from '../src/dados.ts';
 import { lerConfig } from '../src/config.ts';
 import type { OfertaAvaliada } from '../src/types.ts';
 
@@ -60,4 +60,9 @@ test('props, legenda e tempos do Reel de dados', () => {
   const tsx = readFileSync('remotion/src/Dados.tsx', 'utf8').match(/QUADROS_DOS_DADOS = \{([^}]*)\}/)![1]!;
   for (const [k, v] of Object.entries(QUADROS_DOS_DADOS)) assert.match(tsx, new RegExp(`${k}: ${v}`));
   for (const t of ['historico', 'desconto', 'duelo'] as const) assert.ok(efeitosDosDados(t).every((e) => e.t > 0 && e.t < 17));
+});
+
+test('ordem do dia: 4 Reels, o gráfico em dobro e nunca dois seguidos do mesmo tipo', () => {
+  assert.equal(ORDEM_DOS_DADOS.filter((x) => x === 'historico').length, 2);
+  ORDEM_DOS_DADOS.forEach((x, i) => assert.notEqual(x, ORDEM_DOS_DADOS[(i + 1) % ORDEM_DOS_DADOS.length]));
 });
