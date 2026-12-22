@@ -2,7 +2,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parseEnv } from 'node:util';
 import { CATEGORIAS, definirPalavrasDosNichos } from './categoria.ts';
 import { aplicarTemaDoDia, temaDeHoje } from './temas.ts';
-import { NICHOS_DAS_LOJAS, categoriasMlDosNichos, categoriasShopeeDosNichos, type CategoriaDaShopee } from './nichos.ts';
+import { NICHOS_DAS_LOJAS, aplicarNichosNovos, categoriasMlDosNichos, categoriasShopeeDosNichos, type CategoriaDaShopee } from './nichos.ts';
 
 export interface Config {
   telegram: { token: string; chatId: string };
@@ -183,6 +183,8 @@ export interface Config {
     rotas: Array<{ nicho: string; link: string }>;
     /** Nichos cujos grupos recebem a oferta só com texto e a prévia do link, sem foto (WHATSAPP_SEM_FOTO): nada fica salvo na galeria dos membros. */
     semFoto: string[];
+    /** Grupos cheios (WHATSAPP_CHEIOS): continuam recebendo ofertas, mas nenhum convite, botão ou página manda gente nova para eles. */
+    cheios: string[];
     avisos: string[];
   };
   /** Arte de Story, legenda e roteiro de vídeo das ofertas postadas (aparecem no painel). */
@@ -205,6 +207,23 @@ export function destinosDoWhatsapp(valor: string): string[] {
   const ok = /^https:\/\/(whatsapp\.com\/channel\/|chat\.whatsapp\.com\/)[A-Za-z0-9_-]{8,}\/?$/i;
   // O WhatsApp acrescenta parâmetros ao copiar o link (?s=cl&p=a...): só o endereço até a interrogação importa.
   return [...new Set(valor.split(/[,\s]+/).map((v) => v.trim().replace(/[?#].*$/, '')).filter((v) => ok.test(v)))];
+}
+
+/** Os canais e grupos gerais que ainda aceitam gente nova: sem os marcados como cheios (WHATSAPP_CHEIOS). O 1º da lista é o que os convites usam. */
+export function destinosAbertos(c: { whatsapp: { destinos: string[]; cheios?: string[] } }): string[] {
+  return c.whatsapp.destinos.filter((d) => !c.whatsapp.cheios?.includes(d));
+}
+
+/** Tira os grupos pausados (WHATSAPP_PAUSADOS): ficam guardados no ajustes.env, mas o robô age como se não existissem. */
+function semPausados(env: Env) {
+  const pausados = destinosDoWhatsapp(env.WHATSAPP_PAUSADOS ?? '');
+  const { rotas, avisos } = rotasDoWhatsapp(env.WHATSAPP_ROTAS);
+  return {
+    destinos: destinosDoWhatsapp(env.WHATSAPP_DESTINOS ?? '').filter((d) => !pausados.includes(d)),
+    rotas: rotas.filter((r) => !pausados.includes(r.link)),
+    cheios: destinosDoWhatsapp(env.WHATSAPP_CHEIOS ?? ''),
+    avisos,
+  };
 }
 
 /** WHATSAPP_ROTAS: "nicho=link" separados por vírgula; um nicho pode ter vários links. Inválido vira aviso. */
@@ -400,8 +419,11 @@ export function nichosComDestino(c: Config): string[] {
 export function lerConfig(envOriginal: Env = process.env, agora: Date = new Date()): Config {
   // Tema do dia: na data marcada, os ajustes do tema valem por cima dos de sempre (e somem sozinhos no dia seguinte).
   const env = aplicarTemaDoDia(envOriginal, agora);
+  // Os nichos criados pelo dono entram antes de tudo: rotas, metas e palavras já podem citá-los.
+  const avisosDosNichosNovos = aplicarNichosNovos(env.NICHOS_NOVOS);
   const c = lerConfigBase(env);
   c.temaDoDia = temaDeHoje(envOriginal, agora)?.tema.nome;
+  c.rotas.avisos.push(...avisosDosNichosNovos);
   c.filtro.pontosPorNicho = mapaPorNicho(env.NICHO_PONTOS_MINIMOS ?? PONTOS_POR_NICHO_PADRAO, 'NICHO_PONTOS_MINIMOS', c.rotas.avisos);
   c.rotas.minimos = mapaPorNicho(env.NICHO_MINIMOS, 'NICHO_MINIMOS', c.rotas.avisos);
   c.rotas.minimoPadrao = Math.max(0, numero(env, 'NICHO_MINIMO_PADRAO', 6));
@@ -591,7 +613,7 @@ function lerConfigBase(env: Env): Config {
         return f === 'sombra' || f === 'prefere' ? f : 'preco';
       }),
     },
-    whatsapp: { ativo: ligado(env, 'WHATSAPP_ATIVO', true), porRodada: numero(env, 'WHATSAPP_POR_RODADA', 0), envio: { maximoPorHora: Math.min(30, Math.max(1, numero(env, 'WHATSAPP_MAX_POR_HORA', 10))), esperaMinSeg: Math.max(20, numero(env, 'WHATSAPP_ESPERA_MIN_SEG', 60)), esperaMaxSeg: Math.max(30, numero(env, 'WHATSAPP_ESPERA_MAX_SEG', 150)), idadeMaximaMin: Math.max(15, numero(env, 'WHATSAPP_IDADE_MAXIMA_MIN', 45)), maisNovaPrimeiro: ligado(env, 'WHATSAPP_MAIS_NOVA_PRIMEIRO', true) }, rodape: ligado(env, 'WHATSAPP_RODAPE', true), destinos: destinosDoWhatsapp(env.WHATSAPP_DESTINOS ?? ''), semFoto: lista(env.WHATSAPP_SEM_FOTO).map((n) => n.toLowerCase()), ...rotasDoWhatsapp(env.WHATSAPP_ROTAS) },
+    whatsapp: { ativo: ligado(env, 'WHATSAPP_ATIVO', true), porRodada: numero(env, 'WHATSAPP_POR_RODADA', 0), envio: { maximoPorHora: Math.min(30, Math.max(1, numero(env, 'WHATSAPP_MAX_POR_HORA', 10))), esperaMinSeg: Math.max(20, numero(env, 'WHATSAPP_ESPERA_MIN_SEG', 60)), esperaMaxSeg: Math.max(30, numero(env, 'WHATSAPP_ESPERA_MAX_SEG', 150)), idadeMaximaMin: Math.max(15, numero(env, 'WHATSAPP_IDADE_MAXIMA_MIN', 45)), maisNovaPrimeiro: ligado(env, 'WHATSAPP_MAIS_NOVA_PRIMEIRO', true) }, rodape: ligado(env, 'WHATSAPP_RODAPE', true), semFoto: lista(env.WHATSAPP_SEM_FOTO).map((n) => n.toLowerCase()), ...semPausados(env) },
     social: { ativo: ligado(env, 'SOCIAL_ATIVO', true) },
     instagram: {
       ativo: ligado(env, 'INSTAGRAM_ATIVO', false),

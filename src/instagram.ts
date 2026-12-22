@@ -1,7 +1,7 @@
 import { legendaDosDados, type DadosDoReelDeDados } from './dados.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
 import { comCodigo, comLinkNaLegenda, type ProdutoNumerado } from './codigo.ts';
-import type { Config } from './config.ts';
+import { destinosAbertos, type Config } from './config.ts';
 import type { Banco } from './db.ts';
 import { diaDe, horaDe } from './db.ts';
 import { CHAVE_DIRECT_BLOQUEADO, HORAS_DO_SOCIAL, comentaQueroAtivo, marcaDoToken, textoAlternativo, arquivoDaArte, arquivosDoCarrossel, legendaDoCarrossel, montarLegenda, totalDeImagens, type DadosDoCarrossel, type Fetch } from './social.ts';
@@ -544,7 +544,7 @@ function variante(chave: string, n: number): number {
 
 /** O link para onde o convite leva: o CANAL de WhatsApp (BLOG_WHATSAPP); sem canal, o grupo geral de WHATSAPP_DESTINOS. Vazio se não houver nenhum. */
 export function linkDoGrupo(config: Config): string {
-  const grupo = config.whatsapp.destinos.find((d) => /^https:\/\/chat\.whatsapp\.com\//i.test(d));
+  const grupo = destinosAbertos(config).find((d) => /^https:\/\/chat\.whatsapp\.com\//i.test(d));
   return config.blog.whatsappLink || grupo || '';
 }
 

@@ -4,7 +4,7 @@
  * - Mercado Livre: as categorias da API (`/highlights` devolve os mais vendidos de cada uma).
  * Para o robô puxar só um nicho, use NICHOS_ATIVOS no ajustes.env (ex.: NICHOS_ATIVOS=pet).
  */
-import { CATEGORIAS } from './categoria.ts';
+import { CATEGORIAS, definirNichosNovos, lerNichosNovos } from './categoria.ts';
 
 export interface CategoriaDaShopee {
   id: number;
@@ -64,6 +64,14 @@ export const CATEGORIAS_ML: Record<string, string[]> = {
 
 /** Os nichos que têm categoria nas lojas (todos menos "geral", que é o que não se encaixa em nenhum). */
 export const NICHOS_DAS_LOJAS = CATEGORIAS.filter((n) => n !== 'geral');
+
+/** Põe em vigor os nichos criados pelo dono (NICHOS_NOVOS). Eles não têm categoria nas lojas: as ofertas vêm das buscas pelas palavras. */
+export function aplicarNichosNovos(texto: string | undefined): string[] {
+  const avisos: string[] = [];
+  definirNichosNovos(lerNichosNovos(texto, avisos));
+  NICHOS_DAS_LOJAS.splice(0, NICHOS_DAS_LOJAS.length, ...CATEGORIAS.filter((n) => n !== 'geral'));
+  return avisos;
+}
 
 /** As categorias da Shopee dos nichos dados, na ordem dos nichos, sem repetir categoria (o primeiro nicho que a cita fica com ela). */
 export function categoriasShopeeDosNichos(nichos: string[]): CategoriaDaShopee[] {

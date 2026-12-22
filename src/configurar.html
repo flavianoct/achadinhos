@@ -2,129 +2,150 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0E0E10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <title>Configurar o Mata Preço</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20200%20200%22%3E%3Cg%20transform%3D%22translate(0%200)%20scale(1)%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20rx%3D%2244%22%20fill%3D%22%23E10600%22%2F%3E%3Cg%20transform%3D%22translate(22%2022)%20scale(.78)%22%3E%3Cg%20transform%3D%22rotate(-18%20100%20100)%22%3E%3Cpath%20d%3D%22M26%20100%20L74%2050%20H164%20Q176%2050%20176%2062%20V138%20Q176%20150%20164%20150%20H74%20Z%22%20fill%3D%22%23ffffff%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%2F%3E%3Ccircle%20cx%3D%2270%22%20cy%3D%22100%22%20r%3D%2210%22%20fill%3D%22%23E10600%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M128%2010%20L82%20106%20H112%20L90%20190%20L154%2084%20H122%20L146%2010%20Z%22%20fill%3D%22%23FFD60A%22%20stroke%3D%22%23E10600%22%20stroke-width%3D%2210%22%20stroke-linejoin%3D%22round%22%20paint-order%3D%22stroke%22%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@1,800;1,900&family=Barlow:wght@400;500;600;700;800&display=swap">
 <style>
 .mp-barra{display:flex;align-items:center;gap:6px;background:#0E0E10;color:#fff;border-radius:14px;padding:8px 16px;margin-bottom:16px;font-size:28px}.mp-barra small{margin-left:auto;font:700 11px/1 Barlow,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;background:#FFD60A;color:#0E0E10;padding:6px 9px 5px 11px;border-radius:6px}.marca-nome{font-family:"Barlow Condensed","Arial Narrow",Impact,sans-serif;font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1;white-space:nowrap}.risco{position:relative;display:inline-block;color:#FFD60A}.risco::after{content:"";position:absolute;left:-4%;right:-4%;top:46%;height:.09em;background:#E10600;border-radius:.05em;transform:rotate(-5deg);box-shadow:0 0 0 .03em #0E0E10}
-:root{--fundo:#0E0E10;--bg:#f5f6f8;--card:#fff;--tx:#1b1f27;--mut:#667085;--bd:#e4e7ec;--ok:#12805c;--okbg:#e3f5ee;--av:#a15c07;--avbg:#fdf0d9;--er:#b42318;--erbg:#fde7e4;--ac:#E10600;--acbg:#fde7e6}
-@media(prefers-color-scheme:dark){:root{--bg:#0E0E10;--card:#17171B;--tx:#fff;--mut:#A9A9B3;--bd:#2A2A31;--ok:#4cc79a;--okbg:#12362b;--av:#FFD60A;--avbg:#3a2c0e;--er:#ff8a7e;--erbg:#3d1714;--ac:#FF3B30;--acbg:#2A1110}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:20px 16px 120px}
-h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:28px 0 10px}
-.sub,.nota{color:var(--mut);font-size:13px}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin-bottom:12px}
-.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
-label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
-input[type=text],input[type=number],input[type=url],input[type=date],select{width:100%;padding:8px 10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px}
-input[type=range]{width:100%}
+:root{--bg:#f5f6f8;--card:#fff;--tx:#1b1f27;--mut:#5b6472;--bd:#dfe3e9;--ok:#0f6b4c;--okbg:#e3f5ee;--av:#8a4b00;--avbg:#fdf0d9;--er:#b42318;--erbg:#fde7e4;--ac:#E10600;--acbg:#fde7e6}
+@media(prefers-color-scheme:dark){:root{--bg:#0E0E10;--card:#17171B;--tx:#fff;--mut:#A9A9B3;--bd:#2f2f37;--ok:#4cc79a;--okbg:#12362b;--av:#FFD60A;--avbg:#3a2c0e;--er:#ff8a7e;--erbg:#3d1714;--ac:#E10600;--acbg:#2A1110}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:720px;margin:0 auto;padding:16px 16px 136px}
+h2{font-size:20px;line-height:1.25;margin:0 0 4px}h3{font-size:16px;margin:0}
+.nota{color:var(--mut);font-size:14px;margin:0 0 16px}
+.abas{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:8px;overflow-x:auto;padding:8px 16px;margin:0 -16px 16px;scrollbar-width:none}
+.abas::-webkit-scrollbar{display:none}
+.abas button{flex:none;border-radius:999px;color:var(--mut)}
+.abas button[aria-selected=true]{background:var(--tx);color:var(--bg);border-color:var(--tx)}
+button,.bt{font:inherit;font-weight:600;font-size:15px;min-height:44px;border-radius:12px;padding:8px 16px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button:disabled{opacity:.45;cursor:default}
+button.p,.bt.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.x{color:var(--er)}button.larga,.bt.larga{width:100%}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+.secao{display:flex;align-items:center;gap:8px;margin:24px 0 8px}.secao h3{flex:1}
+.grupo .topo{display:flex;gap:12px;align-items:flex-start}
+.grupo .nome{font-weight:600;overflow-wrap:anywhere}
+.grupo .link{color:var(--mut);font-size:13px;overflow-wrap:anywhere}
+.selos{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.selo{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:var(--bg);color:var(--mut)}
+.selo.ok{background:var(--okbg);color:var(--ok)}.selo.av{background:var(--avbg);color:var(--av)}
+.estado{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin:12px 0 8px}
+.estado button{border:0;background:none;padding:4px;color:var(--mut)}
+.estado button[aria-pressed=true]{background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.acoes{display:flex;gap:8px}.acoes>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border-radius:999px;padding:8px 12px}
+.chips button[aria-pressed=true]{background:var(--acbg);border-color:var(--ac)}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+input[type=text],input[type=number],input[type=url],input[type=date],input[type=password],select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
 input.erro{border-color:var(--er);background:var(--erbg)}
-.chave{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;cursor:pointer}
-.chave input{width:18px;height:18px}
-.ajuda{color:var(--mut);font-size:12px;margin-top:3px}
-.tabela{overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:14px;min-width:760px}
-th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}th{color:var(--mut);font-size:12px;font-weight:600}
-tr:last-child td{border-bottom:0}
-td input[type=text]{min-width:130px}
-.lista .item{display:flex;gap:8px;margin-bottom:8px}.lista .item input{flex:1}
-button{font:inherit;font-size:14px;border-radius:8px;padding:8px 14px;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx)}
-button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-button.x{padding:6px 10px;color:var(--er)}
-.barra{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:12px 16px}
-.barra .in{max-width:1000px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.barra .msg{flex:1;min-width:200px;font-size:13px}
-.aviso{background:var(--avbg);color:var(--av);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
-.erro-box{background:var(--erbg);color:var(--er);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
-.ok-box{background:var(--okbg);color:var(--ok);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:14px}
-.cupom{border:1px solid var(--bd);border-radius:10px;padding:12px;margin-bottom:10px}
-.cupom .campos{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
-pre{white-space:pre-wrap;word-break:break-word;background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-size:12px;max-height:260px;overflow:auto}
-a{color:var(--ac)}
+.campo{margin-bottom:16px}.ajuda{color:var(--mut);font-size:13px;margin-top:4px}
+.campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}
+.chave{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;font-size:16px;cursor:pointer}
+.chave span{flex:1}
+.chave input{appearance:none;-webkit-appearance:none;flex:none;width:48px;height:28px;border-radius:999px;background:var(--bd);position:relative;margin:0;cursor:pointer;transition:background .15s}
+.chave input::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.chave input:checked{background:#12805c}.chave input:checked::after{transform:translateX(20px)}
+details.card{padding:0}summary{padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;list-style:none;min-height:56px}
+summary::-webkit-details-marker{display:none}summary::after{content:"▾";color:var(--mut)}details[open] summary::after{transform:rotate(180deg)}
+summary .t{flex:1}summary .t b{display:block}summary .t span{color:var(--mut);font-size:13px}
+details .corpo{padding:0 16px 8px}
+.caixa{border-radius:12px;padding:12px;margin:0 0 12px;font-size:14px;background:var(--avbg);color:var(--av);overflow-wrap:anywhere}
+.caixa.er{background:var(--erbg);color:var(--er)}.caixa.ok{background:var(--okbg);color:var(--ok)}
+.barra{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--card);border-top:1px solid var(--bd);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.barra .in{max-width:720px;margin:0 auto;display:flex;gap:12px;align-items:center}
+.barra .msg{flex:1;font-size:14px;color:var(--mut)}
+dialog{border:0;padding:0;background:var(--card);color:var(--tx);width:100%;max-width:560px;max-height:92dvh;border-radius:20px 20px 0 0;margin:auto auto 0}
+@media(min-width:640px){dialog{border-radius:20px;margin:auto}}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog .in{padding:20px 16px calc(20px + env(safe-area-inset-bottom))}
+dialog h2{margin-bottom:12px}
+ul.lista,ol.lista{margin:0 0 16px;padding-left:20px;font-size:15px}.lista li{margin-bottom:8px;overflow-wrap:anywhere}
+.linha{display:flex;gap:8px}.linha input{flex:1;min-width:0}
+a{color:inherit}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
 <div class="mp-barra"><svg class="logo" viewBox="0 0 200 200" width="40" height="40" aria-hidden="true"><g transform="rotate(-18 100 100)"><path d="M26 100 L74 50 H164 Q176 50 176 62 V138 Q176 150 164 150 H74 Z" fill="#E10600" stroke="#E10600" stroke-width="10" stroke-linejoin="round"/><circle cx="70" cy="100" r="10" fill="#0E0E10"/></g><path d="M128 10 L82 106 H112 L90 190 L154 84 H122 L146 10 Z" fill="#FFD60A" stroke="#0E0E10" stroke-width="10" stroke-linejoin="round" paint-order="stroke"/></svg><span class="marca-nome">Mata <span class="risco">Preço</span></span><small>Configurar</small></div>
-<h1>Configurar o robô</h1>
-<div class="sub">Mude com seletores e salve no GitHub. Esta página não guarda senha nem chave e não altera nada sozinha: o botão copia o arquivo novo e abre o editor do GitHub, onde só você (logado) consegue salvar. <a href="painel.html">Voltar ao painel</a></div>
-<div id="estado" class="aviso">Carregando os ajustes atuais do GitHub…</div>
-
+<div id="estado" class="caixa" role="status">Carregando os ajustes…</div>
 <div id="tudo" hidden>
-<h2>Lojas</h2>
-<div class="card campos" id="g-lojas"></div>
+<div class="abas" role="tablist" id="abas"></div>
 
-<h2>Filtro de ofertas</h2>
-<div class="card campos" id="g-filtro"></div>
+<section data-aba="grupos">
+<h2>Grupos e canais</h2>
+<p class="nota">Cada nicho pode ter vários grupos, e todos recebem as ofertas dele. Quando um encher, adicione o próximo e marque o antigo como <b>Cheio</b>: ele continua recebendo, e os convites passam para o novo.</p>
+<button class="p larga" id="add">+ Adicionar grupo ou canal</button>
+<div id="grupos"></div>
+</section>
 
-<h2>Ritmo e horário</h2>
+<section data-aba="nichos" hidden>
+<h2>Nichos</h2>
+<p class="nota">Toque em um nicho para mudar quantas ofertas saem e para onde vão.</p>
+<button class="p larga" id="nicho-add" style="margin-bottom:16px">+ Criar nicho</button>
+<div id="nichos"></div>
+<div class="card" id="g-geral"></div>
+</section>
+
+<section data-aba="ritmo" hidden>
+<h2>Horário e ritmo</h2>
+<p class="nota">Quando o robô posta e com que velocidade.</p>
 <div class="card campos" id="g-ritmo"></div>
+</section>
 
-<h2>Nichos, canais e grupos</h2>
-<div class="card">
-<div class="nota">Cada oferta é classificada sozinha em um nicho. Aqui você escolhe para onde vai cada nicho. Canal do Telegram: <code>@nomedocanal</code> ou o ID numérico (o bot precisa ser administrador). Grupos e canais de WhatsApp: links de convite, separados por vírgula. Nicho sem canal próprio vai para o canal geral, se a caixa "No geral" estiver marcada.</div>
-<div class="tabela"><table id="nichos"></table></div>
-</div>
-<div class="card campos" id="g-geral"></div>
+<section data-aba="lojas" hidden>
+<h2>Lojas e filtro</h2>
+<p class="nota">De onde vêm as ofertas e o que pode passar.</p>
+<div class="card" id="g-lojas"></div>
+<div class="card campos" id="g-filtro"></div>
+</section>
 
-<h2>WhatsApp: canais e grupos gerais</h2>
-<div class="card">
-<div class="nota">Recebem as ofertas de todos os nichos marcados como "No geral". Cole o link do canal (https://whatsapp.com/channel/…) ou o convite do grupo (https://chat.whatsapp.com/…). O número do enviador precisa ser membro do grupo.</div>
-<div class="lista" id="zap"></div>
-<button id="zap-add">+ Adicionar canal ou grupo</button>
-</div>
-
-<h2>Cupons, campanhas e vendas</h2>
-<div class="card campos" id="g-cupons"></div>
-
-<h2>Cupons cadastrados (cupons.json)</h2>
-<div class="card">
-<div class="nota">O robô posta só cupons dentro da validade, até o limite por dia. O link precisa ser do Mercado Livre (mercadolivre.com.br, meli.la) ou da Shopee (shopee.com.br, shp.ee).</div>
+<section data-aba="cupons" hidden>
+<h2>Cupons</h2>
+<p class="nota">O robô posta só os que estão na validade. O link precisa ser do Mercado Livre ou da Shopee.</p>
+<div class="card" id="g-cupons"></div>
 <div id="cupons"></div>
-<button id="cupom-add">+ Adicionar cupom</button>
-</div>
+<button class="larga" id="cupom-add">+ Adicionar cupom</button>
+</section>
 
-<h2>Mudanças</h2>
-<div class="card"><div id="mudancas" class="nota">Nada mudou ainda.</div></div>
+<p class="nota" style="margin-top:32px"><a href="painel.html">Voltar ao painel</a> · <button id="acesso" style="min-height:44px;border:0;background:none;padding:0;font-size:14px;text-decoration:underline;color:inherit">Acesso deste aparelho</button></p>
 </div>
 </main>
 
-<div class="barra"><div class="in">
-<div class="msg" id="barra-msg">Mude o que quiser acima.</div>
-<button id="salvar-aj" class="p" disabled>Salvar ajustes no GitHub</button>
-<button id="salvar-cp" disabled>Salvar cupons no GitHub</button>
-</div></div>
+<div class="barra" id="barra" hidden><div class="in"><div class="msg" id="msg" role="status">Nada mudou ainda.</div><button class="p" id="salvar" disabled>Salvar</button></div></div>
+<dialog id="folha"><div class="in" id="folha-in"></div></dialog>
 
 <script>
 const NICHOS = /*NICHOS*/[];
+const FABRICA = NICHOS.map((n) => n.chave);
 const $ = (id) => document.getElementById(id);
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
-let repo = '';
-let original = '';
-let cuponsOriginal = '[]';
-let valores = {};
-let cupons = [];
-const erros = new Set();
-
+const botao = (texto, classe, acao) => { const b = el('button', classe, texto); b.type = 'button'; b.onclick = acao; return b; };
 const lista = (v) => String(v || '').split(',').map((x) => x.trim()).filter(Boolean);
-const RE_CANAL_TG = /^(@[A-Za-z][A-Za-z0-9_]{4,}|-?\d{5,})$/;
-const RE_ZAP = /^https:\/\/(whatsapp\.com\/channel\/|chat\.whatsapp\.com\/)[A-Za-z0-9_-]{8,}\/?$/i;
-const limparZap = (v) => v.trim().replace(/[?#].*$/, '');
+const lojasNichos = () => NICHOS.filter((n) => n.chave !== 'geral');
+const nicho = (k) => NICHOS.find((n) => n.chave === k) || { chave: k, nome: k, emoji: '🏷️' };
+let repo = '', original = '', valores = {}, itens = [], cupons = [], cuponsBase = '', token = '';
+const erros = new Map();
 
-/** Lê "CHAVE=valor" do ajustes.env (comentários e linhas em branco ficam como estão ao salvar). */
+// ───────── ajustes.env ─────────
+
+/** Lê "CHAVE=valor" (comentários e linhas em branco ficam como estão ao salvar). */
 function lerEnv(texto) {
   const v = {};
-  for (const linha of texto.split(/\r?\n/)) {
-    const m = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(linha);
-    if (m) v[m[1]] = m[2].trim();
-  }
+  for (const linha of texto.split(/\r?\n/)) { const m = /^([A-Z][A-Z0-9_]*)=(.*)$/.exec(linha); if (m) v[m[1]] = m[2].trim(); }
   return v;
 }
-
-/** Escreve os valores no texto original: troca a linha da chave; chave nova vai para o fim. */
+/** Troca só as linhas das chaves dadas; chave nova vai para o fim. Mantém o tipo de quebra de linha do arquivo. */
 function escreverEnv(texto, v) {
+  const fim = texto.includes('\r\n') ? '\r\n' : '\n';
   const vistas = new Set();
   const linhas = texto.split(/\r?\n/).map((linha) => {
     const m = /^([A-Z][A-Z0-9_]*)=/.exec(linha);
@@ -134,252 +155,495 @@ function escreverEnv(texto, v) {
   });
   const novas = Object.keys(v).filter((k) => !vistas.has(k) && v[k] !== '');
   if (novas.length) {
-    if (linhas[linhas.length - 1] === '') linhas.pop();
-    linhas.push('', '# ---------- Ajustes salvos pela página Configurar ----------', ...novas.map((k) => k + '=' + v[k]), '');
+    while (linhas[linhas.length - 1] === '') linhas.pop();
+    const titulo = '# ---------- Ajustes salvos pela página Configurar ----------';
+    if (!linhas.includes(titulo)) linhas.push('', titulo);
+    linhas.push(...novas.map((k) => k + '=' + v[k]), '');
   }
-  return linhas.join('\n');
+  return linhas.join(fim);
 }
+/** Só o que mudou: { CHAVE: valor novo }. */
+function mudancas() {
+  const antes = lerEnv(original), m = {};
+  for (const k of Object.keys(valores)) { const novo = String(valores[k]).replace(/[\r\n]+/g, ' ').trim(); if ((antes[k] ?? '') !== novo) m[k] = novo; }
+  return m;
+}
+const mapa = (chave) => Object.fromEntries(lista(valores[chave]).map((x) => x.split('=').map((y) => y.trim())).filter((p) => p.length === 2).map(([k, v]) => [k.toLowerCase(), v]));
+function porNoMapa(chave, k, v) { const m = mapa(chave); if (v === '') delete m[k]; else m[k] = v; valores[chave] = Object.entries(m).map((p) => p.join('=')).join(','); atualizar(); }
+
+// ───────── grupos e canais ─────────
+
+const codigoDe = (link) => link.replace(/\/+$/, '').split('/').pop();
+const mesmoLink = (a, b) => a.replace(/\/+$/, '') === b.replace(/\/+$/, '');
+const ehGrupo = (i) => i.tipo === 'zap' && i.link.includes('chat.whatsapp.com');
+const limparNome = (n) => n.replace(/[,=#"'`\\$\r\n]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40);
+
+/** Entende o que foi colado: o link do WhatsApp (mesmo no meio da mensagem de convite) ou o canal do Telegram. */
+function entenderLink(texto) {
+  const t = texto.trim();
+  const z = /https?:\/\/(?:www\.)?(whatsapp\.com\/channel|chat\.whatsapp\.com)\/(?:invite\/)?([A-Za-z0-9_-]{8,})/i.exec(t);
+  if (z) return { tipo: 'zap', link: 'https://' + z[1].toLowerCase() + '/' + z[2] };
+  if (/t\.me\/(\+|joinchat)/i.test(t)) return { erro: 'Esse é um convite privado do Telegram. Use o @nome do canal ou o número de ID dele.' };
+  const g = /(?:t\.me\/|^@)([A-Za-z][A-Za-z0-9_]{4,})/i.exec(t);
+  if (g) return { tipo: 'tg', link: '@' + g[1] };
+  if (/^-?\d{5,}$/.test(t)) return { tipo: 'tg', link: t };
+  return { erro: t ? 'Não reconheci esse link. Use o convite do grupo, o link do canal do WhatsApp ou o @canal do Telegram.' : 'Cole o link do grupo ou canal.' };
+}
+
+function lerItens() {
+  itens = [];
+  const tem = (chave, link) => lista(valores[chave]).some((x) => mesmoLink(x, link));
+  const nomes = {};
+  for (const x of lista(valores.WHATSAPP_NOMES)) { const i = x.indexOf('='); if (i > 0) nomes[x.slice(0, i)] = x.slice(i + 1); }
+  const por = (tipo, link, n) => {
+    let i = itens.find((x) => x.tipo === tipo && mesmoLink(x.link, link));
+    if (!i) itens.push(i = { tipo, link, geral: false, nichos: [], nome: nomes[codigoDe(link)] || '', estado: tem('WHATSAPP_PAUSADOS', link) ? 'pausado' : tem('WHATSAPP_CHEIOS', link) ? 'cheio' : 'ativo' });
+    if (n) { if (!i.nichos.includes(n)) i.nichos.push(n); } else i.geral = true;
+  };
+  for (const l of lista(valores.WHATSAPP_DESTINOS)) por('zap', l.replace(/[?#].*$/, ''));
+  for (const x of lista(valores.WHATSAPP_ROTAS)) { const i = x.indexOf('='); if (i > 0) por('zap', x.slice(i + 1).trim().replace(/[?#].*$/, ''), x.slice(0, i).trim().toLowerCase()); }
+  for (const x of lista(valores.ROTAS_TELEGRAM)) { const i = x.indexOf('='); if (i > 0) por('tg', x.slice(i + 1).trim(), x.slice(0, i).trim().toLowerCase()); }
+}
+function guardarItens() {
+  const z = itens.filter((i) => i.tipo === 'zap');
+  const links = (e) => z.filter((i) => i.estado === e).map((i) => i.link).join(',');
+  valores.WHATSAPP_DESTINOS = z.filter((i) => i.geral).map((i) => i.link).join(',');
+  valores.WHATSAPP_ROTAS = z.flatMap((i) => i.nichos.map((n) => n + '=' + i.link)).join(',');
+  valores.ROTAS_TELEGRAM = itens.filter((i) => i.tipo === 'tg').flatMap((i) => i.nichos.map((n) => n + '=' + i.link)).join(',');
+  valores.WHATSAPP_CHEIOS = links('cheio');
+  valores.WHATSAPP_PAUSADOS = links('pausado');
+  valores.WHATSAPP_NOMES = itens.filter((i) => i.nome).map((i) => codigoDe(i.link) + '=' + limparNome(i.nome)).join(',');
+  montarGrupos(); montarNichos(); atualizar();
+}
+const doDestino = (k) => itens.filter((i) => (k === '*' ? i.geral : i.nichos.includes(k)));
+
+function montarGrupos() {
+  const c = $('grupos'); c.textContent = '';
+  const secoes = [{ chave: '*', titulo: '🛍️ Todas as ofertas' }, ...NICHOS.map((n) => ({ chave: n.chave, titulo: n.emoji + ' ' + n.nome }))];
+  const vazios = [];
+  for (const s of secoes) {
+    const meus = doDestino(s.chave);
+    if (!meus.length) { if (s.chave !== 'geral') vazios.push(s); continue; }
+    const t = el('div', 'secao'); t.append(el('h3', '', s.titulo));
+    const mais = botao('+ Grupo', '', () => folhaDoGrupo(null, s.chave)); mais.setAttribute('aria-label', 'Adicionar grupo em ' + s.titulo);
+    t.append(mais); c.append(t);
+    const grupos = meus.filter((i) => ehGrupo(i) && i.estado !== 'pausado');
+    if (grupos.length && grupos.every((i) => i.estado === 'cheio')) c.append(el('div', 'caixa', 'Todos os grupos daqui estão cheios. Crie um novo e adicione o link, senão ninguém mais recebe convite para eles.'));
+    const primeiro = s.chave === '*' ? grupos.find((i) => i.estado === 'ativo') : null;
+    meus.forEach((i, n) => c.append(cartao(i, i === primeiro, n + 1)));
+  }
+  if (vazios.length) {
+    const t = el('div', 'secao'); t.append(el('h3', '', 'Sem grupo próprio')); c.append(t);
+    c.append(el('p', 'nota', 'As ofertas destes saem nos grupos de todas as ofertas. Toque para criar um só dele.'));
+    const ch = el('div', 'chips'); vazios.forEach((s) => ch.append(botao(s.titulo, '', () => folhaDoGrupo(null, s.chave)))); c.append(ch);
+  }
+}
+function cartao(i, convites, n) {
+  const d = el('div', 'card grupo');
+  const tipo = i.tipo === 'tg' ? 'Canal do Telegram' : ehGrupo(i) ? 'Grupo do WhatsApp' : 'Canal do WhatsApp';
+  const nome = i.nome || tipo + ' ' + n;
+  d.append(el('div', 'nome', nome), el('div', 'link', i.link.replace('https://', '')));
+  const s = el('div', 'selos'); s.append(el('span', 'selo', tipo));
+  if (convites) s.append(el('span', 'selo ok', 'Recebe os convites'));
+  if (i.estado === 'cheio') s.append(el('span', 'selo av', 'Cheio: só ofertas, sem convites'));
+  if (i.estado === 'pausado') s.append(el('span', 'selo av', 'Pausado: não recebe nada'));
+  d.append(s);
+  if (i.tipo === 'zap') {
+    const e = el('div', 'estado'); e.setAttribute('role', 'group'); e.setAttribute('aria-label', 'Situação de ' + nome);
+    for (const [k, t] of ehGrupo(i) ? [['ativo', 'Ativo'], ['cheio', 'Cheio'], ['pausado', 'Pausado']] : [['ativo', 'Ativo'], ['pausado', 'Pausado']]) {
+      const b = botao(t, '', () => { i.estado = k; guardarItens(); }); b.setAttribute('aria-pressed', String(i.estado === k)); e.append(b);
+    }
+    if (!ehGrupo(i)) e.style.gridTemplateColumns = '1fr 1fr';
+    d.append(e);
+  } else d.append(el('div', 'ajuda', ' '));
+  const a = el('div', 'acoes');
+  a.append(botao('Editar', '', () => folhaDoGrupo(i)));
+  const url = i.tipo === 'zap' ? i.link : i.link.startsWith('@') ? 'https://t.me/' + i.link.slice(1) : '';
+  if (url) { const l = el('a', 'bt', 'Abrir'); l.href = url; l.target = '_blank'; l.rel = 'noopener noreferrer'; a.append(l); }
+  d.append(a);
+  return d;
+}
+
+const abrirFolha = (titulo) => { const f = $('folha-in'); f.textContent = ''; f.append(el('h2', '', titulo)); if (!$('folha').open) $('folha').showModal(); $('folha').scrollTop = 0; return f; };
+const fecharFolha = () => $('folha').close();
+function campoNaFolha(f, rotulo, tipo, valor, extra = {}) {
+  const d = el('div', 'campo'), l = el('label', '', rotulo), i = el('input');
+  i.type = tipo; i.value = valor || ''; i.id = 'f' + Math.random().toString(36).slice(2); l.htmlFor = i.id;
+  Object.assign(i, extra.props || {}); d.append(l);
+  if (extra.aoLado) { const li = el('div', 'linha'); li.append(i, extra.aoLado(i)); d.append(li); } else d.append(i);
+  if (extra.ajuda) d.append(el('div', 'ajuda', extra.ajuda));
+  f.append(d); return i;
+}
+
+/** Adicionar (item null) ou editar um grupo ou canal. */
+function folhaDoGrupo(item, destino) {
+  const f = abrirFolha(item ? 'Editar' : 'Adicionar grupo ou canal');
+  const escolha = new Set(item ? (item.geral ? ['*'] : item.nichos) : destino ? [destino] : []);
+  const iLink = campoNaFolha(f, 'Link do grupo ou canal', 'text', item && item.link, {
+    props: { placeholder: 'https://chat.whatsapp.com/…', autocapitalize: 'off', autocomplete: 'off', spellcheck: false },
+    ajuda: 'Pode colar a mensagem de convite inteira. Vale grupo e canal do WhatsApp e @canal do Telegram.',
+    aoLado: (i) => botao('Colar', '', async () => { try { i.value = await navigator.clipboard.readText(); i.oninput(); } catch { i.focus(); } }),
+  });
+  const iNome = campoNaFolha(f, 'Nome para você reconhecer (opcional)', 'text', item && item.nome, { props: { placeholder: 'Achados Pet 2', maxLength: 40 } });
+  f.append(el('label', '', 'O que ele recebe'));
+  const ch = el('div', 'chips'); ch.style.marginBottom = '16px';
+  const dEncheu = el('label', 'chave'); const cEncheu = el('input'); cEncheu.type = 'checkbox';
+  dEncheu.append(el('span', '', 'O grupo antigo encheu: marcar como cheio'), cEncheu);
+  const aviso = el('div', 'caixa'); const erro = el('div', 'caixa er'); erro.hidden = true; erro.setAttribute('role', 'alert');
+  const antigos = () => itens.filter((x) => x !== item && ehGrupo(x) && x.estado === 'ativo' && [...escolha].some((k) => (k === '*' ? x.geral : x.nichos.includes(k))));
+  const pintar = () => {
+    const lido = entenderLink(iLink.value);
+    ch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(escolha.has(b.dataset.k))));
+    const novoGrupo = !item && lido.tipo === 'zap' && lido.link.includes('chat.');
+    dEncheu.hidden = !novoGrupo || !antigos().length;
+    aviso.textContent = lido.tipo === 'tg' ? 'Antes de salvar: coloque o bot do robô como administrador do canal.' : lido.link && !lido.link.includes('chat.') ? 'Antes de salvar: o número do robô precisa ser dono ou administrador do canal.' : 'Antes de salvar: coloque o número do robô no grupo e deixe como administrador. Sem isso, o grupo é pulado.';
+  };
+  const opcoes = [{ chave: '*', emoji: '🛍️', nome: 'Todas as ofertas' }, ...NICHOS.filter((n) => n.chave !== 'geral' || escolha.has('geral'))];
+  for (const o of opcoes) {
+    const b = botao(o.emoji + ' ' + o.nome, '', () => {
+      if (escolha.has(o.chave)) escolha.delete(o.chave); else { if (o.chave === '*') escolha.clear(); else escolha.delete('*'); escolha.add(o.chave); }
+      pintar();
+    });
+    b.dataset.k = o.chave; ch.append(b);
+  }
+  iLink.oninput = () => { erro.hidden = true; pintar(); };
+  f.append(ch, dEncheu, aviso, erro);
+  const falhar = (t) => { erro.textContent = t; erro.hidden = false; erro.scrollIntoView({ block: 'nearest' }); };
+  const a = el('div', 'acoes');
+  a.append(botao('Cancelar', '', fecharFolha), botao(item ? 'Pronto' : 'Adicionar', 'p', () => {
+    const l = entenderLink(iLink.value);
+    if (l.erro) return falhar(l.erro);
+    if (!escolha.size) return falhar('Escolha o que esse grupo recebe.');
+    if (itens.some((x) => x !== item && x.tipo === l.tipo && mesmoLink(x.link, l.link))) return falhar('Esse link já está na lista. Use o Editar dele.');
+    if (l.tipo === 'tg') {
+      if (escolha.has('*')) return falhar('O canal geral do Telegram não muda por aqui. Escolha um ou mais nichos.');
+      const outro = itens.find((x) => x !== item && x.tipo === 'tg' && x.nichos.some((n) => escolha.has(n)));
+      if (outro) return falhar('No Telegram cada nicho tem um canal só, e ' + outro.link + ' já cuida desse. Edite ou remova ele antes.');
+    }
+    if (!dEncheu.hidden && cEncheu.checked) antigos().forEach((x) => { x.estado = 'cheio'; });
+    const alvo = item || { estado: 'ativo' };
+    if (l.tipo === 'tg' || (alvo.estado === 'cheio' && !l.link.includes('chat.'))) alvo.estado = 'ativo';
+    Object.assign(alvo, l, { nome: limparNome(iNome.value), geral: escolha.has('*'), nichos: [...escolha].filter((k) => k !== '*') });
+    if (!item) itens.push(alvo);
+    fecharFolha(); guardarItens();
+  }));
+  f.append(a);
+  if (item) {
+    let certeza = false;
+    const r = botao('Remover da lista', 'x larga', () => {
+      if (!certeza) { certeza = true; r.textContent = 'Toque de novo para remover'; return; }
+      itens.splice(itens.indexOf(item), 1); fecharFolha(); guardarItens();
+    });
+    r.style.marginTop = '8px'; f.append(r);
+  }
+  pintar();
+}
+
+// ───────── campos ─────────
 
 function marcarErro(input, chave, mensagem) {
-  input.classList.toggle('erro', Boolean(mensagem));
-  input.title = mensagem || '';
-  if (mensagem) erros.add(chave); else erros.delete(chave);
+  input.classList.toggle('erro', Boolean(mensagem)); input.setAttribute('aria-invalid', String(Boolean(mensagem)));
+  if (mensagem) erros.set(chave, mensagem); else erros.delete(chave);
 }
-
-// ───────── campos simples ─────────
-
-function campoSimNao(grupo, chave, rotulo, ajuda, padrao = '0') {
-  const d = el('div');
-  const l = el('label', 'chave');
-  const i = el('input'); i.type = 'checkbox';
-  i.checked = ['1', 'true', 'sim', 's', 'on'].includes(String(valores[chave] ?? padrao).toLowerCase());
-  i.onchange = () => { valores[chave] = i.checked ? '1' : '0'; atualizar(); };
-  l.append(i, el('span', '', rotulo));
-  d.append(l);
-  if (ajuda) d.append(el('div', 'ajuda', ajuda));
-  $(grupo).append(d);
+const ligado = (v) => ['1', 'true', 'sim', 's', 'on'].includes(String(v).toLowerCase());
+function chave(pai, rotulo, valor, aoMudar, ajuda) {
+  const d = el('div', 'campo'), l = el('label', 'chave'), i = el('input'); i.type = 'checkbox'; i.checked = valor; i.onchange = () => aoMudar(i.checked, i);
+  l.append(el('span', '', rotulo), i); d.append(l); if (ajuda) d.append(el('div', 'ajuda', ajuda)); pai.append(d); return i;
 }
-
-function campoNumero(grupo, chave, rotulo, { min = 0, max, passo = 1, deslizar = false, ajuda, padrao = '' } = {}) {
-  const d = el('div');
-  const rot = el('label', '', rotulo);
-  d.append(rot);
-  const i = el('input'); i.type = deslizar ? 'range' : 'number'; i.min = min; if (max !== undefined) i.max = max; i.step = passo;
-  i.value = valores[chave] ?? padrao;
-  const mostra = el('span', 'sub');
-  const pintar = () => { if (deslizar) mostra.textContent = ' ' + i.value; };
+function entrada(pai, id, rotulo, tipo, valor, aoMudar, { min = 0, max, passo = 1, ajuda, dica, vazio = false } = {}) {
+  const d = el('div', 'campo'), l = el('label', '', rotulo), i = el('input'); i.id = 'c-' + id; l.htmlFor = i.id; i.type = tipo; i.value = valor;
+  if (dica) i.placeholder = dica;
+  if (tipo === 'number') { i.min = min; if (max !== undefined) i.max = max; i.step = passo; i.inputMode = passo < 1 ? 'decimal' : 'numeric'; }
+  const aj = el('div', 'ajuda', ajuda || '');
   i.oninput = () => {
-    pintar();
-    const n = Number(i.value);
-    marcarErro(i, chave, i.value === '' || !Number.isFinite(n) || n < min || (max !== undefined && n > max) ? 'Número entre ' + min + (max !== undefined ? ' e ' + max : ' ou mais') : '');
-    valores[chave] = i.value;
-    atualizar();
+    if (tipo === 'number') {
+      const n = Number(i.value);
+      const ruim = i.validity.badInput || (i.value === '' ? !vazio : !Number.isFinite(n) || n < min || (max !== undefined && n > max) || (passo === 1 && !Number.isInteger(n)));
+      const m = ruim ? rotulo + ': use um número ' + (max !== undefined ? 'de ' + min + ' a ' + max : 'a partir de ' + min) + '.' : '';
+      marcarErro(i, id, m); aj.textContent = m || ajuda || '';
+    }
+    aoMudar(i.value.trim());
   };
-  pintar();
-  rot.append(mostra);
-  d.append(i);
-  if (ajuda) d.append(el('div', 'ajuda', ajuda));
-  $(grupo).append(d);
+  d.append(l, i, aj); pai.append(d); return i;
 }
-
-function campoHora(grupo, chave, rotulo, padrao) {
-  const d = el('div');
-  d.append(el('label', '', rotulo));
-  const s = el('select');
+const simNao = (g, k, rotulo, ajuda, padrao = '0') => chave($(g), rotulo, ligado(valores[k] ?? padrao), (v) => { valores[k] = v ? '1' : '0'; atualizar(); }, ajuda);
+const numero = (g, k, rotulo, o = {}) => entrada($(g), k, rotulo, 'number', valores[k] ?? o.padrao ?? '', (v) => { valores[k] = v; atualizar(); }, o);
+function hora(g, k, rotulo, padrao) {
+  const d = el('div', 'campo'), l = el('label', '', rotulo), s = el('select'); s.id = 'c-' + k; l.htmlFor = s.id;
   for (let h = 0; h <= 24; h++) { const o = el('option', '', h + 'h'); o.value = String(h); s.append(o); }
-  s.value = String(valores[chave] ?? padrao);
-  s.onchange = () => { valores[chave] = s.value; atualizar(); };
-  d.append(s);
-  $(grupo).append(d);
-}
-
-function campoTexto(grupo, chave, rotulo, ajuda) {
-  const d = el('div');
-  d.append(el('label', '', rotulo));
-  const i = el('input'); i.type = 'text'; i.value = valores[chave] ?? '';
-  i.oninput = () => { valores[chave] = i.value.trim(); atualizar(); };
-  d.append(i);
-  if (ajuda) d.append(el('div', 'ajuda', ajuda));
-  $(grupo).append(d);
+  s.value = String(valores[k] ?? padrao);
+  s.onchange = () => { valores[k] = s.value; atualizar(); };
+  d.append(l, s); $(g).append(d);
 }
 
 // ───────── nichos ─────────
 
-function lerPares(texto) {
-  const m = {};
-  for (const item of lista(texto)) {
-    const i = item.indexOf('=');
-    if (i < 1) continue;
-    const k = item.slice(0, i).trim().toLowerCase();
-    (m[k] = m[k] || []).push(item.slice(i + 1).trim());
-  }
-  return m;
+const noGeral = (k) => { const so = lista(valores.GERAL_NICHOS).map((x) => x.toLowerCase()), sem = lista(valores.GERAL_SEM_NICHOS).map((x) => x.toLowerCase()); return !sem.includes(k) && (!so.length || so.includes(k)); };
+/** Lista em que vazio = todos (NICHOS_ATIVOS, INSTAGRAM_NICHOS). */
+const naLista = (k, n, padrao) => { const l = lista(valores[k] ?? padrao).map((x) => x.toLowerCase()); return !l.length || l.includes(n); };
+function mudarLista(k, n, liga, padrao, input) {
+  const novos = lojasNichos().map((x) => x.chave).filter((x) => (x === n ? liga : naLista(k, x, padrao)));
+  if (!novos.length) { input.checked = true; $('msg').textContent = 'Precisa ficar pelo menos um nicho ligado.'; return; }
+  valores[k] = novos.length === lojasNichos().length ? '' : novos.join(',');
+  montarNichos(); atualizar();
 }
-
 function montarNichos() {
-  const tg = lerPares(valores.ROTAS_TELEGRAM);
-  const zap = lerPares(valores.WHATSAPP_ROTAS);
-  const lim = lerPares(valores.NICHO_LIMITES);
-  // "No geral": o que GERAL_NICHOS aceita (vazio = todos) menos GERAL_SEM_NICHOS.
-  const so = lista(valores.GERAL_NICHOS).map((x) => x.toLowerCase());
-  const sem = lista(valores.GERAL_SEM_NICHOS).map((x) => x.toLowerCase());
-  const t = $('nichos');
-  const cab = el('tr');
-  ['Nicho', 'Canal do Telegram', 'No geral', 'WhatsApp do nicho', 'Limite/dia', 'Palavras extras'].forEach((x) => cab.append(el('th', '', x)));
-  t.append(cab);
-  for (const n of NICHOS) {
-    const r = el('tr'); r.dataset.nicho = n.chave;
-    r.append(el('td', '', n.emoji + ' ' + n.nome));
-    const c1 = el('td'); const iTg = el('input'); iTg.type = 'text'; iTg.placeholder = '@canal'; iTg.dataset.k = 'tg';
-    iTg.value = (tg[n.chave] || [])[0] || '';
-    iTg.oninput = () => { marcarErro(iTg, 'tg:' + n.chave, iTg.value.trim() && !RE_CANAL_TG.test(iTg.value.trim()) ? 'Use @nomedocanal ou o ID numérico' : ''); juntarNichos(); };
-    c1.append(iTg);
-    const c2 = el('td'); const iG = el('input'); iG.type = 'checkbox'; iG.dataset.k = 'geral';
-    iG.checked = !sem.includes(n.chave) && (!so.length || so.includes(n.chave));
-    iG.onchange = juntarNichos; c2.append(iG);
-    const c3 = el('td'); const iZ = el('input'); iZ.type = 'text'; iZ.placeholder = 'https://chat.whatsapp.com/…'; iZ.dataset.k = 'zap';
-    iZ.value = (zap[n.chave] || []).join(', ');
-    iZ.oninput = () => { const ruins = lista(iZ.value).filter((x) => !RE_ZAP.test(limparZap(x))); marcarErro(iZ, 'zap:' + n.chave, ruins.length ? 'Link inválido: ' + ruins[0] : ''); juntarNichos(); };
-    c3.append(iZ);
-    const c4 = el('td'); const iL = el('input'); iL.type = 'number'; iL.min = 0; iL.placeholder = 'padrão'; iL.style.width = '90px'; iL.dataset.k = 'lim';
-    iL.value = (lim[n.chave] || [])[0] || '';
-    iL.oninput = () => { marcarErro(iL, 'lim:' + n.chave, iL.value !== '' && !(Number.isInteger(Number(iL.value)) && Number(iL.value) >= 0) ? 'Número inteiro' : ''); juntarNichos(); };
-    c4.append(iL);
-    const c5 = el('td');
-    if (n.chave !== 'geral') {
-      const chaveP = 'NICHO_PALAVRAS_' + n.chave.toUpperCase();
-      const iP = el('input'); iP.type = 'text'; iP.placeholder = 'cropped, -relogio'; iP.value = valores[chaveP] || '';
-      iP.oninput = () => { valores[chaveP] = lista(iP.value).join(','); atualizar(); };
-      c5.append(iP);
-    }
-    r.append(c1, c2, c3, c4, c5);
-    t.append(r);
+  const c = $('nichos'); const abertos = new Set([...c.querySelectorAll('details[open]')].map((d) => d.dataset.n)); c.textContent = '';
+  for (const n of lojasNichos()) {
+    const k = n.chave, d = el('details', 'card'); d.dataset.n = k; d.open = abertos.has(k);
+    const busca = naLista('NICHOS_ATIVOS', k, ''), qtd = doDestino(k).length;
+    const minimo = mapa('NICHO_MINIMOS')[k];
+    const s = el('summary'), t = el('div', 't'); t.append(el('b', '', n.emoji + ' ' + n.nome), el('span', '', !busca ? 'Desligado' : (qtd ? qtd + (qtd > 1 ? ' grupos ou canais' : ' grupo ou canal') : 'Só no geral') + (minimo ? ' · meta de ' + minimo + ' por dia' : '')));
+    s.append(t); d.append(s);
+    const b = el('div', 'corpo'); d.append(b);
+    chave(b, 'Buscar ofertas deste nicho', busca, (v, i) => mudarLista('NICHOS_ATIVOS', k, v, '', i));
+    chave(b, 'Também sai nos grupos gerais', noGeral(k), (v) => {
+      const fora = NICHOS.map((x) => x.chave).filter((x) => (x === k ? !v : !noGeral(x)));
+      valores.GERAL_NICHOS = ''; valores.GERAL_SEM_NICHOS = fora.join(','); atualizar();
+    });
+    chave(b, 'Vai para o Instagram', naLista('INSTAGRAM_NICHOS', k, 'tech,moda,games,casa'), (v, i) => mudarLista('INSTAGRAM_NICHOS', k, v, 'tech,moda,games,casa', i));
+    chave(b, 'Grupo sem foto (só texto e link)', lista(valores.WHATSAPP_SEM_FOTO).includes(k), (v) => { const l = lista(valores.WHATSAPP_SEM_FOTO).filter((x) => x !== k); if (v) l.push(k); valores.WHATSAPP_SEM_FOTO = l.join(','); atualizar(); }, 'As fotos não enchem a galeria de quem está no grupo.');
+    const g = el('div', 'campos'); b.append(g);
+    entrada(g, 'min-' + k, 'Meta de ofertas por dia', 'number', minimo ?? '', (v) => porNoMapa('NICHO_MINIMOS', k, v), { vazio: true, dica: 'automática' });
+    entrada(g, 'max-' + k, 'Máximo por dia', 'number', mapa('NICHO_LIMITES')[k] ?? '', (v) => porNoMapa('NICHO_LIMITES', k, v), { vazio: true, dica: 'sem limite', ajuda: '0 = sem limite' });
+    entrada(g, 'ger-' + k, 'Máximo por dia nos grupos gerais', 'number', mapa('GERAL_LIMITES')[k] ?? '', (v) => porNoMapa('GERAL_LIMITES', k, v), { vazio: true, dica: 'sem limite', ajuda: 'Só vale se o nicho tem grupo próprio.' });
+    const kp = 'NICHO_PALAVRAS_' + k.toUpperCase();
+    if (n.palavras) { b.append(el('p', 'nota', 'Busca e reconhece por: ' + n.palavras.join(', '))); if (!qtd) b.append(el('div', 'caixa', 'Sem grupo ou canal, o robô não busca os produtos deste nicho.')); const e = botao('Editar nicho', 'larga', () => folhaDoNicho(n)); e.style.marginBottom = '12px'; b.append(e); } else entrada(b, 'pal-' + k, 'Palavras que identificam o nicho', 'text', valores[kp] || '', (v) => { valores[kp] = lista(v.replace(/[#"'`]/g, '')).join(','); atualizar(); }, { dica: 'cropped, biquini, -relogio', ajuda: 'Somam às que o robô já conhece. Com - na frente, a palavra deixa de contar.' });
+    c.append(d);
   }
 }
 
-/** Junta a tabela de nichos de volta nos ajustes ROTAS_TELEGRAM, GERAL_*, WHATSAPP_ROTAS e NICHO_LIMITES. */
-function juntarNichos() {
-  const tg = [], zap = [], lim = [], fora = [];
-  document.querySelectorAll('#nichos tr[data-nicho]').forEach((r) => {
-    const n = r.dataset.nicho;
-    const q = (k) => r.querySelector('[data-k="' + k + '"]');
-    if (q('tg').value.trim()) tg.push(n + '=' + q('tg').value.trim());
-    if (!q('geral').checked) fora.push(n);
-    for (const link of lista(q('zap').value)) zap.push(n + '=' + limparZap(link));
-    if (q('lim').value !== '') lim.push(n + '=' + q('lim').value);
-  });
-  valores.ROTAS_TELEGRAM = tg.join(',');
-  valores.WHATSAPP_ROTAS = zap.join(',');
-  valores.NICHO_LIMITES = lim.join(',');
-  valores.GERAL_NICHOS = '';
-  valores.GERAL_SEM_NICHOS = fora.join(',');
-  atualizar();
+// ───────── criar nicho ─────────
+
+const EMOJIS = ['🌸', '👶', '📚', '🚗', '🏍️', '🍷', '☕', '🎸', '🎣', '🌱', '💊', '👟', '👜', '💍', '🎒', '🛏️', '🧹', '🎁', '⚽', '🏷️'];
+const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const limparPalavra = (p) => p.replace(/[:;,=#"'`\\$\r\n]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+/** NICHOS_NOVOS=chave:Nome:emoji:palavra;palavra → entram na lista de nichos, antes do "Geral". */
+function lerNichosNovos() {
+  for (let i = NICHOS.length - 1; i >= 0; i--) if (!FABRICA.includes(NICHOS[i].chave)) NICHOS.splice(i, 1);
+  for (const x of lista(valores.NICHOS_NOVOS)) {
+    const [k, nome, emoji, p] = x.split(':').map((y) => y.trim());
+    if (k && nome && !NICHOS.some((n) => n.chave === k)) NICHOS.splice(NICHOS.length - 1, 0, { chave: k, nome, emoji: emoji || '🏷️', palavras: (p || '').split(';').map((y) => y.trim()).filter(Boolean) });
+  }
 }
-
-// ───────── WhatsApp geral ─────────
-
-let zapLinks = [];
-
-/** Um campo por canal ou grupo geral; o botão "Adicionar" acrescenta um campo vazio. */
-function montarZap() {
-  const caixa = $('zap');
-  caixa.textContent = '';
-  for (const k of [...erros]) if (k.startsWith('zapg:')) erros.delete(k);
-  zapLinks.forEach((link, i) => {
-    const d = el('div', 'item');
-    const inp = el('input'); inp.type = 'url'; inp.value = link; inp.placeholder = 'https://chat.whatsapp.com/…';
-    const validar = () => marcarErro(inp, 'zapg:' + i, inp.value.trim() && !RE_ZAP.test(limparZap(inp.value)) ? 'Link de canal ou grupo do WhatsApp' : '');
-    inp.oninput = () => { validar(); zapLinks[i] = limparZap(inp.value); valores.WHATSAPP_DESTINOS = zapLinks.filter(Boolean).join(','); atualizar(); };
-    const x = el('button', 'x', 'Remover');
-    x.onclick = () => { zapLinks.splice(i, 1); valores.WHATSAPP_DESTINOS = zapLinks.filter(Boolean).join(','); montarZap(); atualizar(); };
-    d.append(inp, x);
-    caixa.append(d);
-    validar();
-  });
-  if (!zapLinks.length) caixa.append(el('div', 'nota', 'Nenhum canal ou grupo geral.'));
+function guardarNichosNovos() { valores.NICHOS_NOVOS = NICHOS.filter((n) => n.palavras).map((n) => [n.chave, n.nome, n.emoji, n.palavras.join(';')].join(':')).join(','); }
+function folhaDoNicho(n) {
+  const f = abrirFolha(n ? 'Editar nicho' : 'Criar nicho');
+  if (!n) f.append(el('p', 'nota', 'O robô usa as palavras para buscar os produtos na loja e para reconhecer quais ofertas são deste nicho.'));
+  const iNome = campoNaFolha(f, 'Nome', 'text', n && n.nome, { props: { placeholder: 'Perfumes importados', maxLength: 30 } });
+  f.append(el('label', '', 'Símbolo'));
+  let emoji = n ? n.emoji : '🏷️';
+  const ch = el('div', 'chips'); ch.style.marginBottom = '16px'; f.append(ch);
+  const pintar = () => ch.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === emoji)));
+  [...new Set([emoji, ...EMOJIS])].forEach((e) => ch.append(botao(e, '', () => { emoji = e; pintar(); }))); pintar();
+  const iP = campoNaFolha(f, 'Palavras e produtos', 'text', n && n.palavras.join(', '), { props: { placeholder: 'perfume importado, body splash, eau de parfum' }, ajuda: 'Separe por vírgula. Use nomes de produtos como as pessoas procuram; de 5 a 20 funciona bem.' });
+  const erro = el('div', 'caixa er'); erro.hidden = true; erro.setAttribute('role', 'alert'); f.append(erro);
+  const falhar = (t) => { erro.textContent = t; erro.hidden = false; };
+  const a = el('div', 'acoes');
+  a.append(botao('Cancelar', '', fecharFolha), botao(n ? 'Pronto' : 'Criar', 'p', () => {
+    const nome = iNome.value.replace(/[:;,=#"'`\\$]/g, ' ').replace(/\s+/g, ' ').trim();
+    const palavras = [...new Set(iP.value.split(',').map(limparPalavra).filter((p) => p.length > 1))];
+    if (!nome) return falhar('Dê um nome ao nicho.');
+    if (!palavras.length) return falhar('Escreva pelo menos um produto ou palavra.');
+    if (n) Object.assign(n, { nome, emoji, palavras });
+    else {
+      const k = semAcento(nome).toLowerCase().replace(/[^a-z0-9]/g, '').replace(/^[0-9]+/, '').slice(0, 24);
+      if (k.length < 2) return falhar('O nome precisa ter pelo menos duas letras.');
+      if (NICHOS.some((x) => x.chave === k || semAcento(x.nome).toLowerCase() === semAcento(nome).toLowerCase())) return falhar('Já existe um nicho com esse nome.');
+      NICHOS.splice(NICHOS.length - 1, 0, { chave: k, nome, emoji, palavras });
+      if (lista(valores.NICHOS_ATIVOS).length) valores.NICHOS_ATIVOS += ',' + k;
+      guardarNichosNovos(); montarGrupos(); montarNichos(); atualizar();
+      const g = abrirFolha('Nicho criado: ' + emoji + ' ' + nome);
+      g.append(el('p', '', 'Falta o grupo dele. O robô só busca os produtos de um nicho criado por você quando ele tem um grupo ou canal.'));
+      const b = el('div', 'acoes'); b.append(botao('Depois', '', fecharFolha), botao('Adicionar o grupo', 'p', () => folhaDoGrupo(null, k))); g.append(b);
+      return;
+    }
+    guardarNichosNovos(); fecharFolha(); montarGrupos(); montarNichos(); atualizar();
+  }));
+  f.append(a);
+  if (n) {
+    let certeza = false;
+    const r = botao('Apagar este nicho', 'x larga', () => {
+      if (!certeza) { certeza = true; r.textContent = 'Toque de novo: apaga o nicho e tira os grupos só dele'; return; }
+      const k = n.chave;
+      itens = itens.filter((i) => { i.nichos = i.nichos.filter((x) => x !== k); return i.geral || i.nichos.length; });
+      for (const c of ['NICHO_MINIMOS', 'NICHO_LIMITES', 'GERAL_LIMITES', 'NICHO_PONTOS_MINIMOS', 'NICHO_PARECIDOS_HORAS']) if (k in mapa(c)) porNoMapa(c, k, '');
+      for (const c of ['NICHOS_ATIVOS', 'INSTAGRAM_NICHOS', 'GERAL_NICHOS', 'GERAL_SEM_NICHOS', 'WHATSAPP_SEM_FOTO']) if (lista(valores[c]).includes(k)) valores[c] = lista(valores[c]).filter((x) => x !== k).join(',');
+      for (const e of [...erros.keys()]) if (e.endsWith('-' + k)) erros.delete(e);
+      NICHOS.splice(NICHOS.indexOf(n), 1); guardarNichosNovos(); fecharFolha(); guardarItens();
+    });
+    r.style.marginTop = '8px'; f.append(r);
+  }
 }
 
 // ───────── cupons ─────────
 
 const SITES = { mercadolivre: /(^|\.)(mercadolivre\.com\.br|mercadolibre\.com|meli\.la)$/i, shopee: /(^|\.)(shopee\.com\.br|shp\.ee)$/i };
-
 function montarCupons() {
-  const caixa = $('cupons');
-  caixa.textContent = '';
+  const caixa = $('cupons'); caixa.textContent = '';
+  for (const k of [...erros.keys()]) if (k.startsWith('cupom:')) erros.delete(k);
   cupons.forEach((c, i) => {
-    const d = el('div', 'cupom');
-    const g = el('div', 'campos');
-    const campo = (rot, criar) => { const w = el('div'); w.append(el('label', '', rot), criar()); g.append(w); };
+    const d = el('div', 'card'), aviso = el('div', 'caixa er');
     const validar = () => {
-      let msg = '';
-      if (!c.titulo) msg = 'Falta o título';
-      else { try { const u = new URL(c.link); if (u.protocol !== 'https:' || !SITES[c.loja].test(u.hostname)) msg = 'O link precisa ser https e da loja escolhida'; } catch { msg = 'Link inválido'; } }
-      aviso.textContent = msg; aviso.hidden = !msg;
-      if (msg) erros.add('cupom:' + i); else erros.delete('cupom:' + i);
+      let m = '';
+      if (!c.titulo) m = 'Falta o título';
+      else { try { const u = new URL(c.link); if (u.protocol !== 'https:' || !SITES[c.loja].test(u.hostname)) m = 'O link precisa ser https e da loja escolhida'; } catch { m = 'Link inválido'; } }
+      aviso.textContent = m; aviso.hidden = !m;
+      if (m) erros.set('cupom:' + i, 'Cupom ' + (i + 1) + ': ' + m); else erros.delete('cupom:' + i);
     };
-    const aviso = el('div', 'erro-box'); aviso.hidden = true;
-    campo('Loja', () => { const s = el('select'); [['mercadolivre', 'Mercado Livre'], ['shopee', 'Shopee']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.append(o); }); s.value = c.loja; s.onchange = () => { c.loja = s.value; validar(); atualizar(); }; return s; });
-    campo('Título', () => { const x = el('input'); x.type = 'text'; x.placeholder = 'R$ 30 OFF acima de R$ 200'; x.value = c.titulo || ''; x.oninput = () => { c.titulo = x.value.trim(); validar(); atualizar(); }; return x; });
-    campo('Código (vazio = ativar na página)', () => { const x = el('input'); x.type = 'text'; x.value = c.codigo || ''; x.oninput = () => { c.codigo = x.value.trim(); atualizar(); }; return x; });
-    campo('Regras', () => { const x = el('input'); x.type = 'text'; x.placeholder = 'Só no app'; x.value = c.detalhe || ''; x.oninput = () => { c.detalhe = x.value.trim(); atualizar(); }; return x; });
-    campo('Link de afiliado', () => { const x = el('input'); x.type = 'url'; x.value = c.link || ''; x.oninput = () => { c.link = x.value.trim(); validar(); atualizar(); }; return x; });
-    campo('Válido até', () => { const x = el('input'); x.type = 'date'; x.value = c.validoAte || ''; x.oninput = () => { c.validoAte = x.value; atualizar(); }; return x; });
-    const rm = el('button', 'x', 'Remover cupom');
-    rm.onclick = () => { cupons.splice(i, 1); erros.delete('cupom:' + i); montarCupons(); atualizar(); };
-    d.append(g, aviso, rm);
-    caixa.append(d);
-    validar();
+    const muda = (k) => (v) => { c[k] = v; validar(); atualizar(); };
+    const l = el('label', '', 'Loja'), s = el('select'), w = el('div', 'campo'); s.id = 'cl' + i; l.htmlFor = s.id;
+    [['mercadolivre', 'Mercado Livre'], ['shopee', 'Shopee']].forEach(([v, t]) => { const o = el('option', '', t); o.value = v; s.append(o); });
+    s.value = c.loja; s.onchange = () => muda('loja')(s.value); w.append(l, s); d.append(w);
+    entrada(d, 'ct' + i, 'Título', 'text', c.titulo, muda('titulo'), { dica: 'R$ 30 OFF acima de R$ 200' });
+    entrada(d, 'cc' + i, 'Código', 'text', c.codigo, muda('codigo'), { ajuda: 'Vazio = ativar na página.' });
+    entrada(d, 'cr' + i, 'Regras', 'text', c.detalhe, muda('detalhe'), { dica: 'Só no app' });
+    entrada(d, 'ck' + i, 'Link de afiliado', 'url', c.link, muda('link'));
+    entrada(d, 'cv' + i, 'Válido até', 'date', c.validoAte, muda('validoAte'));
+    d.append(aviso, botao('Remover cupom', 'x', () => { cupons.splice(i, 1); montarCupons(); atualizar(); }));
+    caixa.append(d); validar();
   });
-  if (!cupons.length) caixa.append(el('div', 'nota', 'Nenhum cupom cadastrado.'));
 }
-
-function textoDosCupons() {
-  const limpos = cupons.map((c) => {
-    const o = { loja: c.loja };
-    if (c.codigo) o.codigo = c.codigo;
-    o.titulo = c.titulo || '';
-    if (c.detalhe) o.detalhe = c.detalhe;
-    o.link = c.link || '';
-    if (c.validoAte) o.validoAte = c.validoAte;
-    return o;
-  });
-  return JSON.stringify(limpos, null, 2) + '\n';
-}
+const textoDosCupons = () => JSON.stringify(cupons.map((c) => { const o = { ...c.outros, loja: c.loja }; for (const k of ['codigo', 'titulo', 'detalhe', 'link', 'validoAte']) if (c[k] || k === 'titulo' || k === 'link') o[k] = c[k]; return o; }), null, 2) + '\n';
 
 // ───────── salvar ─────────
 
+const ROTULOS = { NICHOS_NOVOS: 'Nichos criados',  WHATSAPP_DESTINOS: 'Grupos de todas as ofertas', WHATSAPP_ROTAS: 'Grupos por nicho', ROTAS_TELEGRAM: 'Canais do Telegram por nicho', WHATSAPP_CHEIOS: 'Grupos cheios', WHATSAPP_PAUSADOS: 'Grupos pausados', WHATSAPP_NOMES: 'Nomes dos grupos', NICHOS_ATIVOS: 'Nichos que o robô busca', GERAL_NICHOS: 'Nichos nos grupos gerais', GERAL_SEM_NICHOS: 'Nichos fora dos grupos gerais', INSTAGRAM_NICHOS: 'Nichos no Instagram', WHATSAPP_SEM_FOTO: 'Grupos sem foto', NICHO_MINIMOS: 'Meta por dia', NICHO_LIMITES: 'Máximo por dia', GERAL_LIMITES: 'Máximo nos grupos gerais', NICHO_PONTOS_MINIMOS: 'Corte de qualidade', NICHO_PARECIDOS_HORAS: 'Intervalo entre parecidos' };
+const cuponsMudaram = () => textoDosCupons() !== cuponsBase;
 function atualizar() {
-  const novo = escreverEnv(original, valores);
-  const antes = lerEnv(original), depois = lerEnv(novo);
-  const mudadas = Object.keys(depois).filter((k) => (antes[k] ?? '') !== depois[k]);
-  const cuponsMudaram = textoDosCupons().trim() !== cuponsOriginal.trim();
-  const m = $('mudancas');
-  m.textContent = '';
-  if (!mudadas.length && !cuponsMudaram) m.textContent = 'Nada mudou ainda.';
-  if (mudadas.length) {
-    const pre = el('pre');
-    pre.textContent = mudadas.map((k) => k + ': ' + (antes[k] || '(vazio)') + '  →  ' + (depois[k] || '(vazio)')).join('\n');
-    m.append(el('div', '', 'ajustes.env:'), pre);
+  const n = Object.keys(mudancas()).length + (cuponsMudaram() ? 1 : 0);
+  const e = [...erros.values()][0];
+  $('salvar').disabled = !n || Boolean(e);
+  $('msg').textContent = e || (n ? 'Você tem mudanças para salvar.' : 'Nada mudou ainda.');
+}
+/** O que mudou, em português: itens que entraram e saíram, ou antes → depois. */
+function resumo() {
+  const antes = lerEnv(original), ul = el('ul', 'lista');
+  const bonito = (x) => { const i = x.indexOf('='); const k = i > 0 ? x.slice(0, i) : ''; const v = i > 0 ? x.slice(i + 1) : x; const it = itens.find((y) => mesmoLink(y.link, v)); return (k ? (NICHOS.some((n) => n.chave === k) ? nicho(k).nome : k) + ': ' : '') + (it && it.nome ? it.nome : !k && NICHOS.some((n) => n.chave === v) ? nicho(v).nome : v.replace('https://', '')); };
+  for (const [k, v] of Object.entries(mudancas())) {
+    const rot = ROTULOS[k] || (document.querySelector('label[for="c-' + k + '"]') || {}).textContent || k, li = el('li'); li.append(el('b', '', rot + ': '));
+    const pares = (t) => new Map(lista(t).map((x) => { const i = x.search(/[=:]/); return [x.slice(0, i), x.slice(i + 1)]; }));
+    if (['NICHO_MINIMOS', 'NICHO_LIMITES', 'GERAL_LIMITES', 'NICHO_PONTOS_MINIMOS', 'NICHO_PARECIDOS_HORAS', 'WHATSAPP_NOMES', 'NICHOS_NOVOS'].includes(k)) {
+      const a = pares(antes[k]), b = pares(v);
+      li.append([...new Set([...a.keys(), ...b.keys()])].filter((x) => a.get(x) !== b.get(x)).map((x) => k === 'NICHOS_NOVOS' ? (b.has(x) ? nicho(x).emoji + ' ' + nicho(x).nome : '− ' + a.get(x).split(':')[0]) : k === 'WHATSAPP_NOMES' ? b.get(x) || '− ' + a.get(x) : nicho(x).nome + ': ' + (a.get(x) ?? 'automático') + ' → ' + (b.get(x) ?? 'automático')).join('; '));
+    } else if (ROTULOS[k]) {
+      const a = lista(antes[k]), b = lista(v), mais = b.filter((x) => !a.includes(x)), menos = a.filter((x) => !b.includes(x));
+      li.append([...mais.map((x) => '+ ' + bonito(x)), ...menos.map((x) => '− ' + bonito(x))].join('; ') || 'ordem mudou');
+      if (!b.length && ['NICHOS_ATIVOS', 'INSTAGRAM_NICHOS'].includes(k)) li.lastChild.textContent = 'todos';
+    } else li.append((antes[k] || 'vazio') + ' → ' + (v || 'vazio'));
+    ul.append(li);
   }
-  if (cuponsMudaram) m.append(el('div', '', 'cupons.json: lista de cupons alterada.'));
-  $('salvar-aj').disabled = !mudadas.length || erros.size > 0;
-  $('salvar-cp').disabled = !cuponsMudaram || [...erros].some((e) => e.startsWith('cupom:'));
-  $('barra-msg').textContent = erros.size ? 'Corrija os campos em vermelho antes de salvar.' : mudadas.length || cuponsMudaram ? (mudadas.length ? mudadas.length + ' ajuste(s) mudado(s). ' : '') + (cuponsMudaram ? 'Cupons mudados.' : '') : 'Mude o que quiser acima.';
+  if (cuponsMudaram()) ul.append(el('li', '', 'Lista de cupons'));
+  return ul;
+}
+function folhaSalvar() {
+  const f = abrirFolha('Conferir e salvar');
+  f.append(resumo());
+  const erro = el('div', 'caixa er'); erro.hidden = true; erro.setAttribute('role', 'alert'); f.append(erro);
+  const a = el('div', 'acoes');
+  const b = botao('Salvar agora', 'p', async () => {
+    if (!token) return pedirAcesso(folhaSalvar);
+    b.disabled = true; b.textContent = 'Salvando…'; erro.hidden = true;
+    try { await salvarTudo(); feito(); } catch (e) { erro.textContent = e.message; erro.hidden = false; b.disabled = false; b.textContent = 'Tentar de novo'; atualizar(); }
+  });
+  a.append(botao('Voltar', '', fecharFolha), b); f.append(a);
+}
+function feito() {
+  const f = abrirFolha('Salvo ✅');
+  f.append(el('p', '', 'O robô usa os ajustes novos na próxima rodada, em geral em até uma hora no horário de postagem. O WhatsApp lê a lista de grupos uns 10 minutos depois.'), el('p', 'nota', 'Para ver se um grupo novo recebeu, mande /whatsapp ao bot no Telegram.'), botao('Fechar', 'p larga', fecharFolha));
+  atualizar();
 }
 
-async function copiarEAbrir(texto, arquivo, botao) {
-  const url = 'https://github.com/' + repo + '/edit/main/' + arquivo;
-  try {
-    await navigator.clipboard.writeText(texto);
-    $('barra-msg').textContent = 'Copiado! No GitHub: apague todo o texto (Ctrl+A), cole (Ctrl+V) e clique em "Commit changes". Vale na próxima rodada.';
-  } catch {
-    // Sem permissão de copiar: mostra o texto para copiar à mão.
-    const pre = el('pre'); pre.textContent = texto;
-    $('mudancas').append(el('div', 'aviso', 'Não consegui copiar sozinho. Copie o texto abaixo e cole no GitHub:'), pre);
-  }
-  window.open(url, '_blank', 'noopener');
-  botao.textContent = 'Abrir de novo';
+const paraBase64 = (bytes) => { let s = ''; for (const b of bytes) s += String.fromCharCode(b); return btoa(s); };
+const deBase64 = (t) => Uint8Array.from(atob(t.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+async function api(caminho, opcoes = {}) {
+  let r;
+  try { r = await fetch('https://api.github.com/repos/' + repo + caminho, { ...opcoes, cache: 'no-store', headers: { accept: 'application/vnd.github+json', authorization: 'Bearer ' + token } }); } catch { throw new Error('Sem conexão com o GitHub. Nada foi perdido: tente de novo.'); }
+  if (r.ok) return r.json();
+  const e = new Error(r.status === 401 ? 'A chave venceu ou foi apagada. Em "Acesso deste aparelho", esqueça a atual e coloque uma nova.' : r.status === 403 || r.status === 404 ? 'A chave não tem permissão para salvar neste repositório (Contents: Read and write).' : 'O GitHub não aceitou (erro ' + r.status + '). Tente de novo.');
+  e.status = r.status; throw e;
 }
+/** Lê a versão mais nova, aplica só o que você mudou e grava. Se outra pessoa gravou no meio, relê e tenta mais duas vezes. */
+async function gravar(arquivo, mudar) {
+  for (let vez = 0; ; vez++) {
+    const atual = await api('/contents/' + arquivo + '?ref=main');
+    const texto = new TextDecoder().decode(deBase64(atual.content));
+    const novo = mudar(texto);
+    if (novo === texto) return novo;
+    try {
+      await api('/contents/' + arquivo, { method: 'PUT', body: JSON.stringify({ message: 'Configurar: ajustes salvos pela página', content: paraBase64(new TextEncoder().encode(novo)), sha: atual.sha, branch: 'main' }) });
+      return novo;
+    } catch (e) { if (e.status !== 409 || vez >= 2) throw e; }
+  }
+}
+async function salvarTudo() {
+  const m = mudancas();
+  if (Object.keys(m).length) {
+    const antes = lerEnv(original);
+    const novo = await gravar('ajustes.env', (texto) => {
+      const la = lerEnv(texto), bateu = Object.keys(m).filter((k) => (la[k] ?? '') !== (antes[k] ?? '') && la[k] !== m[k]);
+      if (bateu.length) { original = texto; throw new Error('Isto também mudou em outro lugar depois que você abriu a página: ' + bateu.map((k) => ROTULOS[k] || k).join(', ') + '. Volte e confira. Se salvar de novo, vale o que está nesta tela.'); }
+      return escreverEnv(texto, m);
+    });
+    original = novo; valores = { ...lerEnv(novo) }; lerNichosNovos(); lerItens(); montarGrupos(); montarNichos();
+  }
+  if (cuponsMudaram()) { const t = textoDosCupons(); await gravar('cupons.json', () => t); cuponsBase = t; }
+}
+
+// ───────── acesso: a chave do GitHub, guardada só neste aparelho e cifrada com a sua senha ─────────
+
+const GUARDA = 'mp-acesso';
+const guardado = () => { try { return JSON.parse(localStorage.getItem(GUARDA)); } catch { return null; } };
+async function chaveDaSenha(senha, sal) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: sal, iterations: 600000 }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function guardar(t, senha) {
+  const sal = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await chaveDaSenha(senha, sal), new TextEncoder().encode(t));
+  localStorage.setItem(GUARDA, JSON.stringify({ sal: paraBase64(sal), iv: paraBase64(iv), c: paraBase64(new Uint8Array(c)) }));
+}
+async function abrirGuarda(senha) {
+  const g = guardado();
+  return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: deBase64(g.iv) }, await chaveDaSenha(senha, deBase64(g.sal)), deBase64(g.c)));
+}
+function pedirAcesso(depois) {
+  const erro = el('div', 'caixa er'); erro.hidden = true; erro.setAttribute('role', 'alert');
+  const falhar = (t) => { erro.textContent = t; erro.hidden = false; };
+  if (guardado()) {
+    const f = abrirFolha('Sua senha desta página');
+    const s = campoNaFolha(f, 'Senha', 'password', '', { props: { autocomplete: 'current-password' } });
+    const b = botao('Entrar', 'p larga', async () => { b.disabled = true; try { token = await abrirGuarda(s.value); depois(); } catch { b.disabled = false; falhar('Senha errada.'); } });
+    s.onkeydown = (e) => { if (e.key === 'Enter') b.click(); };
+    f.append(erro, b); const x = botao('Esqueci a senha: apagar e colocar outra chave', 'larga', () => { localStorage.removeItem(GUARDA); pedirAcesso(depois); }); x.style.marginTop = '8px'; f.append(x); s.focus();
+    return;
+  }
+  const f = abrirFolha('Liberar este aparelho');
+  f.append(el('p', 'nota', 'Só na primeira vez. A chave do GitHub é o que prova que é você salvando.'));
+  const ol = el('ol', 'lista');
+  ['Toque em "Criar chave no GitHub" e entre na sua conta.', 'Em Repository access, escolha "Only select repositories" e marque ' + repo.split('/')[1] + '.', 'Confira se em Permissions aparece Contents com "Read and write".', 'Toque em Generate token, copie e volte aqui.'].forEach((t) => ol.append(el('li', '', t)));
+  const l = el('a', 'bt larga', 'Criar chave no GitHub'); l.target = '_blank'; l.rel = 'noopener noreferrer';
+  l.href = 'https://github.com/settings/personal-access-tokens/new?name=Configurar+Mata+Preco&target_name=' + encodeURIComponent(repo.split('/')[0]) + '&expires_in=90&contents=write';
+  l.style.marginBottom = '16px'; f.append(ol, l);
+  const t = campoNaFolha(f, 'Chave (começa com github_pat_)', 'password', '', { props: { autocomplete: 'off' } });
+  const s = campoNaFolha(f, 'Invente uma senha para esta página', 'password', '', { props: { autocomplete: 'new-password' }, ajuda: 'Pelo menos 8 caracteres. A chave fica só neste aparelho, trancada com ela.' });
+  const b = botao('Liberar', 'p larga', async () => {
+    const chaveNova = t.value.trim();
+    if (!/^github_pat_[A-Za-z0-9_]{20,}$/.test(chaveNova)) return falhar('A chave precisa começar com github_pat_. Confira se copiou inteira.');
+    if (s.value.length < 8) return falhar('A senha precisa ter pelo menos 8 caracteres.');
+    b.disabled = true; token = chaveNova;
+    try { await api('/contents/ajustes.env?ref=main'); await guardar(chaveNova, s.value); depois(); } catch (e) { token = ''; b.disabled = false; falhar(e.message); }
+  });
+  f.append(erro, b);
+}
+function folhaAcesso() {
+  if (!guardado()) return pedirAcesso(() => { fecharFolha(); atualizar(); });
+  const f = abrirFolha('Acesso deste aparelho');
+  f.append(el('p', '', 'Este aparelho já pode salvar. A chave está guardada só aqui, trancada com a sua senha.'), el('p', 'nota', 'Se perder o aparelho, apague a chave em GitHub, Settings, Developer settings, Personal access tokens.'));
+  const a = el('div', 'acoes'); a.append(botao('Fechar', '', fecharFolha), botao('Esquecer a chave', 'x', () => { localStorage.removeItem(GUARDA); token = ''; fecharFolha(); })); f.append(a);
+}
+
+// ───────── início ─────────
 
 async function carregar(caminho) {
   // A API do GitHub devolve a versão mais nova (o endereço "raw" pode demorar minutos para atualizar).
@@ -390,69 +654,58 @@ async function carregar(caminho) {
   } catch {}
   const r = await fetch('https://raw.githubusercontent.com/' + repo + '/main/' + caminho + '?t=' + Date.now(), { cache: 'no-store' });
   if (r.status === 404) return '';
-  if (!r.ok) throw new Error(caminho + ': ' + r.status);
+  if (!r.ok) throw new Error('erro ' + r.status);
   return await r.text();
 }
-
 async function iniciar() {
   try {
-    const s = await fetch('status.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json());
-    repo = s.repo;
-    if (!repo) throw new Error('o painel ainda não sabe qual é o repositório');
+    repo = (await fetch('status.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => r.json())).repo;
+    if (!/^[\w.-]+\/[\w.-]+$/.test(repo || '')) throw new Error('o painel ainda não sabe qual é o repositório');
     original = await carregar('ajustes.env');
-    if (!original) throw new Error('ajustes.env não encontrado no repositório');
-    cuponsOriginal = (await carregar('cupons.json')) || '[]';
+    if (!original) throw new Error('o arquivo de ajustes não foi encontrado');
+    const lidos = JSON.parse((await carregar('cupons.json')) || '[]');
+    cupons = (Array.isArray(lidos) ? lidos : []).map(({ loja, codigo, titulo, detalhe, link, validoAte, ...outros }) => ({ outros, loja: loja === 'shopee' ? 'shopee' : 'mercadolivre', codigo: codigo || '', titulo: titulo || '', detalhe: detalhe || '', link: link || '', validoAte: validoAte || '' }));
   } catch (e) {
-    $('estado').className = 'erro-box';
-    $('estado').textContent = 'Não consegui ler os ajustes: ' + e.message + '. Se o repositório for privado, esta página não tem acesso; edite o ajustes.env direto no GitHub.';
-    return;
+    $('estado').className = 'caixa er'; $('estado').textContent = 'Não consegui ler os ajustes (' + e.message + '). Confira a internet e abra a página de novo.'; return;
   }
-  valores = lerEnv(original);
-  try { cupons = JSON.parse(cuponsOriginal); if (!Array.isArray(cupons)) cupons = []; } catch { cupons = []; }
-  cupons = cupons.map((c) => ({ loja: c.loja === 'shopee' ? 'shopee' : 'mercadolivre', codigo: c.codigo || '', titulo: c.titulo || '', detalhe: c.detalhe || '', link: c.link || '', validoAte: c.validoAte || '' }));
-
-  campoSimNao('g-lojas', 'SHOPEE_ATIVO', 'Shopee', 'Ofertas pela API de afiliados.', '1');
-  campoSimNao('g-lojas', 'ML_ATIVO', 'Mercado Livre', 'Ofertas pela página de ofertas.');
-  campoNumero('g-lojas', 'ML_PAGINAS', 'Páginas do Mercado Livre por rodada', { min: 1, max: 20, ajuda: 'Cerca de 48 produtos por página.', padrao: '5' });
-
-  campoNumero('g-filtro', 'DESCONTO_MINIMO', 'Desconto mínimo (%)', { min: 0, max: 90, deslizar: true, padrao: '25' });
-  campoNumero('g-filtro', 'NOTA_MINIMA', 'Nota mínima', { min: 0, max: 5, passo: 0.1, deslizar: true, padrao: '4.5' });
-  campoNumero('g-filtro', 'VENDAS_MINIMAS', 'Vendas mínimas', { min: 0, padrao: '50' });
-  campoNumero('g-filtro', 'PRECO_MINIMO', 'Preço mínimo (R$)', { min: 0, padrao: '15' });
-  campoNumero('g-filtro', 'PRECO_MAXIMO', 'Preço máximo (R$)', { min: 1, padrao: '5000' });
-  campoNumero('g-filtro', 'DIAS_SEM_REPETIR', 'Dias sem repetir o produto', { min: 0, padrao: '7' });
-  campoTexto('g-filtro', 'PALAVRAS_BLOQUEADAS', 'Palavras bloqueadas', 'Separadas por vírgula. Oferta com uma delas no título nunca é postada.');
-
-  campoHora('g-ritmo', 'HORA_INICIO', 'Começa a postar às', '8');
-  campoHora('g-ritmo', 'HORA_FIM', 'Para de postar às', '23');
-  campoNumero('g-ritmo', 'POSTS_POR_RODADA', 'Posts por rodada (a cada ~30 min)', { min: 0, max: 10, padrao: '2' });
-  campoNumero('g-ritmo', 'MAX_POSTS_POR_DIA', 'Máximo de posts por dia', { min: 0, padrao: '60' });
-
-  montarNichos();
-  campoSimNao('g-geral', 'ROTAS_TAMBEM_NO_GERAL', 'Nicho com canal próprio também sai no geral', 'Respeita a caixa "No geral" do nicho.');
-  campoNumero('g-geral', 'NICHO_MAX_POR_DIA', 'Limite por dia de cada nicho (0 = sem limite)', { min: 0, ajuda: 'Vale para os nichos sem limite próprio na tabela.', padrao: '0' });
-
-  zapLinks = lista(valores.WHATSAPP_DESTINOS);
-  montarZap();
-  $('zap-add').onclick = () => { zapLinks.push(''); montarZap(); };
-
-  campoSimNao('g-cupons', 'CUPONS_ATIVO', 'Postar cupons', 'Os da lista abaixo.', '1');
-  campoNumero('g-cupons', 'CUPONS_POR_DIA', 'Cupons por dia', { min: 0, padrao: '3' });
-  campoNumero('g-cupons', 'CUPONS_REPETIR_DIAS', 'Repetir cupom depois de (dias)', { min: 1, padrao: '3' });
-  campoNumero('g-cupons', 'CAMPANHAS_POR_DIA', 'Campanhas da Shopee por dia (0 desliga)', { min: 0, max: 5, padrao: '0' });
-  campoSimNao('g-cupons', 'VENDAS_ATIVO', 'Ler vendas e comissão da Shopee', 'Aparecem por nicho no painel.', '1');
-
-  montarCupons();
-  $('cupom-add').onclick = () => { cupons.push({ loja: 'mercadolivre', codigo: '', titulo: '', detalhe: '', link: '', validoAte: '' }); montarCupons(); atualizar(); };
-  $('salvar-aj').onclick = (e) => copiarEAbrir(escreverEnv(original, valores), 'ajustes.env', e.target);
-  $('salvar-cp').onclick = (e) => copiarEAbrir(textoDosCupons(), 'cupons.json', e.target);
-
-  $('estado').className = 'ok-box';
-  $('estado').textContent = 'Ajustes carregados do repositório ' + repo + '. As mudanças valem na próxima rodada do robô depois de salvar.';
-  $('tudo').hidden = false;
+  valores = lerEnv(original); cuponsBase = textoDosCupons();
+  [['grupos', 'Grupos'], ['nichos', 'Nichos'], ['ritmo', 'Horário e ritmo'], ['lojas', 'Lojas e filtro'], ['cupons', 'Cupons']].forEach(([k, t], n) => {
+    const b = botao(t, '', () => {
+      document.querySelectorAll('[data-aba]').forEach((s) => { s.hidden = s.dataset.aba !== k; });
+      $('abas').querySelectorAll('button').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      window.scrollTo(0, 0);
+    });
+    b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', String(n === 0)); $('abas').append(b);
+  });
+  lerNichosNovos(); lerItens(); montarGrupos(); montarNichos(); montarCupons();
+  simNao('g-geral', 'ROTAS_TAMBEM_NO_GERAL', 'Telegram: nicho com canal próprio também sai no canal geral');
+  numero('g-geral', 'NICHO_MAX_POR_DIA', 'Máximo por dia de cada nicho sem limite próprio', { ajuda: '0 = sem limite', padrao: '0' });
+  hora('g-ritmo', 'HORA_INICIO', 'Começa a postar às', '8');
+  hora('g-ritmo', 'HORA_FIM', 'Para de postar às', '23');
+  numero('g-ritmo', 'WHATSAPP_MAX_POR_HORA', 'Ofertas por hora no WhatsApp', { min: 1, max: 30, padrao: '10', ajuda: 'Cada oferta vai para todos os grupos dela. Muitos envios por hora aumentam o risco de o número ser bloqueado.' });
+  numero('g-ritmo', 'POSTS_POR_RODADA', 'Posts por rodada', { padrao: '2' });
+  numero('g-ritmo', 'MAX_POSTS_POR_DIA', 'Máximo de posts por dia', { padrao: '60' });
+  simNao('g-lojas', 'SHOPEE_ATIVO', 'Shopee', '', '1');
+  simNao('g-lojas', 'ML_ATIVO', 'Mercado Livre');
+  numero('g-filtro', 'DESCONTO_MINIMO', 'Desconto mínimo (%)', { max: 90, padrao: '25' });
+  numero('g-filtro', 'NOTA_MINIMA', 'Nota mínima', { max: 5, passo: 0.1, padrao: '4.5' });
+  numero('g-filtro', 'VENDAS_MINIMAS', 'Vendas mínimas', { padrao: '50' });
+  numero('g-filtro', 'PRECO_MINIMO', 'Preço mínimo (R$)', { passo: 0.01, padrao: '15' });
+  numero('g-filtro', 'PRECO_MAXIMO', 'Preço máximo (R$)', { min: 1, passo: 0.01, padrao: '5000' });
+  numero('g-filtro', 'DIAS_SEM_REPETIR', 'Dias sem repetir o produto', { passo: 0.1, padrao: '7' });
+  entrada($('g-filtro'), 'PALAVRAS_BLOQUEADAS', 'Palavras bloqueadas', 'text', valores.PALAVRAS_BLOQUEADAS ?? '', (v) => { valores.PALAVRAS_BLOQUEADAS = v.replace(/[#"'`]/g, ''); atualizar(); }, { ajuda: 'Separadas por vírgula. Oferta com uma delas no título não sai.' });
+  simNao('g-cupons', 'CUPONS_ATIVO', 'Postar cupons', '', '1');
+  numero('g-cupons', 'CUPONS_POR_DIA', 'Cupons por dia', { padrao: '3' });
+  numero('g-cupons', 'CUPONS_REPETIR_DIAS', 'Repetir o cupom depois de quantos dias', { min: 1, padrao: '3' });
+  numero('g-cupons', 'CAMPANHAS_POR_DIA', 'Campanhas da Shopee por dia', { max: 5, padrao: '0' });
+  $('nicho-add').onclick = () => folhaDoNicho(null);
+  $('add').onclick = () => folhaDoGrupo(null);
+  $('cupom-add').onclick = () => { cupons.push({ outros: {}, loja: 'mercadolivre', codigo: '', titulo: '', detalhe: '', link: '', validoAte: '' }); montarCupons(); atualizar(); };
+  $('salvar').onclick = folhaSalvar; $('acesso').onclick = folhaAcesso;
+  window.onbeforeunload = (e) => { if (Object.keys(mudancas()).length || cuponsMudaram()) e.preventDefault(); };
+  $('estado').hidden = true; $('tudo').hidden = false; $('barra').hidden = false;
   atualizar();
 }
-
 iniciar();
 </script>
 </body>

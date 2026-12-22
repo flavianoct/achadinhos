@@ -159,6 +159,17 @@ export function escolherMaisRecente(leituras) {
   return melhor;
 }
 
+/** Um grupo de WhatsApp aceita até 1024 pessoas. A partir daqui o dono é avisado para criar o próximo. */
+export const LIMITE_DO_GRUPO = 1024;
+export const GRUPO_QUASE_CHEIO = 970;
+
+/** O aviso de que o grupo encheu ou está enchendo; undefined quando ainda há folga, quando já foi marcado como cheio ou sem o tamanho. */
+export function avisoDeGrupoEnchendo(nome, tamanho, jaMarcado = false) {
+  const n = Number(tamanho);
+  if (jaMarcado || !Number.isFinite(n) || n < GRUPO_QUASE_CHEIO) return undefined;
+  return `👥 O grupo ${nome} ${n >= LIMITE_DO_GRUPO ? 'encheu' : 'está quase cheio'} (${n} de ${LIMITE_DO_GRUPO}). Crie o próximo grupo e, na página Configurar, adicione o link novo e marque este como cheio.`;
+}
+
 /** O endereço do whatsapp.json na branch dados, a partir do endereço do site (https://DONO.github.io/REPO). */
 export function enderecoDoWhatsappNaBranch(urlDoSite) {
   try {

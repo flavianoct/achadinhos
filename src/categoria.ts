@@ -91,6 +91,50 @@ export const NICHOS: Record<string, { nome: string; emoji: string }> = {
 /** Todas as chaves de categoria que o robô conhece. */
 export const CATEGORIAS: string[] = Object.keys(NICHOS);
 
+/** As chaves dos nichos que já vêm com o robô (sem os criados pelo dono). */
+export const NICHOS_DE_FABRICA: string[] = [...CATEGORIAS];
+
+export interface NichoNovo {
+  chave: string;
+  nome: string;
+  emoji: string;
+  /** Servem para reconhecer a oferta pelo título e também como buscas na loja. */
+  palavras: string[];
+}
+
+let novos: NichoNovo[] = [];
+
+/** As palavras de busca de um nicho criado pelo dono (vazio para os de fábrica). */
+export function buscasDoNichoNovo(chave: string): string[] {
+  return novos.find((n) => n.chave === chave)?.palavras ?? [];
+}
+
+/**
+ * NICHOS_NOVOS=perfumaria:Perfumaria:🌸:perfume importado;body splash,vinhos:Vinhos:🍷:vinho tinto;taca de vinho
+ * Nichos criados pelo dono (página Configurar), separados por vírgula. O que estiver errado vira aviso e fica de fora.
+ */
+export function lerNichosNovos(texto: string | undefined, avisos: string[] = []): NichoNovo[] {
+  const lidos: NichoNovo[] = [];
+  for (const item of (texto ?? '').split(',').map((x) => x.trim()).filter(Boolean)) {
+    const [chave = '', nome = '', emoji = '', lista = ''] = item.split(':').map((x) => x.trim());
+    const palavras = [...new Set(lista.split(';').map((p) => p.trim().toLowerCase()).filter((p) => p.length > 1))];
+    if (!/^[a-z][a-z0-9]{1,23}$/.test(chave) || !nome) avisos.push(`NICHOS_NOVOS: "${item.slice(0, 40)}" precisa ser chave:Nome:emoji:palavra;palavra.`);
+    else if (NICHOS_DE_FABRICA.includes(chave) || lidos.some((n) => n.chave === chave)) avisos.push(`NICHOS_NOVOS: o nicho "${chave}" já existe.`);
+    else if (!palavras.length) avisos.push(`NICHOS_NOVOS: o nicho "${chave}" está sem palavras.`);
+    else lidos.push({ chave, nome, emoji: emoji || '🏷️', palavras });
+  }
+  return lidos;
+}
+
+/** Põe os nichos do dono em vigor (troca os de antes). As listas são as mesmas em todo o robô, por isso mudam no lugar. */
+export function definirNichosNovos(lista: NichoNovo[]): void {
+  for (const n of novos) delete NICHOS[n.chave];
+  novos = lista;
+  for (const n of novos) NICHOS[n.chave] = { nome: n.nome, emoji: n.emoji };
+  // "geral" continua por último: é o que não se encaixa em nenhum.
+  CATEGORIAS.splice(0, CATEGORIAS.length, ...NICHOS_DE_FABRICA.filter((c) => c !== 'geral'), ...novos.map((n) => n.chave), 'geral');
+}
+
 export function nomeDoNicho(categoria: string): string {
   return NICHOS[categoria]?.nome ?? categoria;
 }
@@ -111,7 +155,9 @@ export function definirPalavrasDosNichos(porNicho: Record<string, string[]>): vo
 }
 
 function regrasEmVigor(): Array<[string, string[]]> {
-  const regras: Array<[string, string[]]> = REGRAS.map(([c, palavras]) => {
+  // Os nichos do dono vêm primeiro: no empate, vence o que ele criou.
+  const base: Array<[string, string[]]> = [...novos.map((n): [string, string[]] => [n.chave, n.palavras]), ...REGRAS];
+  const regras: Array<[string, string[]]> = base.map(([c, palavras]) => {
     const a = ajustes[c];
     const todas = [...palavras, ...(PALAVRAS_EXTRAS[c] ?? [])];
     return [c, a ? [...todas.filter((p) => !a.menos.includes(p)), ...a.mais] : todas];
@@ -129,7 +175,7 @@ export function pontuarCategorias(titulo: string): Array<{ categoria: string; po
     let pontos = 0;
     for (const p of palavras) {
       if (!contemPalavra(t, p)) continue;
-      pontos += (contemPalavra(inicio, p) ? 2 : 1) * (PESO_DO_NICHO[categoria] ?? 1);
+      pontos += (contemPalavra(inicio, p) ? 2 : 1) * (PESO_DO_NICHO[categoria] ?? (novos.some((n) => n.chave === categoria) ? 2 : 1));
     }
     if (pontos > 0) resultado.push({ categoria, pontos });
   }

@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Banco } from './db.ts';
 import { reservarNumerosDosAgendados } from './agendados.ts';
-import type { Config } from './config.ts';
+import { destinosAbertos, type Config } from './config.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { formatarPreco } from './mensagem.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo } from './marca.ts';
@@ -111,7 +111,7 @@ export function paginaDaBio(ofertas: OfertaAvaliada[], config: Config, agora: Da
     : '';
   const whatsapp = https(config.blog.whatsappLink);
   // O canal do WhatsApp (BLOG_WHATSAPP) e, se houver, o grupo (um link chat.whatsapp.com em WHATSAPP_DESTINOS).
-  const grupo = https(config.whatsapp.destinos.find((d) => /chat\.whatsapp\.com\//i.test(d)));
+  const grupo = https(destinosAbertos(config).find((d) => /chat\.whatsapp\.com\//i.test(d)));
   // No topo, os dois canais lado a lado, pequenos. O Telegram vem primeiro: é nele que as ofertas chegam primeiro.
   const atalhos = [
     telegram ? `<a class="botao telegram" href="${esc(telegram)}" target="_blank" rel="noopener">Telegram<small>⚡ ofertas chegam primeiro</small></a>` : '',

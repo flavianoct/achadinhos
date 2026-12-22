@@ -1,5 +1,5 @@
 import { NICHOS } from './categoria.ts';
-import type { Config } from './config.ts';
+import { destinosAbertos, type Config } from './config.ts';
 import { diaDe } from './db.ts';
 
 /**
@@ -161,7 +161,7 @@ export function sorteio(semente: string): () => number {
  * Sem `lugar`, os dois. Com `lugar`, só os OUTROS: o Telegram não convida para o Telegram e o canal do WhatsApp não convida para si mesmo.
  */
 export function linksDosCanais(config: Config, lugar?: LugarDoConvite): Array<{ emoji: string; rotulo: string; link: string }> {
-  const canalWhatsapp = config.blog.whatsappLink || config.whatsapp.destinos.find((d) => /whatsapp\.com\/channel\//i.test(d)) || '';
+  const canalWhatsapp = config.blog.whatsappLink || destinosAbertos(config).find((d) => /whatsapp\.com\/channel\//i.test(d)) || '';
   return [
     { emoji: '📢', rotulo: 'Canal do WhatsApp', link: canalWhatsapp, lugar: 'whatsapp-canal' },
     { emoji: '✈️', rotulo: 'Canal do Telegram', link: config.blog.telegramLink, lugar: 'telegram' },
@@ -185,7 +185,7 @@ export function textoDoConvite(config: Config, variante: number, hora: number, l
 
 /** O link do grupo geral do WhatsApp (o primeiro chat.whatsapp.com de WHATSAPP_DESTINOS ou BLOG_WHATSAPP). Vazio sem grupo. */
 export function linkDoGrupo(config: Config): string {
-  return [...config.whatsapp.destinos, config.blog.whatsappLink].find((d) => /^https:\/\/chat\.whatsapp\.com\//i.test(d ?? '')) ?? '';
+  return [...destinosAbertos(config), config.blog.whatsappLink].find((d) => /^https:\/\/chat\.whatsapp\.com\//i.test(d ?? '')) ?? '';
 }
 
 /** Frases do convite aos grupos de nicho (o grupo só tem ofertas do nicho). Escolhidas pela variante do convite. */
@@ -205,7 +205,7 @@ export function linhasDosNichos(config: Config, variante: number): string[] {
   const linhas: string[] = [];
   for (const r of config.whatsapp.rotas) {
     const link = String(r.link ?? '');
-    if (!/^https:\/\//.test(link) || vistos.has(link)) continue;
+    if (!/^https:\/\//.test(link) || vistos.has(link) || config.whatsapp.cheios?.includes(link)) continue;
     vistos.add(link);
     const info = NICHOS[r.nicho];
     if (!info) continue;

@@ -2,7 +2,7 @@ import { TEMAS_DO_DIA, lerTemasExtras } from './temas.ts';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { ResultadoDoBlog } from './blog.ts';
-import { CATEGORIAS, NICHOS, nomeDoNicho } from './categoria.ts';
+import { CATEGORIAS, NICHOS, NICHOS_DE_FABRICA, nomeDoNicho } from './categoria.ts';
 import type { Config } from './config.ts';
 import { geralAceita } from './rotas.ts';
 import type { Banco } from './db.ts';
@@ -156,7 +156,7 @@ export function montarStatus(banco: Banco, config: Config, dados: DadosDaRodada,
  */
 export function montarWhatsapp(config: Config, mensagens: unknown[], agora: Date) {
   const tipo = (link: string) => (link.includes('/channel/') ? 'canal' : 'grupo');
-  const destinos: Array<{ tipo: string; link: string; nichos?: string[]; semFoto?: boolean }> = [];
+  const destinos: Array<{ tipo: string; link: string; nichos?: string[]; semFoto?: boolean; cheio?: boolean }> = [];
   if (config.whatsapp.ativo) {
     const semFoto = config.whatsapp.semFoto;
     for (const link of config.whatsapp.destinos) destinos.push({ tipo: tipo(link), link, ...(semFoto.includes('geral') ? { semFoto: true } : {}) });
@@ -167,6 +167,8 @@ export function montarWhatsapp(config: Config, mensagens: unknown[], agora: Date
     }
     // WHATSAPP_SEM_FOTO: os grupos desses nichos recebem só o texto com a prévia do link (canal já recebe só texto).
     for (const d of destinos) if (d.nichos?.some((n) => semFoto.includes(n))) d.semFoto = true;
+    // Já marcado como cheio: o enviador segue postando e não avisa de novo que o grupo está enchendo.
+    for (const d of destinos) if (config.whatsapp.cheios?.includes(d.link)) d.cheio = true;
   }
   // `envio`: o ritmo do enviador (limite por hora, espera entre mensagens, idade máxima, horário e ordem). Sem isto o enviador usa o config.json da VPS.
   const e = config.whatsapp.envio;
@@ -218,7 +220,8 @@ export function publicarControle(banco: Banco, config: Config, dados: DadosDaRod
 
 /** Página de configuração com seletores (src/configurar.html), com a lista de nichos embutida. */
 export function paginaDeConfigurar(): string {
-  const nichos = CATEGORIAS.map((chave) => ({ chave, nome: NICHOS[chave]!.nome, emoji: NICHOS[chave]!.emoji }));
+  // Só os de fábrica: os criados pelo dono a página lê do ajustes.env, que é mais novo do que a última rodada.
+  const nichos = NICHOS_DE_FABRICA.map((chave) => ({ chave, nome: NICHOS[chave]!.nome, emoji: NICHOS[chave]!.emoji }));
   // JSON dentro de <script>: "<" escapado para nenhum texto fechar a tag.
   const json = JSON.stringify(nichos).replace(/</g, '\\u003c');
   return readFileSync(new URL('./configurar.html', import.meta.url), 'utf8').replace('/*NICHOS*/[]', json);

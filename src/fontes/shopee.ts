@@ -1,3 +1,4 @@
+import { buscasDoNichoNovo } from '../categoria.ts';
 import type { CategoriaDaShopee } from '../nichos.ts';
 import { createHash } from 'node:crypto';
 import type { Fonte, Oferta } from '../types.ts';
@@ -123,7 +124,7 @@ export const BUSCAS_DO_GRUPO: Record<string, string[]> = {
 
 /** Todas as buscas de um nicho com grupo ou canal próprio: as do rodízio geral e, depois, as que só o grupo usa. */
 export function buscasDoNichoComGrupo(nicho: string): string[] {
-  return [...(BUSCAS_POR_NICHO[nicho] ?? []), ...(BUSCAS_DO_GRUPO[nicho] ?? [])];
+  return [...(BUSCAS_POR_NICHO[nicho] ?? []), ...(BUSCAS_DO_GRUPO[nicho] ?? []), ...buscasDoNichoNovo(nicho)];
 }
 
 /**

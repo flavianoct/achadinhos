@@ -11,7 +11,7 @@ import makeWASocket, { Browsers, DisconnectReason, downloadMediaMessage, fetchLa
 import pino from 'pino';
 import qrcode from 'qrcode-terminal';
 import { itemDaMensagem, podarItens, PublicadorGitHub, temFoto, textoDaMensagem } from './espelho.mjs';
-import { comLimiteDeTempo, convitesEnviadosHoje, destinoAceita, ehConvite, enderecoDoWhatsappNaBranch, escolherMaisRecente, enderecosDaFoto, esperaAleatoria, podarEstado, podeEnviarAgora, ritmoDoEnvio, selecionarPendentes, textoParaDestino, tipoDeDestino } from './logica.mjs';
+import { avisoDeGrupoEnchendo, comLimiteDeTempo, convitesEnviadosHoje, destinoAceita, ehConvite, enderecoDoWhatsappNaBranch, escolherMaisRecente, enderecosDaFoto, esperaAleatoria, podarEstado, podeEnviarAgora, ritmoDoEnvio, selecionarPendentes, textoParaDestino, tipoDeDestino } from './logica.mjs';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const CAMINHO_CONFIG = join(aqui, 'config.json');
@@ -350,6 +350,7 @@ async function resolverDestinos(sock, config, situacao = []) {
     } else if (t.tipo === 'grupo-por-link') {
       try {
         let info = await sock.groupGetInviteInfo(t.codigo);
+        const comunidade = Boolean(info.isCommunity);
         // Link de uma COMUNIDADE: a comunidade em si não recebe mensagens. O lugar onde todos leem é o grupo de avisos dela.
         if (info.isCommunity) {
           const avisos = await grupoDeAvisosDaComunidade(sock, info.id);
@@ -372,6 +373,9 @@ async function resolverDestinos(sock, config, situacao = []) {
         log(`Grupo encontrado: ${info.subject ?? info.id} (${info.size ?? '?'} membros; este número ${membro ? 'é membro' : 'NÃO é membro'}).`);
         if (membro) {
           add(info.id);
+          // Grupo comum enchendo: avisa o dono (o grupo de avisos de uma comunidade tem outro limite).
+          const enchendo = comunidade ? undefined : avisoDeGrupoEnchendo(`"${info.subject ?? info.id}"`, info.size, d?.cheio === true);
+          if (enchendo) avisarProblemaDeDestino(config, `cheio:${info.id}`, enchendo, 24);
           // Grupo com "só admins enviam" e este número sem ser admin: o WhatsApp recusa o envio.
           const eu = String(sock.user?.id ?? '').split(':')[0].split('@')[0];
           const participante = detalhes?.participants?.find((p) => [p.id, p.phoneNumber, p.jid].some((x) => String(x ?? '').split('@')[0] === eu));
@@ -425,8 +429,8 @@ async function grupoDeAvisosDaComunidade(sock, idDaComunidade) {
 
 /** Avisa o dono no Telegram, no máximo uma vez a cada 6 horas por problema, quando um destino não serve ou recusa o envio. */
 const avisosDeDestino = new Map();
-function avisarProblemaDeDestino(config, chave, texto) {
-  if (Date.now() - (avisosDeDestino.get(chave) ?? 0) < 6 * 3_600_000) return;
+function avisarProblemaDeDestino(config, chave, texto, horas = 6) {
+  if (Date.now() - (avisosDeDestino.get(chave) ?? 0) < horas * 3_600_000) return;
   avisosDeDestino.set(chave, Date.now());
   log(texto);
   avisarNoTelegram(config, texto);
@@ -443,7 +447,7 @@ async function destinosCompletos(config) {
   let remotos = [];
   try {
     const dados = await lerWhatsappJson(config);
-    remotos = (dados.destinos ?? []).filter((d) => d.link).map((d) => ({ link: d.link, nichos: d.nichos, semFoto: d.semFoto === true }));
+    remotos = (dados.destinos ?? []).filter((d) => d.link).map((d) => ({ link: d.link, nichos: d.nichos, semFoto: d.semFoto === true, cheio: d.cheio === true }));
     filtroGeral = dados.geral ?? {};
   } catch {
     // sem o site agora: segue só com os destinos locais

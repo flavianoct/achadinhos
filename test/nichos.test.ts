@@ -704,3 +704,72 @@ test('celular e eletrônicos: o classificador põe celular e acessórios em tech
   for (let turno = 0; turno < 120; turno++) for (const b of planoDeBuscas([], 2, [], 2, turno)) semGrupo.add(b);
   assert.ok([...doGrupo].every((b) => !semGrupo.has(b)), 'sem o grupo, nenhuma');
 });
+
+// ───────────── grupos cheios e pausados (página Configurar) ─────────────
+
+const G1 = 'https://chat.whatsapp.com/GRUPOUM1234';
+const G2 = 'https://chat.whatsapp.com/GRUPODOIS12';
+const P1 = 'https://chat.whatsapp.com/PETUM123456';
+const P2 = 'https://chat.whatsapp.com/PETDOIS1234';
+
+test('grupo cheio: continua recebendo as ofertas, mas os convites passam para o próximo', async () => {
+  const { destinosAbertos, lerConfig } = await import('../src/config.ts');
+  const { linhasDosNichos, linkDoGrupo } = await import('../src/convite.ts');
+  const { montarWhatsapp } = await import('../src/exportar.ts');
+  const c = lerConfig({ WHATSAPP_DESTINOS: `${G1},${G2}`, WHATSAPP_ROTAS: `pet=${P1},pet=${P2}`, WHATSAPP_CHEIOS: `${G1},${P1}` });
+  assert.deepEqual(destinosAbertos(c), [G2]);
+  assert.equal(linkDoGrupo(c), G2);
+  const convite = linhasDosNichos(c, 0).join('\n');
+  assert.ok(convite.includes(P2) && !convite.includes(P1));
+  const { destinos } = montarWhatsapp(c, [], new Date());
+  assert.deepEqual(destinos.map((d) => [d.link, d.cheio === true]), [[G1, true], [G2, false], [P1, true], [P2, false]]);
+});
+
+test('grupo pausado: não recebe nada, e os outros do nicho seguem', async () => {
+  const { lerConfig } = await import('../src/config.ts');
+  const { montarWhatsapp } = await import('../src/exportar.ts');
+  const c = lerConfig({ WHATSAPP_DESTINOS: `${G1},${G2}`, WHATSAPP_ROTAS: `pet=${P1},pet=${P2}`, WHATSAPP_PAUSADOS: `${G1},${P1}` });
+  assert.deepEqual(montarWhatsapp(c, [], new Date()).destinos.map((d) => d.link), [G2, P2]);
+});
+
+test('enviador: avisa quando o grupo está enchendo, e para de avisar depois de marcado', async () => {
+  const { avisoDeGrupoEnchendo } = await import('../enviador/logica.mjs');
+  assert.equal(avisoDeGrupoEnchendo('Pet', 500), undefined);
+  assert.equal(avisoDeGrupoEnchendo('Pet', undefined), undefined);
+  assert.match(avisoDeGrupoEnchendo('Pet', 980)!, /quase cheio \(980 de 1024\)/);
+  assert.match(avisoDeGrupoEnchendo('Pet', 1024)!, /encheu/);
+  assert.equal(avisoDeGrupoEnchendo('Pet', 1024, true), undefined);
+});
+
+test('nicho criado pelo dono: tem grupo próprio, meta, busca pelas palavras e some quando sai do ajuste', async () => {
+  const { lerConfig } = await import('../src/config.ts');
+  const { CATEGORIAS, categorizar, nomeDoNicho } = await import('../src/categoria.ts');
+  const { NICHOS_DAS_LOJAS } = await import('../src/nichos.ts');
+  const { buscasDoNichoComGrupo, planoDeBuscas } = await import('../src/fontes/shopee.ts');
+  const { montarWhatsapp } = await import('../src/exportar.ts');
+  const antes = [...CATEGORIAS];
+  try {
+    const c = lerConfig({ NICHOS_NOVOS: 'perfumes:Perfumes Importados:🌸:perfume importado;body splash', WHATSAPP_ROTAS: `perfumes=${P1}`, NICHO_MINIMOS: 'perfumes=10' });
+    assert.deepEqual([c.rotas.avisos, c.whatsapp.avisos], [[], []]);
+    assert.equal(categorizar('Perfume Importado Feminino 100ml'), 'perfumes');
+    assert.equal(categorizar('Batom matte vermelho'), 'beleza');
+    assert.equal(nomeDoNicho('perfumes'), 'Perfumes Importados');
+    assert.equal(CATEGORIAS.at(-1), 'geral');
+    assert.ok(NICHOS_DAS_LOJAS.includes('perfumes'));
+    assert.deepEqual(buscasDoNichoComGrupo('perfumes'), ['perfume importado', 'body splash']);
+    assert.ok(planoDeBuscas([], 0, c.shopee.nichosPrioritarios, 2, 0).includes('perfume importado'));
+    assert.equal(c.rotas.minimos.perfumes, 10);
+    assert.deepEqual(montarWhatsapp(c, [], new Date()).destinos[0]!.nichos, ['perfumes']);
+  } finally {
+    lerConfig({});
+  }
+  assert.deepEqual(CATEGORIAS, antes);
+  assert.equal(categorizar('Perfume Importado Feminino 100ml'), 'beleza');
+});
+
+test('nicho criado pelo dono: chave repetida, sem palavras ou mal escrita vira aviso', async () => {
+  const { lerNichosNovos } = await import('../src/categoria.ts');
+  const avisos: string[] = [];
+  assert.deepEqual(lerNichosNovos('pet:Pet 2:🐶:racao,vinhos:Vinhos:🍷:,x,cafe:Café:☕:cafe em graos', avisos).map((n) => n.chave), ['cafe']);
+  assert.equal(avisos.length, 3);
+});
