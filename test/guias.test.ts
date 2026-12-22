@@ -292,6 +292,23 @@ test('gemini: pede no formato compatível, com a chave, e explica recusas', asyn
   await assert.rejects(pedirAoGemini('x', 'm', 'oi', recusa), /GEMINI_API_KEY/);
 });
 
+test('gemini: modelo que não aceita desligar o raciocínio recebe o nível baixo, e o robô lembra disso', async () => {
+  const { pedirAoGemini } = await import('../src/blog.ts');
+  const pedidos: any[] = [];
+  const exigente = (async (_: string, init: any) => {
+    const corpo = JSON.parse(init.body);
+    pedidos.push(corpo);
+    if (corpo.reasoning_effort === 'none') return new Response('[{"error":{"code":400,"message":"Thinking level MINIMAL is not supported for this model."}}]', { status: 400 });
+    return new Response(JSON.stringify({ choices: [{ message: { content: 'Texto' } }] }), { status: 200 });
+  }) as unknown as typeof fetch;
+  assert.equal(await pedirAoGemini('c', 'modelo-exigente', 'oi', exigente), 'Texto');
+  assert.equal(await pedirAoGemini('c', 'modelo-exigente', 'oi', exigente), 'Texto');
+  assert.deepEqual(pedidos.map((p) => p.reasoning_effort), ['none', 'low', 'low']);
+  assert.ok(pedidos[1].max_tokens > pedidos[0].max_tokens);
+  const nenhum = (async () => new Response('Thinking level not supported', { status: 400 })) as unknown as typeof fetch;
+  await assert.rejects(pedirAoGemini('c', 'modelo-impossivel', 'oi', nenhum), /recusou \(400\)/);
+});
+
 test('seo: título e descrição no tamanho certo, sem reticências, com pré-visualização em todas as páginas; a categoria liga aos guias', async (t) => {
   const banco = new Banco(':memory:');
   for (let i = 1; i <= 5; i++) banco.guardarParaGuia('fones-bluetooth', fone(i, { titulo: `Fone de Ouvido Bluetooth Modelo ${i} Com Cancelamento de Ruído Ativo e Estojo de Carga Rápida Premium` }), AGORA);

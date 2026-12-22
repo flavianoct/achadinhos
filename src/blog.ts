@@ -1090,7 +1090,16 @@ export async function pedirAoGemini(chave: string, modelo: string, prompt: strin
   }
 }
 
+/**
+ * Quanto cada modelo do Gemini "pensa" antes de escrever: do mais econômico ao padrão do modelo. Nem todo modelo aceita desligar o raciocínio
+ * (o 3.8 Flash recusa com 400 "Thinking level ... is not supported"): aí o robô passa ao seguinte e guarda qual funcionou até o fim da rodada.
+ */
+const NIVEIS_DE_RACIOCINIO = ['none', 'low', undefined] as const;
+const nivelDoModelo = new Map<string, number>();
+
 async function pedirAoGeminiUmaVez(chave: string, modelo: string, prompt: string, fetchFn: Fetch): Promise<string> {
+  const nivel = nivelDoModelo.get(modelo) ?? 0;
+  const raciocinio = NIVEIS_DE_RACIOCINIO[nivel];
   let resposta: Response;
   try {
     resposta = await fetchFn('https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', {
@@ -1103,8 +1112,9 @@ async function pedirAoGeminiUmaVez(chave: string, modelo: string, prompt: string
           { role: 'user', content: prompt },
         ],
         temperature: 0.6,
-        max_tokens: 700,
-        reasoning_effort: 'none',
+        // O raciocínio gasta do mesmo limite: sem folga, o texto sairia cortado ou vazio.
+        max_tokens: raciocinio === 'none' ? 700 : 3000,
+        ...(raciocinio ? { reasoning_effort: raciocinio } : {}),
       }),
       signal: AbortSignal.timeout(60_000),
     });
@@ -1114,6 +1124,10 @@ async function pedirAoGeminiUmaVez(chave: string, modelo: string, prompt: string
   }
   const corpo = await resposta.text().catch(() => '');
   const trecho = corpo.replace(/\s+/g, ' ').slice(0, 160);
+  if (resposta.status === 400 && /thinking|reasoning/i.test(corpo) && nivel < NIVEIS_DE_RACIOCINIO.length - 1) {
+    nivelDoModelo.set(modelo, nivel + 1);
+    return pedirAoGeminiUmaVez(chave, modelo, prompt, fetchFn);
+  }
   if (resposta.status === 429) throw new Error('limite gratuito do Gemini atingido por agora');
   if (resposta.status === 400 || resposta.status === 401 || resposta.status === 403) throw new Error(`o Gemini recusou (${resposta.status}): confira a chave GEMINI_API_KEY e o modelo "${modelo}" — "${trecho}"`);
   if (!resposta.ok) throw new Error(`Gemini respondeu ${resposta.status} "${trecho}"`);
