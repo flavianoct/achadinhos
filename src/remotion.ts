@@ -106,8 +106,23 @@ export interface VariacaoDoReel {
   semente: number;
 }
 
-export type FormatoDoReel = 'classico' | 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar' | 'raspadinha' | 'plantao' | 'lista' | 'cortina';
-export const FORMATOS_DO_REEL: FormatoDoReel[] = ['classico', 'busca', 'conversa', 'caixa', 'mosaico', 'placar', 'raspadinha', 'plantao', 'lista', 'cortina'];
+export type FormatoDoReel = 'classico' | 'busca' | 'conversa' | 'caixa' | 'mosaico' | 'placar' | 'raspadinha' | 'plantao' | 'lista' | 'cortina' | 'misterio' | 'palpite' | 'quebracabeca' | 'vitrine' | 'revista' | 'trailer';
+export const FORMATOS_DO_REEL: FormatoDoReel[] = ['classico', 'busca', 'conversa', 'caixa', 'mosaico', 'placar', 'raspadinha', 'plantao', 'lista', 'cortina', 'misterio', 'palpite', 'quebracabeca', 'vitrine', 'revista', 'trailer'];
+
+/** A primeira segunda-feira das temporadas (meia-noite de Brasília). */
+const INICIO_DAS_TEMPORADAS = Date.UTC(2026, 11, 21, 3);
+/**
+ * Os formatos da semana (REEL_TEMPORADA = quantos ficam no ar): a lista gira meia temporada toda segunda, então metade dos estilos sai de
+ * cena, metade entra, e cada um descansa antes de voltar. A ordem da lista é a ordem de entrada; nome repetido segue valendo mais.
+ */
+export function formatosDaTemporada(lista: string[], quantos: number, agora: Date): string[] {
+  const unicos = [...new Set(lista)];
+  if (quantos < 2 || unicos.length <= quantos) return lista;
+  const semana = Math.max(0, Math.floor((agora.getTime() - INICIO_DAS_TEMPORADAS) / (7 * 86_400_000)));
+  const comeco = (semana * Math.max(1, Math.floor(quantos / 2))) % unicos.length;
+  const noAr = new Set(Array.from({ length: quantos }, (_, i) => unicos[(comeco + i) % unicos.length]!));
+  return lista.filter((f) => noAr.has(f));
+}
 
 const CAMERAS: VariacaoDoReel['cameras'] = ['aproxima', 'afasta', 'esquerda', 'direita', 'sobe', 'desce'];
 const DESTAQUES = ['#FFD60A', '#25D366', '#FF5A5F', '#4CC9F0', '#FF9F1C', '#C77DFF', '#F72585', '#80FFDB'];
@@ -504,7 +519,7 @@ export function propsDaSolucao(item: { oferta: OfertaAvaliada; imagem: string; f
  * Desenha o Reel de destaque e grava em `saida`. Com INSTAGRAM_PROBLEMAS ligado e um problema comprovado pelo título, sai no formato
  * "problema → solução" (composição "Solucao"); senão, na composição "Destaque". Devolve o motivo da falha, ou undefined se gravou.
  */
-export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; imagem: string; fotos?: string[] }, nome: string | undefined, chave: string, saida: string, config: Config, comentaQuero: boolean, codigo?: number, edicoes?: { recentes: string[]; guardar: (assinatura: string) => void }): Promise<string | undefined> {
+export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; imagem: string; fotos?: string[] }, nome: string | undefined, chave: string, saida: string, config: Config, comentaQuero: boolean, codigo?: number, edicoes?: { recentes: string[]; guardar: (assinatura: string) => void; formatos?: string[] }): Promise<string | undefined> {
   if (!config.instagram.reelRemotion) return 'desligado (REEL_REMOTION=0)';
   const remotion = remotionInstalado();
   if (!remotion) return 'o Remotion não está instalado (npm ci em remotion/)';
@@ -519,9 +534,11 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
     const g = QUADROS_DA_GALERIA;
     // Estilo oferta: edição sorteada por Reel (REEL_VARIADO) e a ficha da oferta no fim (REEL_FICHA_FINAL).
     const oferta = !problema && config.instagram.reelEstilo === 'oferta';
-    const variacao = oferta && config.reelFinal?.variado ? variacaoDoReel(chave, edicoes?.recentes, config.reelFinal.formatos) : undefined;
+    const variacao = oferta && config.reelFinal?.variado ? variacaoDoReel(chave, edicoes?.recentes, edicoes?.formatos ?? config.reelFinal.formatos) : undefined;
     // O placar precisa de pelo menos 2 números de verdade (nota, vendas, desconto, frete); sem eles, o Reel sai em mosaico.
     if (variacao?.formato === 'placar' && numerosDoPlacar(item.oferta).quantos < 2) variacao.formato = 'mosaico';
+    // O palpite precisa do preço (é a resposta) e da ficha final, onde ele aparece de novo.
+    if (variacao?.formato === 'palpite' && (item.oferta.preco < 5 || !config.reelFinal?.ficha)) variacao.formato = 'misterio';
     // Formatos novos (Formatos.tsx): mesmo tempo do Reel sem galeria (as fotos do anúncio entram nos recortes/cenas).
     const novoFormato = variacao && variacao.formato !== 'classico' ? variacao.formato : undefined;
     const ficha = oferta && config.reelFinal?.ficha ? fichaDaOferta(item.oferta) : undefined;

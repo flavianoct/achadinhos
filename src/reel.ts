@@ -11,7 +11,7 @@ import { CORES_DO_NICHO, esc, fundo, marca, MARCA } from './moldes.ts';
 import { formatarVendas } from './mensagem.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
 import { baixarImagemComoDataUri, comentaQueroAtivo, hashtagsDaCategoria, linhaDeAssunto, reduzirFoto, renderizarPng, seloDaOferta, temWhatsapp, tituloParaArte, type Fetch } from './social.ts';
-import { gravarComRemotion, gravarDestaqueComRemotion, nomesDaIa } from './remotion.ts';
+import { gravarComRemotion, formatosDaTemporada, gravarDestaqueComRemotion, nomesDaIa } from './remotion.ts';
 import { passaNoFiltroDoInstagram } from './instagram.ts';
 import { linhaPorDia, numerosDoGrupo } from './grupo.ts';
 import { problemaDoProduto } from './problemas.ts';
@@ -445,6 +445,21 @@ export function lerEdicoesRecentes(banco: Banco, agora: Date): string[] {
   }
 }
 
+const CHAVE_DOS_FORMATOS = 'reel:formatos';
+/** Qual formato saiu em cada Reel (chave do Reel → formato), para comparar depois o alcance e a retenção de cada estilo. */
+export function formatosPorReel(banco: Banco, agora: Date): Record<string, string> {
+  try {
+    const v = JSON.parse(banco.textoSalvo(CHAVE_DOS_FORMATOS, 30, agora) ?? '{}') as unknown;
+    return v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+function anotarFormatoDoReel(banco: Banco, chave: string, formato: string, agora: Date): void {
+  const todos = Object.entries(formatosPorReel(banco, agora)).filter(([c]) => c !== chave);
+  banco.salvarTexto(CHAVE_DOS_FORMATOS, JSON.stringify(Object.fromEntries([...todos, [chave, formato]].slice(-600))), agora);
+}
+
 /** Duração de cada tela do Reel (s): gancho curto, 2,6 s por produto e o fim. No total, uns 10 segundos. */
 export const DURACOES_DO_REEL = { gancho: 1.6, item: 2.6, fim: 2.4 };
 /** Transição do Reel: desliza para o lado, rápida (o esmaecido deixava o vídeo lento). */
@@ -467,7 +482,14 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
     const codigo = config.instagram.codigoNaBio ? banco.numeroDaOferta(lido.item.oferta, agora) : undefined;
     // As últimas edições (REEL_VARIADO): a do próximo Reel não repete nenhum item da anterior nem a combinação das últimas 30.
     const recentes = lerEdicoesRecentes(banco, agora);
-    const edicoes = { recentes, guardar: (assinatura: string) => banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...recentes, assinatura].slice(-30)), agora) };
+    const edicoes = {
+      recentes,
+      formatos: formatosDaTemporada(config.reelFinal?.formatos ?? [], config.reelFinal?.temporada ?? 0, agora),
+      guardar: (assinatura: string) => {
+        banco.salvarTexto(CHAVE_DAS_EDICOES, JSON.stringify([...recentes, assinatura].slice(-30)), agora);
+        anotarFormatoDoReel(banco, pendente.chave, assinatura.split('|')[7] ?? '', agora);
+      },
+    };
     const animado = await gravarDestaqueComRemotion(lido.item, lido.nome, pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config, comentaQuero, codigo, edicoes);
     if (!animado) return undefined;
     console.log(`[reel] destaque animado não saiu (${animado}); montando o simples.`);

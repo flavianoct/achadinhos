@@ -65,7 +65,7 @@ test('formatos do Reel: o formato não repete do Reel anterior, REEL_FORMATOS li
     vistos.add(v.formato);
     recentes.push(assinaturaDaEdicao(v));
   }
-  assert.equal(vistos.size, 10);
+  assert.equal(vistos.size, 16);
   for (let i = 0; i < 10; i++) assert.ok(['busca', 'caixa'].includes(variacaoDoReel(`x-${i}`, [], ['busca', 'caixa']).formato));
   assert.equal(variacaoDoReel('y', [], ['classico']).formato, 'classico');
   const termo = termoDaBusca('Jogo de Panelas Antiaderente 10 Peças Cerâmica Tampa de Vidro 2024XYZ');
@@ -88,4 +88,30 @@ test('formatos do Reel: nome repetido em REEL_FORMATOS dá mais peso, sem sair d
   }
   assert.ok(conversas > 400 / 10, `conversa saiu ${conversas} vezes`);
   assert.ok(sementes.size > 390);
+});
+
+test('formatosDaTemporada: 8 estilos por semana, metade troca na segunda-feira e todos voltam', async () => {
+  const { formatosDaTemporada, FORMATOS_DO_REEL } = await import('../src/remotion.ts');
+  const { readFileSync } = await import('node:fs');
+  const lista = readFileSync('ajustes.env', 'utf8').match(/^REEL_FORMATOS=(.*)$/m)![1]!.trim().split(',');
+  assert.deepEqual([...new Set(lista)].sort(), [...FORMATOS_DO_REEL].sort());
+  const semana = (n: number, h = 12) => new Set(formatosDaTemporada(lista, 8, new Date(Date.UTC(2026, 11, 21 + n * 7, h))));
+  assert.deepEqual([...semana(0)], ['misterio', 'palpite', 'quebracabeca', 'vitrine', 'revista', 'trailer', 'conversa', 'caixa']);
+  const vistos = new Set<string>();
+  for (let n = 0; n < 4; n++) {
+    assert.equal(semana(n).size, 8);
+    assert.equal([...semana(n + 1)].filter((f) => semana(n).has(f)).length, 4);
+    semana(n).forEach((f) => vistos.add(f));
+  }
+  assert.equal(vistos.size, 16);
+  assert.deepEqual(semana(1, 2), semana(0)); // domingo à noite em Brasília ainda é a semana anterior
+  assert.deepEqual(formatosDaTemporada(lista, 0, new Date()), lista);
+  assert.deepEqual(formatosDaTemporada(['busca'], 8, new Date()), ['busca']);
+});
+
+test('os formatos do robô e do Remotion são os mesmos', async () => {
+  const { FORMATOS_DO_REEL } = await import('../src/remotion.ts');
+  const { readFileSync } = await import('node:fs');
+  const tsx = readFileSync('remotion/src/Formatos.tsx', 'utf8').match(/export const FORMATOS: Formato\[\] = \[(.*)\]/)![1]!.match(/\w+/g)!;
+  assert.deepEqual([...tsx].sort(), FORMATOS_DO_REEL.filter((f) => f !== 'classico').sort());
 });
