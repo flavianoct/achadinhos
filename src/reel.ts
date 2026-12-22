@@ -11,7 +11,8 @@ import { CORES_DO_NICHO, esc, fundo, marca, MARCA } from './moldes.ts';
 import { formatarVendas } from './mensagem.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
 import { baixarImagemComoDataUri, comentaQueroAtivo, hashtagsDaCategoria, linhaDeAssunto, reduzirFoto, renderizarPng, seloDaOferta, temWhatsapp, tituloParaArte, type Fetch } from './social.ts';
-import { gravarComRemotion, formatosDaTemporada, gravarDestaqueComRemotion, nomesDaIa } from './remotion.ts';
+import { efeitosDosDados, pautasDeDados, propsDosDados, QUADROS_DOS_DADOS, TIPOS_DE_DADOS, type DadosDoReelDeDados } from './dados.ts';
+import { gravarComposicao, QUADROS_DA_FICHA, gravarComRemotion, formatosDaTemporada, gravarDestaqueComRemotion, nomesDaIa } from './remotion.ts';
 import { passaNoFiltroDoInstagram } from './instagram.ts';
 import { linhaPorDia, numerosDoGrupo } from './grupo.ts';
 import { problemaDoProduto } from './problemas.ts';
@@ -76,6 +77,9 @@ export async function prepararReel(banco: Banco, config: Config, agora: Date, fe
   const janelas = [...ig.horariosReels].sort((a, b) => a - b);
   if (janelas.length > 0 && hora < (janelas[Math.min(jaCriados, janelas.length - 1)] as number) - 1) return false;
 
+  // Reels de dados (REEL_DE_DADOS=1): o histórico de preços do robô vira o vídeo. Sem pauta boa agora, tenta de novo na próxima rodada.
+  if (config.reelFinal?.dados) return prepararReelDeDados(banco, config, agora, fetchFn);
+
   // Os Reels de destaque (um produto só, de preferência com várias fotos) vêm primeiro no dia; sem produto bom, sai o Reel de 3 achados.
   if ((ig.reelSoDeUmProduto || jaCriados < ig.reelsDeDestaque) && (await prepararDestaque(banco, config, agora, fetchFn))) return true;
   // REEL_SO_DE_UM_PRODUTO=1: o único Reel do robô é o de um produto só (minimalista). Sem produto bom hoje, não sai Reel (nunca cai no de 3 achados).
@@ -96,6 +100,30 @@ export async function prepararReel(banco: Banco, config: Config, agora: Date, fe
   const dados: DadosDoReel = { formato: 'reel', titulo, itens };
   banco.salvarReel(jaCriados === 0 ? `reel-${diaDe(agora)}` : `reel-${diaDe(agora)}-${jaCriados + 1}`, titulo, JSON.stringify(dados), agora);
   return true;
+}
+
+/** Cria o próximo Reel de dados: os tipos se revezam, e um produto não volta em 7 dias. A 4ª pauta de histórico dá a vez a um "espera". */
+export async function prepararReelDeDados(banco: Banco, config: Config, agora: Date, fetchFn: Fetch = fetch): Promise<boolean> {
+  const feitos = Number(banco.textoSalvo('reel:dados:n', 30, agora) ?? 0) || 0;
+  for (let k = 0; k < TIPOS_DE_DADOS.length; k++) {
+    const tipo = TIPOS_DE_DADOS[(feitos + k) % TIPOS_DE_DADOS.length]!;
+    let pautas = pautasDeDados(tipo, banco, config, agora);
+    if (tipo === 'historico' && Math.floor(feitos / TIPOS_DE_DADOS.length) % 4 === 3) pautas = [...pautas.filter((e) => e.veredito.tom === 'ruim'), ...pautas.filter((e) => e.veredito.tom !== 'ruim')];
+    for (const escolha of pautas.slice(0, 60)) {
+      const o = escolha.oferta;
+      if (banco.textoSalvo(`destaque:${o.loja}:${o.idProduto}`, DIAS_SEM_REPETIR_DESTAQUE, agora)) continue;
+      const imagem = await reduzirFoto(await baixarImagemComoDataUri(o.imagem, fetchFn), 1080, 86);
+      const imagemDoRival = escolha.tipo === 'duelo' ? await reduzirFoto(await baixarImagemComoDataUri(escolha.rival.imagem, fetchFn), 1080, 86) : undefined;
+      if (!imagem || (escolha.tipo === 'duelo' && !imagemDoRival)) continue;
+      const nome = (await nomesDaIa([o.titulo], config, fetchFn))?.[0] || undefined;
+      const dados: DadosDoReelDeDados = { formato: 'dados', titulo: nome || o.titulo.split(/\s+/).slice(0, 8).join(' '), escolha, imagem, ...(imagemDoRival ? { imagemDoRival } : {}) };
+      banco.salvarReel(`reel-${diaDe(agora)}-${banco.reelsCriadosNoDia(agora) + 1}`, dados.titulo, JSON.stringify(dados), agora);
+      banco.salvarTexto(`destaque:${o.loja}:${o.idProduto}`, diaDe(agora), agora);
+      banco.salvarTexto('reel:dados:n', String(feitos + k + 1), agora);
+      return true;
+    }
+  }
+  return false;
 }
 
 /** Um produto não volta a ser destaque antes disso. */
@@ -473,7 +501,16 @@ export async function gravarReel(banco: Banco, config: Config, agora: Date): Pro
   if (!config.social.ativo || !config.instagram.ativo || config.instagram.reelsPorDia <= 0) return undefined;
   const pendente = banco.reelPendente(agora);
   if (!pendente) return undefined;
-  const lido = JSON.parse(pendente.dados) as DadosDoReel | DadosDoDestaque;
+  const lido = JSON.parse(pendente.dados) as DadosDoReel | DadosDoDestaque | DadosDoReelDeDados;
+  if (lido.formato === 'dados') {
+    const pasta = join(config.blog.pasta, 'social');
+    mkdirSync(pasta, { recursive: true });
+    const codigo = config.instagram.codigoNaBio ? banco.numeroDaOferta(lido.escolha.oferta, agora) : undefined;
+    const duracao = (Object.values(QUADROS_DOS_DADOS).reduce((a, b) => a + b, 0) + QUADROS_DA_FICHA) / FPS;
+    const erro = await gravarComposicao('Dados', propsDosDados(lido, pendente.chave, codigo, config.instagram.directEuQuero), duracao, efeitosDosDados(lido.escolha.tipo), pendente.chave, join(pasta, nomeDoArquivo(pendente.chave)), config);
+    if (!erro) anotarFormatoDoReel(banco, pendente.chave, `dados-${lido.escolha.tipo}`, agora);
+    return erro;
+  }
   if (lido.formato === 'destaque') {
     const pasta = join(config.blog.pasta, 'social');
     mkdirSync(pasta, { recursive: true });

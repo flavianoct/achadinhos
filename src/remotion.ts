@@ -623,3 +623,28 @@ export async function gravarDestaqueComRemotion(item: { oferta: OfertaAvaliada; 
     rmSync(caminhoDoAudio, { force: true });
   }
 }
+
+/** Desenha um Reel de uma composição qualquer, com efeitos nos cortes e a música da pasta. Devolve o motivo da falha, ou undefined se gravou. */
+export async function gravarComposicao(composicao: string, dados: object, duracao: number, efeitosDoVideo: Efeito[], chave: string, saida: string, config: Config): Promise<string | undefined> {
+  if (!config.instagram.reelRemotion) return 'desligado (REEL_REMOTION=0)';
+  const remotion = remotionInstalado();
+  if (!remotion) return 'o Remotion não está instalado (npm ci em remotion/)';
+  const destino = resolve(saida);
+  const tmp = mkdtempSync(join(tmpdir(), 'composicao-'));
+  const audio = `reel-audio-${chave.replace(/[^a-z0-9-]/gi, '')}.wav`;
+  const caminhoDoAudio = join(remotion.pasta, 'public', audio);
+  try {
+    writeFileSync(caminhoDoAudio, sintetizarEfeitos(duracao, efeitosDoVideo));
+    const musica = prepararMusica(chave, remotion.pasta);
+    const arquivo = join(tmp, 'props.json');
+    writeFileSync(arquivo, JSON.stringify({ ...dados, audio, ...(musica ? { musica } : {}) }));
+    await executar(process.execPath, [remotion.cli, 'render', 'src/index.ts', composicao, destino, `--props=${arquivo}`, '--log=error'], { cwd: remotion.pasta, timeout: 6 * 60_000, maxBuffer: 20_000_000 });
+    return existsSync(destino) ? undefined : 'o Remotion terminou sem gravar o vídeo';
+  } catch (e) {
+    const erro = e as Error & { stderr?: string };
+    return `o Remotion falhou (${(erro.stderr || erro.message).toString().trim().slice(0, 300)})`;
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+    rmSync(caminhoDoAudio, { force: true });
+  }
+}

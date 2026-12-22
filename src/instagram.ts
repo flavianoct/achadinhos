@@ -1,3 +1,4 @@
+import { legendaDosDados, type DadosDoReelDeDados } from './dados.ts';
 import { contemPalavra, normalizar } from './categoria.ts';
 import { comCodigo, comLinkNaLegenda, type ProdutoNumerado } from './codigo.ts';
 import type { Config } from './config.ts';
@@ -407,16 +408,16 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
       const video = `${config.blog.url}/social/${arquivoDoReel(reel.chave)}`;
       if (await noAr(video)) {
         try {
-          const dadosDoReel = JSON.parse(reel.dados) as DadosDoReel | DadosDoQuiz | DadosDoDestaque;
-          const legenda = dadosDoReel.formato === 'quiz' ? legendaDoQuiz(dadosDoReel, config) : dadosDoReel.formato === 'destaque' ? legendaDoDestaque(dadosDoReel, config, comentaQuero, ontem) : legendaDoReel(dadosDoReel, config, comentaQuero, ontem);
-          const doReel = dadosDoReel.formato === 'destaque' ? [dadosDoReel.item.oferta] : dadosDoReel.formato === 'reel' ? dadosDoReel.itens.map((it) => it.oferta) : [];
+          const dadosDoReel = JSON.parse(reel.dados) as DadosDoReel | DadosDoQuiz | DadosDoDestaque | DadosDoReelDeDados;
+          const legenda = dadosDoReel.formato === 'dados' ? legendaDosDados(dadosDoReel, config) : dadosDoReel.formato === 'quiz' ? legendaDoQuiz(dadosDoReel, config) : dadosDoReel.formato === 'destaque' ? legendaDoDestaque(dadosDoReel, config, comentaQuero, ontem) : legendaDoReel(dadosDoReel, config, comentaQuero, ontem);
+          const doReel = dadosDoReel.formato === 'dados' ? [dadosDoReel.escolha.oferta] : dadosDoReel.formato === 'destaque' ? [dadosDoReel.item.oferta] : dadosDoReel.formato === 'reel' ? dadosDoReel.itens.map((it) => it.oferta) : [];
           const id = await api.publicarReel(video, codificar(legenda, doReel));
           banco.marcarReelPublicado(reel.chave, agora);
           if (id) {
             // Reel de produtos: guarda o nome e o link de cada um, na ordem (o "comenta 2" leva ao produto 2). O quiz leva à página da bio.
             const produtos = dadosDoReel.formato === 'reel' ? dadosDoReel.itens.map((it) => ({ titulo: it.oferta.titulo, link: it.oferta.link })) : undefined;
             // Destaque: um produto só, o "eu quero" leva direto a ele.
-            const link = dadosDoReel.formato === 'destaque' ? dadosDoReel.item.oferta.link : produtos ? JSON.stringify(produtos) : paginaDaBio(config);
+            const link = dadosDoReel.formato === 'dados' ? dadosDoReel.escolha.oferta.link : dadosDoReel.formato === 'destaque' ? dadosDoReel.item.oferta.link : produtos ? JSON.stringify(produtos) : paginaDaBio(config);
             banco.registrarMidiaDoInstagram(id, 'reel', dadosDoReel.titulo, link, agora);
             // O formato do gancho de texto (o mesmo que o vídeo usou: depende só dos produtos e da chave), para comparar o alcance.
             const ofertas = dadosDoReel.formato === 'reel' ? dadosDoReel.itens.map((it) => it.oferta) : dadosDoReel.formato === 'destaque' ? [dadosDoReel.item.oferta] : [];
