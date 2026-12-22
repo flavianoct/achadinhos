@@ -13,6 +13,7 @@ import { linhaDeChegada, linhaDeOntem, numerosDoGrupo } from './grupo.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { ganchoDoReel } from './ganchos.ts';
 import { campanhaDeHoje, carregarCampanhas } from './datas.ts';
+import { arquivoDoStoryDeDados, chaveDoStoryPublicado, storyDaVez } from './stories.ts';
 import { arquivoDaData, arquivoDoConviteDoStory, arquivoDoResumo, chaveDaDataPublicada, chaveDoConviteDoStory, chaveDoResumoPublicado, conviteDaVez } from './vitrine.ts';
 
 const BASE = 'https://graph.instagram.com/v23.0';
@@ -458,6 +459,17 @@ export async function publicarNoInstagram(banco: Banco, config: Config, agora: D
       if (await noAr(arte)) {
         await etapa('Story "Hoje no grupo"', () => api.publicarStory(arte));
         banco.salvarTexto(chaveDoResumoPublicado(agora), arte, agora);
+        resumo.stories++;
+        await pausa(2000);
+      }
+    }
+    // Story de dados (src/stories.ts) do horário de agora: um por horário e nunca junto com outro Story na mesma rodada.
+    const storyDeDados = storyDaVez(config, agora);
+    if (storyDeDados !== undefined && resumo.stories === 0 && !banco.textoSalvo(chaveDoStoryPublicado(agora, storyDeDados), 1, agora)) {
+      const arte = `${config.blog.url}/social/${arquivoDoStoryDeDados(agora, storyDeDados)}`;
+      if (await noAr(arte)) {
+        await etapa('Story de dados', () => api.publicarStory(arte));
+        banco.salvarTexto(chaveDoStoryPublicado(agora, storyDeDados), arte, agora);
         resumo.stories++;
         await pausa(2000);
       }

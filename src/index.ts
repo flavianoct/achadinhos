@@ -19,6 +19,7 @@ import { avisosNoTelegram, previaDeCampanhas } from './avisos-telegram.ts';
 import { enviarCandidatosDeCupom } from './cupons-aprovacao.ts';
 import { lerComandosDoTelegram } from './comandos.ts';
 import { PublicadorDeTeste } from './telegram.ts';
+import { gravarStoryDeDados } from './stories.ts';
 import { gravarConviteDoStory, gravarDataEspecial, gravarResumoDoDia } from './vitrine.ts';
 
 const pausa = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -240,6 +241,8 @@ async function modoNuvem(): Promise<void> {
     await gravarDataEspecial(robo.banco, robo.config, new Date());
     // Story de convite ao Telegram e ao canal do WhatsApp (INSTAGRAM_CONVITE_STORIES_HORAS): gravado a partir de uma hora antes.
     await gravarConviteDoStory(robo.config, new Date());
+    // Stories de dados (INSTAGRAM_STORIES_DE_DADOS_HORAS): gráfico, quedas do dia, recibo, A ou B e "eu esperava", em rodízio.
+    await gravarStoryDeDados(robo.banco, robo.config, new Date());
     const ig = await publicarNoInstagram(robo.banco, robo.config, new Date());
     if (robo.config.instagram.ativo) dizer(`- Instagram: ${ig.feed} posts de feed, ${ig.stories} stories e ${ig.reels} reels publicados.`);
     for (const a of ig.avisos) {
