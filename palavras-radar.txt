@@ -1,0 +1,12 @@
+# Palavras do radar da Shopee (comando exportar-radar).
+# Uma por linha. O que vem depois de # é comentário.
+# Só é lido quando o campo "palavras" do workflow fica vazio.
+
+# casa e cozinha
+panela
+frigideira
+toalha
+jogo de lençol
+organizador
+garrafa térmica
+air fryer
