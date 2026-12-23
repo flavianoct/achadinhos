@@ -194,7 +194,7 @@ export interface Config {
   painel: { porta: number };
   /** Reel de um produto (estilo oferta): REEL_VARIADO = cada Reel com enquadramento, câmera e cortes diferentes, focado no produto;
    *  REEL_FICHA_FINAL = tela final com a ficha da oferta (número, preço, "de", %, nota, vendas, loja e onde está o link). */
-  reelFinal?: { variado: boolean; ficha: boolean; formatos?: string[]; temporada?: number; dados?: boolean };
+  reelFinal?: { variado: boolean; ficha: boolean; formatos?: string[]; temporada?: number; dados?: boolean; /** Quantos Reels de dados por dia (REEL_DE_DADOS_POR_DIA). 0 = todos os Reels viram de dados. */ dadosPorDia?: number };
   /** O tema do dia que está valendo hoje (nome para mostrar), se houver. */
   temaDoDia?: string;
 }
@@ -686,7 +686,7 @@ function lerConfigBase(env: Env): Config {
       destaquePrefere: lista(env.INSTAGRAM_DESTAQUE_PREFERE === undefined ? 'vestido,saia,conjunto feminino,blusa feminina,cropped,macacao feminino,biquini,body feminino' : env.INSTAGRAM_DESTAQUE_PREFERE).map((p) => p.toLowerCase()),
     },
     painel: { porta: numero(env, 'PAINEL_PORTA', 3210) },
-    reelFinal: { variado: ligado(env, 'REEL_VARIADO', true), ficha: ligado(env, 'REEL_FICHA_FINAL', true), formatos: (env.REEL_FORMATOS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean), temporada: Math.max(0, Math.floor(Number(env.REEL_TEMPORADA ?? 0)) || 0), dados: ligado(env, 'REEL_DE_DADOS', false) },
+    reelFinal: { variado: ligado(env, 'REEL_VARIADO', true), ficha: ligado(env, 'REEL_FICHA_FINAL', true), formatos: (env.REEL_FORMATOS ?? '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean), temporada: Math.max(0, Math.floor(Number(env.REEL_TEMPORADA ?? 0)) || 0), dados: ligado(env, 'REEL_DE_DADOS', false), dadosPorDia: Math.max(0, Math.floor(Number(env.REEL_DE_DADOS_POR_DIA ?? 0)) || 0) },
   };
 }
 
