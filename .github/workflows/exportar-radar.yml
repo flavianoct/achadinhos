@@ -1,26 +1,49 @@
 name: Exportar radar da Shopee
 
-# Roda só quando você clicar em "Run workflow". Busca na API de afiliados da Shopee (productOfferV2) os mais vendidos
-# de cada palavra-chave e entrega produtos.json para baixar (em "Artifacts", no fim da execução). Não posta nada.
+# Roda só quando você clicar em "Run workflow". Busca na API de afiliados da Shopee (productOfferV2) cada palavra-chave
+# nas ordenações escolhidas, aplica os filtros e grava produtos.json (sem repetir produto).
+# O arquivo fica em "Artifacts", no fim da execução, e também no ramo "radar" (link fixo:
+# https://github.com/flavianoct/achadinhos/blob/radar/produtos.json). Não posta nada.
+#
+# Filtros: preencha os campos abaixo ou crie Variables (Settings → Secrets and variables → Actions → Variables)
+# com os mesmos nomes (RADAR_NOTA_MIN, RADAR_VENDAS_MIN...). Campo preenchido vence a Variable. Vazio = sem filtro.
 on:
   workflow_dispatch:
     inputs:
       palavras:
-        description: 'Palavras-chave separadas por vírgula'
-        default: 'panela, toalha, frigideira'
-        required: true
-      paginas:
-        description: 'Páginas por palavra (50 produtos cada)'
-        default: '1'
+        description: 'Palavras separadas por vírgula (vazio = usa palavras-radar.txt)'
+        default: ''
+        required: false
+      ordenacoes:
+        description: 'Ordenações: vendas, comissao, relevancia, preco_maior, preco_menor'
+        default: 'vendas, comissao'
+        required: false
+      nota_min:
+        description: 'RADAR_NOTA_MIN (ex.: 4.5)'
+        required: false
+      vendas_min:
+        description: 'RADAR_VENDAS_MIN (ex.: 100)'
+        required: false
+      vendas_max:
+        description: 'RADAR_VENDAS_MAX (ex.: 5000)'
+        required: false
+      comissao_min:
+        description: 'RADAR_COMISSAO_MIN em % (ex.: 10)'
+        required: false
+      preco_min:
+        description: 'RADAR_PRECO_MIN em R$'
+        required: false
+      preco_max:
+        description: 'RADAR_PRECO_MAX em R$'
         required: false
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   radar:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
 
@@ -33,10 +56,26 @@ jobs:
           SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
           SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
           RADAR_PALAVRAS: ${{ inputs.palavras }}
-          RADAR_PAGINAS: ${{ inputs.paginas }}
+          RADAR_ORDENACOES: ${{ inputs.ordenacoes || vars.RADAR_ORDENACOES }}
+          RADAR_NOTA_MIN: ${{ inputs.nota_min || vars.RADAR_NOTA_MIN }}
+          RADAR_VENDAS_MIN: ${{ inputs.vendas_min || vars.RADAR_VENDAS_MIN }}
+          RADAR_VENDAS_MAX: ${{ inputs.vendas_max || vars.RADAR_VENDAS_MAX }}
+          RADAR_COMISSAO_MIN: ${{ inputs.comissao_min || vars.RADAR_COMISSAO_MIN }}
+          RADAR_PRECO_MIN: ${{ inputs.preco_min || vars.RADAR_PRECO_MIN }}
+          RADAR_PRECO_MAX: ${{ inputs.preco_max || vars.RADAR_PRECO_MAX }}
         run: node --disable-warning=ExperimentalWarning src/index.ts --exportar-radar
 
       - uses: actions/upload-artifact@v4
         with:
           name: produtos
           path: produtos.json
+
+      - name: Guardar no ramo radar
+        run: |
+          mkdir /tmp/radar && cp produtos.json /tmp/radar/ && cd /tmp/radar
+          git init -q -b radar
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add produtos.json
+          git commit -q -m "Radar da Shopee $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" radar
