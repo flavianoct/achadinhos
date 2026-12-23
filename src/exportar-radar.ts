@@ -55,6 +55,8 @@ export interface OpcoesDoRadar {
   limite?: number;
   /** Páginas por palavra e ordenação. */
   paginas?: number;
+  /** Esperas antes de cada nova tentativa quando a Shopee falha (ms). Padrão: 2 s, 5 s e 10 s. */
+  esperasMs?: number[];
 }
 
 export interface ResultadoDoRadar {
@@ -125,6 +127,23 @@ export function nichoDaPalavra(palavra: string): string | null {
   return c && c !== 'geral' ? c : null;
 }
 
+const pausa = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+/**
+ * A Shopee devolve "System Error" (10000) com frequência numa consulta solta, e a mesma consulta passa logo depois:
+ * tenta de novo com esperas crescentes antes de dar a busca por perdida.
+ */
+async function consultarComNovasTentativas(appId: string, secret: string, query: string, fetchFn: typeof fetch, esperas: number[]): Promise<any> {
+  for (let tentativa = 0; ; tentativa++) {
+    try {
+      return await consultar(appId, secret, query, fetchFn);
+    } catch (e) {
+      if (tentativa >= esperas.length) throw e;
+      await pausa(esperas[tentativa]!);
+    }
+  }
+}
+
 async function consultar(appId: string, secret: string, query: string, fetchFn: typeof fetch): Promise<any> {
   const payload = JSON.stringify({ query });
   const timestamp = Math.floor(Date.now() / 1000);
@@ -165,6 +184,7 @@ export async function buscarRadar(opcoes: OpcoesDoRadar, fetchFn: typeof fetch =
   const paginas = Math.max(1, opcoes.paginas ?? 1);
   const ordenacoes = (opcoes.ordenacoes?.length ? opcoes.ordenacoes : ORDENACOES_PADRAO).filter((o) => ORDENACOES[o] !== undefined);
   const filtros = opcoes.filtros ?? {};
+  const esperas = opcoes.esperasMs ?? [2000, 5000, 10000];
   const vistos = new Map<number, ProdutoDoRadar>();
   const porPalavra: ResultadoDoRadar['porPalavra'] = [];
 
@@ -175,11 +195,12 @@ export async function buscarRadar(opcoes: OpcoesDoRadar, fetchFn: typeof fetch =
       let aprovados = 0;
       try {
         for (let p = 1; p <= paginas; p++) {
-          const dados = await consultar(
+          const dados = await consultarComNovasTentativas(
             opcoes.appId,
             opcoes.secret,
             `{ productOfferV2(keyword: ${JSON.stringify(palavra)}, sortType: ${ORDENACOES[ordenacao]}, page: ${p}, limit: ${limite}) { nodes { itemId productName priceMin commissionRate sales ratingStar productLink } pageInfo { hasNextPage } } }`,
             fetchFn,
+            esperas,
           );
           const r = dados?.productOfferV2;
           for (const item of r?.nodes ?? []) {
@@ -222,6 +243,7 @@ export async function exportarRadar(
   fetchFn: typeof fetch = fetch,
   arquivo = 'produtos.json',
   arquivoDePalavras = ARQUIVO_DE_PALAVRAS,
+  esperasMs?: number[],
 ): Promise<{ ok: boolean; texto: string }> {
   const appId = (env.SHOPEE_APP_ID ?? '').trim();
   const secret = (env.SHOPEE_SECRET ?? '').trim();
@@ -235,7 +257,7 @@ export async function exportarRadar(
   const ordenacoes = pedidas.filter((o) => ORDENACOES[o] !== undefined);
   const filtros = lerFiltros(env);
 
-  const r = await buscarRadar({ appId, secret, palavras, paginas, ordenacoes, filtros }, fetchFn);
+  const r = await buscarRadar({ appId, secret, palavras, paginas, ordenacoes, filtros, esperasMs }, fetchFn);
   writeFileSync(arquivo, `${JSON.stringify(r.produtos, null, 2)}\n`);
 
   const ativos = Object.entries(filtros).filter(([, v]) => v !== undefined).map(([k, v]) => `${k}=${v}`);

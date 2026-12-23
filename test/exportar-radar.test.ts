@@ -75,7 +75,7 @@ test('radar: grava produtos.json, segue se uma palavra falha e não imprime a ch
   const arquivo = join(pasta, 'produtos.json');
   const cabecalhos: string[] = [];
   const r = await exportarRadar(['--palavras=panela,quebra'], { SHOPEE_APP_ID: 'app', SHOPEE_SECRET: 'segredo-xyz', RADAR_ORDENACOES: 'vendas, inventada' },
-    apiFalsa({ panela: [item(1, 10)] }, [], cabecalhos), arquivo, join(pasta, 'sem.txt'));
+    apiFalsa({ panela: [item(1, 10)] }, [], cabecalhos), arquivo, join(pasta, 'sem.txt'), [0, 0]);
   assert.equal(r.ok, true);
   assert.doesNotMatch(r.texto, /segredo-xyz/);
   assert.ok(cabecalhos.every((c) => !c.includes('segredo-xyz')));
@@ -84,6 +84,19 @@ test('radar: grava produtos.json, segue se uma palavra falha e não imprime a ch
   const gravado = JSON.parse(readFileSync(arquivo, 'utf8'));
   assert.equal(gravado.length, 1);
   assert.equal(gravado[0].palavra, 'panela');
+});
+
+test('radar: "System Error" passageiro da Shopee é tentado de novo', async () => {
+  let chamadas = 0;
+  const instavel = (async () => {
+    chamadas++;
+    if (chamadas <= 2) return new Response(JSON.stringify({ errors: [{ message: 'error [10000]: System Error', extensions: { code: 10000 } }] }));
+    return new Response(JSON.stringify({ data: { productOfferV2: { nodes: [item(7, 10)], pageInfo: { hasNextPage: false } } } }));
+  }) as unknown as typeof fetch;
+  const r = await buscarRadar({ appId: 'a', secret: 's', palavras: ['panela'], ordenacoes: ['vendas'], esperasMs: [0, 0, 0] }, instavel);
+  assert.equal(chamadas, 3);
+  assert.deepEqual(r.produtos.map((p) => p.itemId), [7]);
+  assert.equal(r.porPalavra[0]!.erro, undefined);
 });
 
 test('radar: sem chaves, avisa e não chama a API', async () => {
