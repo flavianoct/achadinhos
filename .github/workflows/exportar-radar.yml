@@ -1,0 +1,42 @@
+name: Exportar radar da Shopee
+
+# Roda só quando você clicar em "Run workflow". Busca na API de afiliados da Shopee (productOfferV2) os mais vendidos
+# de cada palavra-chave e entrega produtos.json para baixar (em "Artifacts", no fim da execução). Não posta nada.
+on:
+  workflow_dispatch:
+    inputs:
+      palavras:
+        description: 'Palavras-chave separadas por vírgula'
+        default: 'panela, toalha, frigideira'
+        required: true
+      paginas:
+        description: 'Páginas por palavra (50 produtos cada)'
+        default: '1'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      - name: Consultar a API
+        env:
+          SHOPEE_APP_ID: ${{ secrets.SHOPEE_APP_ID }}
+          SHOPEE_SECRET: ${{ secrets.SHOPEE_SECRET }}
+          RADAR_PALAVRAS: ${{ inputs.palavras }}
+          RADAR_PAGINAS: ${{ inputs.paginas }}
+        run: node --disable-warning=ExperimentalWarning src/index.ts --exportar-radar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: produtos
+          path: produtos.json
