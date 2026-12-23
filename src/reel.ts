@@ -61,6 +61,16 @@ export function ehVezDoQuiz(config: Config, jaCriados: number, agora: Date): boo
 }
 
 /**
+ * Com `porDia` Reels de dados num dia de `total` Reels, esta vaga (0 = o primeiro Reel do dia) é de dados?
+ * As vagas ficam espalhadas: 4 de 12 = 3º, 6º, 9º e 12º Reels.
+ */
+export function ehVagaDeDados(vaga: number, porDia: number, total: number): boolean {
+  if (porDia <= 0) return true;
+  if (total <= 0 || porDia >= total) return true;
+  return Math.floor(((vaga + 1) * porDia) / total) > Math.floor((vaga * porDia) / total);
+}
+
+/**
  * Cria o próximo Reel do dia (até `INSTAGRAM_REELS_POR_DIA`), com os melhores produtos que passam no filtro de qualidade do Instagram.
  * Cada Reel só nasce perto da sua hora de publicar e depois que o anterior já saiu; os produtos de um não se repetem no outro.
  */
@@ -77,8 +87,18 @@ export async function prepararReel(banco: Banco, config: Config, agora: Date, fe
   const janelas = [...ig.horariosReels].sort((a, b) => a - b);
   if (janelas.length > 0 && hora < (janelas[Math.min(jaCriados, janelas.length - 1)] as number) - 1) return false;
 
-  // Reels de dados (REEL_DE_DADOS=1): o histórico de preços do robô vira o vídeo. Sem pauta boa agora, tenta de novo na próxima rodada.
-  if (config.reelFinal?.dados) return prepararReelDeDados(banco, config, agora, fetchFn);
+  // Reels de dados (REEL_DE_DADOS=1): o histórico de preços do robô vira o vídeo. Com REEL_DE_DADOS_POR_DIA=N, só N vagas do dia
+  // (espalhadas) são de dados e as outras seguem com os Reels de foto variados. Sem pauta boa agora, tenta de novo na próxima rodada.
+  if (config.reelFinal?.dados) {
+    const porDia = config.reelFinal.dadosPorDia ?? 0;
+    if (porDia <= 0) return prepararReelDeDados(banco, config, agora, fetchFn);
+    // Vaga de dados que já passou da sua hora (sem pauta boa) dá a vez ao Reel de foto, para o dia não perder o Reel.
+    if (ehVagaDeDados(jaCriados, porDia, ig.reelsPorDia)) {
+      if (await prepararReelDeDados(banco, config, agora, fetchFn)) return true;
+      const janela = janelas.length > 0 ? (janelas[Math.min(jaCriados, janelas.length - 1)] as number) : hora;
+      if (hora <= janela) return false;
+    }
+  }
 
   // Os Reels de destaque (um produto só, de preferência com várias fotos) vêm primeiro no dia; sem produto bom, sai o Reel de 3 achados.
   if ((ig.reelSoDeUmProduto || jaCriados < ig.reelsDeDestaque) && (await prepararDestaque(banco, config, agora, fetchFn))) return true;
