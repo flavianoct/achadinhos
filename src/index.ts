@@ -339,6 +339,14 @@ async function main(): Promise<void> {
   const args = new Set(process.argv.slice(2));
   if (args.has('--nuvem')) return modoNuvem();
   if (args.has('--comentarios')) return modoComentarios();
+  if (args.has('--exportar-radar') || args.has('exportar-radar')) {
+    const { exportarRadar } = await import('./exportar-radar.ts');
+    const r = await exportarRadar(process.argv.slice(2));
+    console.log(r.texto);
+    if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${r.texto}\n`);
+    if (!r.ok) process.exitCode = 1;
+    return;
+  }
   if (args.has('--shopee-schema')) {
     const { descreverApiShopee } = await import('./descobrir.ts');
     const appId = (process.env.SHOPEE_APP_ID ?? '').trim();
