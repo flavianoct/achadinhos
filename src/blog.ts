@@ -9,6 +9,7 @@ import { lerAchadosDaAmazon, linkDoAchado, type AchadoDaAmazon } from './amazon.
 import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
 import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
+import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
 import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, vaiParaABusca, type PaginaDePreco } from './precos.ts';
@@ -272,7 +273,7 @@ function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: s
   const b = site.config.blog;
   const endereco = (arquivo: string) => (b.url ? `${b.url}/${arquivo === 'index.html' ? '' : arquivo}` : '');
   const canonica = endereco(p.arquivo);
-  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...(site.precos.length ? [['precos.html', 'Preços'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : []), ['arquivo.html', 'Arquivo']];
+  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...(site.precos.length ? [['precos.html', 'Preços'] as [string, string]] : []), ...(opcoesDeGrupo(site.config).length ? [['grupos.html', 'Grupos'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : []), ['arquivo.html', 'Arquivo']];
   const nav = itensDoMenu.map(([arquivo, rotulo]) => `<a href="${arquivo}"${arquivo === p.arquivo ? ' aria-current="page"' : ''}>${esc(rotulo)}</a>`).join('');
   // O título da aba e dos resultados de busca fica em até 62 caracteres (o Google corta perto de 60): o nome do site só vai se couber.
   const tituloBase = p.tituloSeo ?? p.titulo;
@@ -345,7 +346,7 @@ ${migalhas}${p.corpo}
     </div>
     <div>
       <p class="rodape-titulo">Navegue</p>
-      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.precos.length ? ' <a href="precos.html">Histórico de preços</a>' : ''}${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''} <a href="arquivo.html">Arquivo</a>${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
+      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.precos.length ? ' <a href="precos.html">Histórico de preços</a>' : ''}${opcoesDeGrupo(site.config).length ? ' <a href="grupos.html">Grupos de ofertas</a>' : ''}${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''} <a href="arquivo.html">Arquivo</a>${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
     </div>
     <div>
       <p class="rodape-titulo">Transparência</p>
@@ -669,6 +670,41 @@ function secaoDeGuiasDaHome(site: Site): string {
   return `<h2 class="secao">Guias de compra</h2>\n  <ul class="posts">\n${guiasDaHome.map(cartaoDeGuia).join('\n')}\n  </ul>\n  <p><a href="guias.html">Ver todos os guias</a></p>\n  `;
 }
 
+function cartaoDeGrupo(o: OpcaoDeGrupo): string {
+  const link = (l: OpcaoDeGrupo['links'][number], i: number) => `<a class="botao${i ? ' claro' : ''}" href="${esc(l.link)}" target="_blank" rel="nofollow noopener" aria-label="${esc(`${l.rotulo}: ${o.nome}`)}">${esc(l.rotulo)}</a>`;
+  return `<li class="grupo">
+    <span class="grupo-emoji" aria-hidden="true">${esc(o.emoji)}</span>
+    <h3>${esc(o.nome)}</h3>
+    <p>${esc(o.frase)}</p>
+    <div class="grupo-acoes">${o.links.map(link).join('')}</div>
+  </li>`;
+}
+
+/** Na página inicial, logo abaixo do destaque: a pessoa escolhe o assunto e entra direto no grupo dele. */
+function secaoDeGruposDaHome(site: Site): string {
+  const opcoes = opcoesDeGrupo(site.config);
+  if (!opcoes.length) return '';
+  return `<section class="grupos" aria-labelledby="titulo-grupos">
+    <h2 class="secao" id="titulo-grupos">Escolha o seu grupo</h2>
+    <p class="grupos-intro">Receba só o que interessa a você, de graça. <a href="grupos.html">Grupo ou canal: qual a diferença?</a></p>
+    <ul class="grupos-lista">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
+  </section>`;
+}
+
+function paginaDosGrupos(site: Site): string {
+  const b = site.config.blog;
+  const opcoes = opcoesDeGrupo(site.config);
+  const nomes = opcoes.filter((o) => o.nicho !== 'geral').map((o) => o.nome);
+  const corpo = `  <h1>Grupos de ofertas: escolha o seu assunto</h1>
+  <p class="intro">Entre só no grupo do que você gosta de comprar. É grátis, e dá para participar de mais de um.</p>
+  <ul class="grupos-lista">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
+  <h2 class="secao">Grupo ou canal?</h2>
+  <p><strong>Grupo do WhatsApp:</strong> as ofertas chegam como uma conversa. Os outros participantes podem ver o seu número.</p>
+  <p><strong>Canal do WhatsApp ou do Telegram:</strong> você só acompanha as ofertas, e os outros seguidores não veem o seu número.</p>
+  <p>Ao tocar no botão, o aplicativo abre com o convite. Se aparecer “Pedir para entrar”, envie o pedido e aguarde a aprovação. Você pode sair quando quiser.</p>`;
+  return moldura(site, { arquivo: 'grupos.html', titulo: 'Grupos de ofertas: escolha o seu assunto', tituloSeo: 'Grupos de ofertas no WhatsApp por assunto', descricao: `Entre grátis nos grupos e canais de ofertas do ${b.nome}${nomes.length ? `: ${nomes.join(', ')} e ofertas gerais` : ''}. Escolha o assunto e receba os achados do dia.`, corpo, trilha: [['Grupos']] });
+}
+
 function heroDaHome(site: Site, titulo: string, texto: string): string {
   const b = site.config.blog;
   const produtos = new Set(site.guias.flatMap((g) => g.dados.itens.map(idDe))).size;
@@ -687,7 +723,8 @@ function heroDaHome(site: Site, titulo: string, texto: string): string {
       <p class="vivo"><span class="ponto" aria-hidden="true"></span>Preços atualizados a cada 30 minutos</p>
     </div>
   </section>
-  <p class="confianca">Ranking feito com dados reais de nota e vendas. <a href="sobre.html">Veja como escolhemos</a>.</p>${atalhos}`;
+  <p class="confianca">Ranking feito com dados reais de nota e vendas. <a href="sobre.html">Veja como escolhemos</a>.</p>${atalhos}
+  ${secaoDeGruposDaHome(site)}`;
 }
 
 function paginaInicial(site: Site): string {
@@ -899,6 +936,7 @@ function paginaDoTema(site: Site, tema: string): string {
   ];
   const corpo = `  <h1>${esc(nome)}: ofertas do dia${guias.length ? ' e guias de compra' : ''}</h1>
   ${paragrafos.map((p, i) => `<p class="intro${i === 0 ? '' : ' apoio'}">${p}</p>`).join('\n  ')}
+  ${opcoesDeGrupo(site.config).filter((o) => o.nicho === tema).map((o) => `<ul class="grupos-lista um">${cartaoDeGrupo({ ...o, nome: `Receba ofertas de ${o.nome}` })}</ul>`).join('')}
   ${guias.length ? `<h2 class="secao">Guias de compra de ${esc(nome)}</h2>\n  <ul class="posts">\n${guias.map(cartaoDeGuia).join('\n')}\n  </ul>\n  ` : ''}<h2 class="secao">Ofertas de ${esc(nome)}, dia a dia</h2>
   ${listaDePosts(posts, site)}`;
   const descricao = guias.length
@@ -964,6 +1002,14 @@ h2{line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .chips a{padding:8px 16px;border-radius:999px;border:1px solid var(--borda);background:var(--cartao);color:var(--texto);text-decoration:none;font-size:.9rem;font-weight:600;transition:border-color .12s,color .12s,transform .12s}
 .chips a:hover{border-color:var(--cor);color:var(--cor-forte);transform:translateY(-1px)}
+.grupos-intro{margin:-6px 0 18px;color:var(--suave)}
+.grupos-lista{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.grupo{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,var(--cor-suave),var(--cartao) 55%);border:1px solid var(--borda);border-radius:20px;padding:20px;transition:border-color .12s,transform .12s}
+.grupo:hover{border-color:var(--cor);transform:translateY(-2px)}
+.grupo-emoji{width:48px;height:48px;border-radius:14px;background:var(--fundo);border:1px solid var(--borda);display:grid;place-items:center;font-size:1.5rem}
+.grupo h3{margin:4px 0 0;font-size:1.15rem;line-height:1.2}.grupo p{margin:0;color:var(--suave);font-size:.92rem;line-height:1.45}
+.grupo-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}.grupo-acoes .botao{flex:1 1 auto;min-height:44px;padding:0 14px;font-size:.92rem;white-space:nowrap}
+.grupos-lista.um{grid-template-columns:minmax(0,420px);margin:20px 0}
 .lista,.posts{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .posts{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}
 .cartao{position:relative;display:grid;grid-template-columns:168px 1fr;gap:24px;background:var(--cartao);border:1px solid var(--borda);border-radius:var(--raio);padding:22px;box-shadow:var(--sombra);transition:box-shadow .15s,border-color .15s}
@@ -1596,6 +1642,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     gravar(p.arquivo, paginaDePreco(site, p, texto && terminaBem(texto) ? texto : undefined));
   }
   if (precos.length) gravar('precos.html', paginaDosPrecos(site));
+  if (opcoesDeGrupo(config).length) gravar('grupos.html', paginaDosGrupos(site));
   for (const tema of temas) gravar(`categoria-${tema}.html`, paginaDoTema(site, tema));
   if (amazon.length) gravar('amazon.html', paginaDaAmazon(site));
   gravar('arquivo.html', paginaDoArquivo(site));

@@ -120,6 +120,7 @@ export function paginaDaBio(ofertas: OfertaAvaliada[], config: Config, agora: Da
   // No fim da lista: o grupo, o convite do Telegram e o blog.
   const rodape = [
     grupo ? `<a class="botao whatsapp" href="${esc(grupo)}" target="_blank" rel="noopener">Entrar no grupo do WhatsApp</a>` : '',
+    blog && config.whatsapp.rotas.length ? `<a class="botao whatsapp" href="${esc(blog)}grupos.html">Escolher um grupo por assunto</a>` : '',
     chamadaFinal,
     blog ? `<a class="botao blog" href="${esc(blog)}">Ver o blog com guias de compra</a>` : '',
   ].filter(Boolean).join('\n    ');
