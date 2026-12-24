@@ -22,7 +22,7 @@ type Esperar = (ms: number) => Promise<void>;
 const HORAS_DE_VALIDADE = 36;
 const DIAS_DO_GRAFICO = 30;
 /** Post do dia mais velho que isso sai da busca do Google (o preço venceu); continua no ar para quem tem o link. */
-export const DIAS_DO_POST_NA_BUSCA = 30;
+export const DIAS_DO_POST_NA_BUSCA = 7;
 /** O texto de um produto é reaproveitado por este tempo antes de ser reescrito. */
 const DIAS_DO_TEXTO_DE_PRODUTO = 14;
 const DIAS_DO_TEXTO_DE_POST = 400;
@@ -469,7 +469,7 @@ function melhoresEscolhas(itens: ItemDoPost[]): string {
     const imagem = urlSegura(o.imagem);
     return `<li class="escolha">
     <span class="escolha-selos">${selos.map((r) => `<span class="escolha-rotulo">${esc(r)}</span>`).join('')}</span>
-    ${imagem ? `<img src="${esc(imagem)}" alt="" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
+    ${imagem ? `<img src="${esc(imagem)}" alt="${esc(tituloDoProduto(o.titulo, 80))}" width="72" height="72" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ''}
     <a class="escolha-nome" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener">${esc(tituloDoProduto(o.titulo, 38))}</a>
     <span class="escolha-preco">${formatarPreco(o.preco)}</span>
   </li>`;
@@ -609,7 +609,7 @@ function paginaDosPrecos(site: Site): string {
     const r = respostaDoPreco(p, site.hoje);
     const imagem = urlSegura(p.oferta.imagem);
     return `<li class="resumo">
-  ${imagem ? `<img src="${esc(imagem)}" alt="" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(p.nome)}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
   <div>
     <h3><a href="${p.arquivo}">${esc(p.nome)}</a></h3>
     <p class="data">${formatarPreco(p.oferta.preco)} · ${p.serie.length} dias de histórico</p>
@@ -628,7 +628,7 @@ function paginaDosPrecos(site: Site): string {
 function cartaoDeGuia(g: Guia): string {
   const imagem = urlSegura(g.dados.itens[0]?.imagem);
   return `<li class="resumo">
-  ${imagem ? `<img src="${esc(imagem)}" alt="" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(tituloDoProduto(g.dados.itens[0]!.titulo, 80))}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
   <div>
     <h3><a href="${g.arquivo}">${esc(g.titulo)}</a></h3>
     <p class="data">${esc(NOME_DA_CATEGORIA[g.tipo.categoria] ?? g.tipo.categoria)} · ${g.dados.itens.length} produtos · atualizado em ${esc(dataBr(diaDe(new Date(g.atualizadoEm))))}</p>
@@ -650,7 +650,7 @@ function resumoDoPost(post: Post, site: Site): string {
   const imagem = urlSegura(post.dados.itens[0]?.imagem);
   const hoje = post.dia === site.hoje;
   return `<li class="resumo">
-  ${imagem ? `<img src="${esc(imagem)}" alt="" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(tituloDoProduto(post.dados.itens[0]!.titulo, 80))}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
   <div>
     <h3><a href="${post.arquivo}">${esc(post.titulo)}</a></h3>
     <p class="data">${hoje ? 'Hoje' : dataBr(post.dia)} · ${esc(nomeDoTema(post.tema))} · ${post.dados.itens.length} produtos</p>

@@ -69,6 +69,7 @@ test('blog: páginas de preço no mapa; post do dia vencido e busca interna fica
   assert.match(ler('precos.html'), new RegExp(arquivo));
   assert.match(ler('llms.txt'), new RegExp(`${arquivo}\\): R\\$\\s?160,00 em 24/12/2026 \\(normal R\\$\\s?200,00`));
   assert.match(ler('post-velho-casa.html'), /content="noindex,follow"/);
+  for (const f of ['index.html', 'precos.html']) assert.doesNotMatch(ler(f), /<img[^>]*alt=""/, `${f}: toda foto de produto tem descrição`);
   assert.match(ler('post-novo-casa.html'), /content="index,follow/);
   assert.ok(mapa.includes('post-novo-casa') && !mapa.includes('post-velho-casa') && !mapa.includes('busca.html'));
 });
