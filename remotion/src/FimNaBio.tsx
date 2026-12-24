@@ -10,7 +10,7 @@ import { FONTE, Logo, MARCA } from './marca';
  * O link do desenho precisa ser o primeiro link do perfil: a página das ofertas (bio.html).
  */
 export const QUADROS_DO_FIM_NA_BIO = 105;
-const LINK_DO_PERFIL = 'flavianoct.github.io/achadinhos/bio.html';
+const LINK_DO_PERFIL = 'matapreco.com.br/bio.html';
 
 const foto = (src: string) => (/^(https?:|data:)/.test(src) ? src : staticFile(src));
 const TEXTO = 'Arial, Helvetica, sans-serif';
