@@ -19,19 +19,19 @@ function comHistorico(banco: Banco, o: Oferta, dias: number, preco: (n: number) 
   banco.guardarParaGuia('air-fryers', o, dia(ate));
 }
 
-test('só ganha página o produto que alguém pesquisa pelo nome: com marca, e não o acessório "para" a marca', () => {
+test('marca e modelo no nome vêm antes na fila das páginas', () => {
   assert.equal(identidadeDoTitulo('Fritadeira Air Fryer Mondial Family AF-30'), 2);
   assert.equal(identidadeDoTitulo('Ventilador Mondial 30cm 220V'), 1);
   assert.equal(identidadeDoTitulo('Fone de Ouvido Sem Fio Bluetooth'), 0);
   assert.equal(identidadeDoTitulo('Cabo para Samsung'), 0);
 });
 
-test('página de preço: nasce com 30 dias de histórico, mantém o endereço e responde com os números registrados', () => {
+test('página de preço: nasce com 15 dias de histórico, mantém o endereço e responde com os números registrados', () => {
   const banco = new Banco(':memory:');
   comHistorico(banco, oferta(), 40, (n) => (n === 0 ? 160 : 200));
-  comHistorico(banco, oferta({ idProduto: '9', titulo: 'Fritadeira Air Fryer Philco PFR15' }), 20, () => 300);
+  comHistorico(banco, oferta({ idProduto: '9', titulo: 'Fritadeira Air Fryer Philco PFR15' }), 10, () => 300);
   const [p, ...resto] = atualizarPaginasDePreco(banco, 50, AGORA);
-  assert.equal(resto.length, 0, 'com 20 dias ainda não ganha página');
+  assert.equal(resto.length, 0, 'com 10 dias ainda não ganha página');
   assert.equal(p!.arquivo, arquivoDaPagina(p!.nome, '1-222333'));
   const r = respostaDoPreco(p!, '2026-12-24')!;
   assert.equal(r.tom, 'bom');
@@ -39,6 +39,16 @@ test('página de preço: nasce com 30 dias de histórico, mantém o endereço e 
   comHistorico(banco, oferta({ titulo: 'PROMOÇÃO Air Fryer Mondial Nova' }), 40, () => 200);
   assert.equal(atualizarPaginasDePreco(banco, 50, AGORA)[0]!.arquivo, p!.arquivo, 'o anúncio mudou de nome, o endereço não');
   assert.deepEqual(atualizarPaginasDePreco(banco, 0, AGORA), []);
+});
+
+test('produto sem marca também ganha página; nome repetido e imitação com nome do original, não', () => {
+  const banco = new Banco(':memory:');
+  comHistorico(banco, oferta({ idProduto: 'g1', titulo: 'Fone De Ouvido Sem Fio Bluetooth 5.3' }), 20, () => 30);
+  comHistorico(banco, oferta({ idProduto: 'g2', titulo: 'Fone Bluetooth 5.3 De Ouvido Sem Fio' }), 18, () => 31);
+  comHistorico(banco, oferta({ idProduto: 'g3', titulo: 'Fone Airpods Pro 3 Sem Fio' }), 40, () => 25);
+  const paginas = atualizarPaginasDePreco(banco, 50, AGORA);
+  assert.deepEqual(paginas.map((p) => p.oferta.idProduto), ['g1']);
+  assert.equal(vaiParaABusca(paginas[0]!, '2026-12-24'), true);
 });
 
 test('produto que sumiu há semanas sai da busca e nunca diz "hoje"', () => {
@@ -67,6 +77,8 @@ test('blog: páginas de preço no mapa; post do dia vencido e busca interna fica
   assert.match(html, /content="index,follow/);
   assert.match(html, new RegExp(`canonical" href="https://matapreco.com.br/${arquivo}"`));
   assert.match(ler('precos.html'), new RegExp(arquivo));
+  assert.match(ler('precos.html'), /20% abaixo do normal[\s\S]*Normal R\$\s?200,00 · menor R\$\s?160,00[\s\S]*nota 4,9/);
+  assert.match(ler('precos.html'), /id="q-precos"/);
   assert.match(ler('llms.txt'), new RegExp(`${arquivo}\\): R\\$\\s?160,00 em 24/12/2026 \\(normal R\\$\\s?200,00`));
   assert.match(ler('post-velho-casa.html'), /content="noindex,follow"/);
   for (const f of ['index.html', 'precos.html']) assert.doesNotMatch(ler(f), /<img[^>]*alt=""/, `${f}: toda foto de produto tem descrição`);

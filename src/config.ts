@@ -585,7 +585,7 @@ function lerConfigBase(env: Env): Config {
       geminiReserva: (env.GEMINI_RESERVA ?? '').trim() || 'gemini-3.1-flash-lite',
       publicar: opcao(env, 'BLOG_PUBLICAR', ['nao', 'git'] as const, 'nao'),
       indexnow: ligado(env, 'BLOG_INDEXNOW', true),
-      paginasDePreco: numero(env, 'BLOG_PAGINAS_DE_PRECO', 50),
+      paginasDePreco: numero(env, 'BLOG_PAGINAS_DE_PRECO', 600),
       telegramLink: (env.BLOG_TELEGRAM ?? '').trim() || (chatId.startsWith('@') ? `https://t.me/${chatId.slice(1)}` : ''),
       instagramLink: linkDoInstagram(env.BLOG_INSTAGRAM ?? ''),
       whatsappLink: linkDoWhatsapp(env.BLOG_WHATSAPP ?? ''),

@@ -9,7 +9,7 @@ import type { Oferta } from './types.ts';
 /**
  * Páginas fixas de preço ("Air Fryer Mondial AF-30: preço hoje e histórico"): o endereço nunca muda e os números vêm do histórico que
  * o robô registra todo dia. É o conteúdo que só este site tem, e responde ao que a pessoa pesquisa antes de comprar.
- * Só entram produtos com marca no nome: "fone sem fio" ninguém pesquisa pelo nome do anúncio.
+ * Entra todo produto bem avaliado com histórico, com ou sem marca: quem pesquisa pela palavra-chave também acha. Marca e modelo só vêm antes.
  */
 export interface PaginaDePreco {
   arquivo: string;
@@ -26,7 +26,7 @@ export interface PaginaDePreco {
 }
 
 /** Dias de preço registrados para um produto ganhar página. */
-export const DIAS_PARA_TER_PAGINA = 30;
+export const DIAS_PARA_TER_PAGINA = 15;
 /** Produto sem preço novo há mais que isso sai da busca (a página continua no ar para quem tem o link). */
 export const DIAS_SEM_VER = 21;
 
@@ -51,7 +51,8 @@ export function identidadeDoTitulo(titulo: string): 0 | 1 | 2 {
 }
 
 export function nomeDaPagina(titulo: string): string {
-  return tituloParaArte(titulo, 50, 1).join(' ').replace(/[\s.,…–-]+$/u, '');
+  // O corte pode parar no meio da frase ("... Bluetooth 5.3 Sem"): tira a palavrinha solta do fim.
+  return tituloParaArte(titulo, 50, 1).join(' ').replace(/[\s.,…–-]+$/u, '').replace(/(\s+(de|do|da|dos|das|com|sem|e|ou|para|por|em|a|o|à|ao|no|na))+$/iu, '');
 }
 
 export function arquivoDaPagina(nome: string, idProduto: string): string {
@@ -65,6 +66,11 @@ const diasEntre = (a: string, b: string) => Math.round((Date.parse(b) - Date.par
 export function vaiParaABusca(p: PaginaDePreco, hoje: string): boolean {
   return Boolean(p.analise) && diasEntre(p.vistoEm, hoje) <= DIAS_SEM_VER;
 }
+
+/** Duas ordens das mesmas palavras são o mesmo nome. */
+const chaveDoNome = (nome: string) => normalizar(nome).split(/[^a-z0-9]+/).filter((p) => p.length > 1).sort().join(' ');
+/** Imitação que usa o nome do original no título ("Airpods" de R$ 20): não ganha página. */
+const USA_NOME_DO_ORIGINAL = /\b(air ?pods?|apple watch|replica|1 ?linha|primeira linha)\b/;
 
 function resumir(serie: DiaDePreco[]): AnaliseDoPreco | undefined {
   const fim = serie[serie.length - 1];
@@ -90,18 +96,18 @@ export function atualizarPaginasDePreco(banco: Banco, limite: number, agora: Dat
     const candidatos = [...vistos.entries()]
       .filter(([chave, { oferta: o }]) => !donos.has(chave) && /^https:\/\//i.test(o.link) && /^https:\/\//i.test(o.imagem ?? '') && (o.nota ?? 0) >= 4.5 && (o.vendas ?? 0) >= 100)
       .map(([, c]) => ({ ...c, identidade: identidadeDoTitulo(nomeDaPagina(c.oferta.titulo)) }))
-      .filter((c) => c.identidade > 0)
+      .filter((c) => !USA_NOME_DO_ORIGINAL.test(normalizar(c.oferta.titulo)))
       .map((c) => ({ ...c, serie: historico(c.oferta) }))
       .filter((c) => c.serie.length >= DIAS_PARA_TER_PAGINA && resumir(c.serie))
       .sort((a, b) => b.identidade - a.identidade || b.serie.length - a.serie.length || (b.oferta.vendas ?? 0) - (a.oferta.vendas ?? 0));
-    const nomes = new Set(salvas.map((s) => normalizar(nomeDaPagina((JSON.parse(s.dados) as Oferta).titulo))));
+    const nomes = new Set(salvas.map((s) => chaveDoNome(nomeDaPagina((JSON.parse(s.dados) as Oferta).titulo))));
     let vagas = limite - salvas.length;
     for (const c of candidatos) {
       if (vagas === 0) break;
       const nome = nomeDaPagina(c.oferta.titulo);
       // Dois anúncios com o mesmo nome dariam duas páginas iguais disputando a mesma busca.
-      if (nomes.has(normalizar(nome))) continue;
-      nomes.add(normalizar(nome));
+      if (nomes.has(chaveDoNome(nome))) continue;
+      nomes.add(chaveDoNome(nome));
       banco.salvarPaginaDePreco({ arquivo: arquivoDaPagina(nome, c.oferta.idProduto), tipo: c.tipo.slug, loja: c.oferta.loja, idProduto: c.oferta.idProduto, dados: JSON.stringify(c.oferta), atualizadoEm: agora.getTime() });
       vagas--;
     }

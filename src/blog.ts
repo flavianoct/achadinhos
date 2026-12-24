@@ -12,7 +12,7 @@ import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, TIPOS_DE_GUIA, type 
 import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
-import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, vaiParaABusca, type PaginaDePreco } from './precos.ts';
+import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, identidadeDoTitulo, vaiParaABusca, type PaginaDePreco } from './precos.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo, simboloNoQuadro } from './marca.ts';
 
@@ -605,25 +605,72 @@ function paginaDePreco(site: Site, p: PaginaDePreco, texto: string | undefined):
   return moldura(site, { arquivo: p.arquivo, titulo: `${p.nome}: preço hoje e histórico`, tituloSeo: `${p.nome}: preço e histórico`, descricao, corpo, imagem, dadosEstruturados, rodapeExtra, foraDaBusca: !vaiParaABusca(p, site.hoje), trilha: [['Preços', 'precos.html'], [p.nome]] });
 }
 
+/** Busca, filtro por assunto e "ver mais" da página de preços. Sem JavaScript, a lista inteira aparece. */
+const SCRIPT_DOS_PRECOS = `(function(){
+  var q=document.getElementById('q-precos'),info=document.getElementById('info-precos'),so=document.getElementById('so-baratos'),caixa=document.getElementById('filtros-precos');
+  var secoes=[].slice.call(document.querySelectorAll('.precos-secao')),chips=[].slice.call(caixa.querySelectorAll('[data-c]')),cat='',abertas={};
+  function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');}
+  var itens=secoes.map(function(s){return [].slice.call(s.querySelectorAll('.resumo')).map(function(li){return {li:li,t:norm(li.getAttribute('data-t')),b:li.hasAttribute('data-barato')};});});
+  function mostrar(){
+    var termos=norm(q.value).split(/\\s+/).filter(Boolean),total=0;
+    secoes.forEach(function(s,i){
+      var c=s.getAttribute('data-c'),n=0,max=termos.length||cat||so.checked||abertas[c]?1e9:12;
+      itens[i].forEach(function(x){
+        var ok=(!cat||cat===c)&&(!so.checked||x.b)&&termos.every(function(p){return x.t.indexOf(p)>=0;});
+        if(ok)n++;
+        x.li.hidden=!ok||n>max;
+      });
+      s.hidden=!n;total+=n;
+      var mais=s.querySelector('.ver-mais');mais.hidden=n<=max;mais.textContent='Ver os '+n+' produtos';
+    });
+    chips.forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-c')===cat));});
+    info.textContent=total?total+(total===1?' produto':' produtos'):'Nada encontrado. Tente outra palavra.';
+  }
+  q.addEventListener('input',mostrar);so.addEventListener('change',mostrar);
+  chips.forEach(function(b){b.addEventListener('click',function(){cat=b.getAttribute('data-c');mostrar();});});
+  secoes.forEach(function(s){s.querySelector('.ver-mais').addEventListener('click',function(){abertas[s.getAttribute('data-c')]=1;mostrar();});});
+  caixa.hidden=false;mostrar();
+})();`;
+
 function paginaDosPrecos(site: Site): string {
+  // "Abaixo do normal" só vale para preço visto nos últimos dias; o resto mostra a data e vai para o fim.
+  const recente = (p: PaginaDePreco) => p.vistoEm >= diaMenos(site.agora, 2);
   const item = (p: PaginaDePreco) => {
+    const o = p.oferta;
+    const a = p.analise;
     const r = respostaDoPreco(p, site.hoje);
-    const imagem = urlSegura(p.oferta.imagem);
-    return `<li class="resumo">
+    const imagem = urlSegura(o.imagem);
+    const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
+    const diferenca = a ? Math.round(Math.abs(a.variacao) * 100) : 0;
+    const selo = !a || !r ? '' : !recente(p) ? `Preço de ${dataBr(p.vistoEm)}` : r.tom === 'bom' ? `${diferenca}% abaixo do normal` : r.tom === 'ruim' ? `${diferenca}% acima do normal` : 'Preço de sempre';
+    const loja2 = [loja, o.nota && o.nota > 0 ? `nota ${o.nota.toFixed(1).replace('.', ',')}` : '', o.vendas && o.vendas > 0 ? `${formatarVendas(o.vendas)} vendidos` : ''].filter(Boolean).join(' · ');
+    return `<li class="resumo" data-t="${esc(`${o.titulo} ${p.tipo.nome}`)}"${r?.tom === 'bom' && recente(p) ? ' data-barato' : ''}>
   ${imagem ? `<img src="${esc(imagem)}" alt="${esc(p.nome)}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
   <div>
     <h3><a href="${p.arquivo}">${esc(p.nome)}</a></h3>
-    <p class="data">${formatarPreco(p.oferta.preco)} · ${p.serie.length} dias de histórico</p>
-    ${r ? `<p>Está barato? ${esc(r.curta)}.</p>` : ''}
+    ${selo ? `<p class="selo-preco ${recente(p) ? r!.tom : 'neutro'}">${selo}</p>` : ''}
+    <p class="preco-atual">${formatarPreco(o.preco)}</p>
+    ${a ? `<p class="data">Normal ${formatarPreco(a.normal)} · menor ${formatarPreco(a.menor)}</p>` : ''}
+    <p class="data">${esc(loja2)}</p>
     ${graficoDePreco(p.serie)}
+    <a class="botao claro" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener" aria-label="${esc(`Ver na ${loja}: ${p.nome}`)}">Ver ${o.loja === 'mercadolivre' ? 'no' : 'na'} ${esc(loja)}</a>
   </div>
 </li>`;
   };
-  const categorias = [...new Set(site.precos.map((p) => p.tipo.categoria))];
+  // Primeiro o que está mais abaixo do preço normal; produto que o robô não vê há semanas não entra na lista.
+  const lista = site.precos.filter((p) => vaiParaABusca(p, site.hoje)).sort((x, y) => Number(recente(y)) - Number(recente(x)) || x.analise!.variacao - y.analise!.variacao);
+  const categorias = [...new Set(lista.map((p) => p.tipo.categoria))].map((c) => ({ c, nome: NOME_DA_CATEGORIA[c] ?? c, itens: lista.filter((p) => p.tipo.categoria === c) })).sort((x, y) => y.itens.length - x.itens.length);
   const corpo = `  <h1>Histórico de preços: está barato agora?</h1>
-  <p class="intro">Nosso robô anota o preço destes produtos todos os dias. Antes de comprar, veja se o valor de hoje está abaixo do normal ou se vale esperar.</p>
-  ${categorias.map((c) => `<h2 class="secao">${esc(NOME_DA_CATEGORIA[c] ?? c)}</h2>\n  <ul class="posts">\n${site.precos.filter((p) => p.tipo.categoria === c).map(item).join('\n')}\n  </ul>`).join('\n  ')}`;
-  return moldura(site, { arquivo: 'precos.html', titulo: 'Histórico de preços: está barato agora?', descricao: `Histórico de preço de ${site.precos.length} produtos, anotado todos os dias: preço de hoje, preço normal e menor valor registrado, para saber se vale comprar agora.`, corpo, trilha: [['Preços']], largo: true });
+  <p class="intro">Nosso robô anota o preço de ${lista.length} produtos. Antes de comprar, veja se o valor de hoje está abaixo do normal ou se vale esperar.</p>
+  <div class="filtros-precos" id="filtros-precos" hidden>
+    <input type="search" id="q-precos" placeholder="Buscar produto (ex.: fone, air fryer, creatina)" aria-label="Buscar no histórico de preços" autocomplete="off">
+    <div class="chips"><button type="button" data-c="">Todos</button>${categorias.map((k) => `<button type="button" data-c="${esc(k.c)}">${esc(k.nome)} (${k.itens.length})</button>`).join('')}</div>
+    <label><input type="checkbox" id="so-baratos"> Só o que está abaixo do preço normal</label>
+    <p class="data" id="info-precos" role="status"></p>
+  </div>
+  ${categorias.map((k) => `<section class="precos-secao" data-c="${esc(k.c)}"><h2 class="secao">${esc(k.nome)}</h2>\n  <ul class="posts">\n${k.itens.map(item).join('\n')}\n  </ul>\n  <button type="button" class="botao claro ver-mais" hidden>Ver mais</button></section>`).join('\n  ')}
+  <script>${SCRIPT_DOS_PRECOS}</script>`;
+  return moldura(site, { arquivo: 'precos.html', titulo: 'Histórico de preços: está barato agora?', descricao: `Histórico de preço de ${lista.length} produtos: preço de hoje, preço normal e menor valor registrado, com busca, para saber se vale comprar agora.`, corpo, trilha: [['Preços']], largo: true });
 }
 
 function cartaoDeGuia(g: Guia): string {
@@ -1065,6 +1112,16 @@ h2{line-height:1.25}
 .resposta h2{margin:0 0 6px;font-size:1.2rem}.resposta h2 span{display:block;color:var(--cor)}.resposta p{margin:0}
 .produto-do-preco{display:flex;gap:20px;align-items:center;margin:20px 0}
 .produto-do-preco img{border-radius:12px;background:#fff;object-fit:contain;max-width:40%;height:auto}
+[hidden]{display:none!important}
+.filtros-precos{display:grid;gap:12px;margin:20px 0}.filtros-precos .chips{margin:0}.filtros-precos .data{margin:0;color:var(--suave)}
+.filtros-precos input[type=search]{width:100%;background:var(--cartao);color:var(--texto);border:1px solid var(--borda-forte);border-radius:14px;padding:14px 16px;font:inherit}
+.chips button{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--borda);background:var(--cartao);color:var(--texto);font:inherit;font-size:.9rem;font-weight:600;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--cor);border-color:var(--cor);color:var(--cor-texto)}
+.filtros-precos label{display:flex;align-items:center;gap:8px;min-height:44px}.filtros-precos input[type=checkbox]{width:20px;height:20px;accent-color:var(--cor)}
+.resumo .selo-preco{display:inline-block;font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--borda-forte)}
+.resumo .selo-preco.bom{color:var(--ok);background:var(--ok-fundo);border-color:transparent}.resumo .selo-preco.ruim{color:var(--aviso);background:var(--aviso-fundo);border-color:transparent}
+.resumo .preco-atual{font-size:1.4rem;font-weight:800;color:var(--texto);margin:6px 0 2px}
+.resumo .botao{position:relative;z-index:1;width:100%;min-height:44px;margin-top:10px}.ver-mais{margin-top:16px;font:inherit;font-weight:700;cursor:pointer}
 .numeros-do-preco{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0 0 16px}
 .numeros-do-preco div{padding:12px 14px;border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
 .numeros-do-preco dt{color:var(--suave);font-size:.8rem}.numeros-do-preco dd{margin:4px 0 0;font-size:1.15rem;font-weight:700}
@@ -1680,7 +1737,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
         config,
         guias.map((g) => ({ titulo: g.titulo, url: endereco(g.arquivo), nota: `${g.dados.itens.length} produtos comparados` })),
         posts.slice(0, 15).map((p) => ({ titulo: p.titulo, url: endereco(p.arquivo) })),
-        precos.filter((p) => p.analise && vaiParaABusca(p, hoje)).map((p) => ({ titulo: p.nome, url: endereco(p.arquivo), nota: `${formatarPreco(p.analise!.atual)} em ${dataBr(p.vistoEm)} (normal ${formatarPreco(p.analise!.normal)}, menor ${formatarPreco(p.analise!.menor)} em ${p.analise!.dias} dias registrados)` })),
+        // O arquivo das IAs é um resumo: até 100 produtos, os de marca e modelo primeiro.
+        precos.filter((p) => p.analise && vaiParaABusca(p, hoje)).sort((x, y) => identidadeDoTitulo(y.nome) - identidadeDoTitulo(x.nome)).slice(0, 100).map((p) => ({ titulo: p.nome, url: endereco(p.arquivo), nota: `${formatarPreco(p.analise!.atual)} em ${dataBr(p.vistoEm)} (normal ${formatarPreco(p.analise!.normal)}, menor ${formatarPreco(p.analise!.menor)} em ${p.analise!.dias} dias registrados)` })),
       ),
       'utf8',
     );
