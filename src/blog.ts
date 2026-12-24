@@ -1706,7 +1706,11 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     gravar(p.arquivo, paginaDePreco(site, p, texto && terminaBem(texto) ? texto : undefined));
   }
   if (precos.length) gravar('precos.html', paginaDosPrecos(site));
-  if (opcoesDeGrupo(config).length) gravar('grupos.html', paginaDosGrupos(site));
+  if (opcoesDeGrupo(config).length) {
+    gravar('grupos.html', paginaDosGrupos(site));
+    // Quem digita sem o "s" chega na mesma página.
+    gravar('grupo.html', '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Grupos de ofertas</title><meta name="robots" content="noindex"><link rel="canonical" href="grupos.html"><meta http-equiv="refresh" content="0;url=grupos.html"></head><body><a href="grupos.html">Escolher um grupo de ofertas</a></body></html>');
+  }
   for (const tema of temas) gravar(`categoria-${tema}.html`, paginaDoTema(site, tema));
   if (amazon.length) gravar('amazon.html', paginaDaAmazon(site));
   gravar('arquivo.html', paginaDoArquivo(site));
@@ -1730,7 +1734,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     const endereco = (arquivo: string) => `${b.url}/${arquivo === 'index.html' ? '' : arquivo}`;
     // No mapa só vai o que interessa a quem pesquisa: sem a busca interna, os posts vencidos e as páginas de preço paradas.
     const alteracao = new Map<string, number>([...posts, ...guias, ...precos].map((p) => [p.arquivo, p.atualizadoEm]));
-    const fora = new Set(['404.html', 'busca.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
+    const fora = new Set(['404.html', 'busca.html', 'grupo.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
     const noMapa = resultado.paginas.filter((a) => !fora.has(a));
     // Data só onde ela é verdadeira: dizer "mudou agora" em tudo, toda hora, faz o Google ignorar a data do site inteiro.
     const urls = noMapa.map((a) => `  <url><loc>${esc(endereco(a))}</loc>${alteracao.has(a) ? `<lastmod>${new Date(alteracao.get(a)!).toISOString()}</lastmod>` : ''}</url>`);

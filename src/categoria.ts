@@ -41,7 +41,7 @@ const PALAVRAS_EXTRAS: Record<string, string[]> = {
   impressao3d: ['3d printer', 'fdm', 'msla', 'impressora de resina', 'bico de impressora', 'bico para impressora', 'bicos 0.4', 'tubo ptfe', 'heatbreak', 'termistor', 'cartucho de aquecimento', 'fep', 'lavagem e cura', 'wash and cure', 'sunlu', 'esun', 'voolt', '3dlab', '3d lab', 'polymaker', 'kobra', 'ams lite', 'k1 max', 'a1 mini', 'p1s', 'x1 carbon', 'bico endurecido', 'carretel de filamento'],
   pet: ['cao', 'gaiola', 'calopsita', 'periquito', 'passaro', 'viveiro', 'aquario', 'caixa de transporte', 'comedouro', 'bebedouro', 'tapete higienico', 'granulado', 'formula natural'],
   bebe: ['babador', 'berco', 'enxoval', 'mordedor', 'pelucia', 'boneca', 'carrinho de bebe', 'cadeirinha', 'lenco umedecido', 'banheira', 'quebra-cabeca', 'lego', 'educativo'],
-  tech: ['soundbar', 'laptop', 'boombox', 'partybox', 'smart band', 'smart watch', 'radio portatil', 'impressora multifuncional', 'hub usb', 'hd externo', 'nobreak', 'no break', 'estabilizador', 'pilha', 'bateria recarregavel', 'adaptador', 'projetor', 'tela de projecao', 'comunicador', 'radio comunicador', 'cartao de memoria', 'micro sd', 'pen drive', 'placa de video', 'processador', 'gabinete', 'tomada inteligente', 'drone', 'gopro', 'airpods', 'relogio inteligente', 'controle remoto',
+  tech: ['placa mae', 'placa-mae', 'motherboard', 'water cooler', 'watercooler', 'soundbar', 'laptop', 'boombox', 'partybox', 'smart band', 'smart watch', 'radio portatil', 'impressora multifuncional', 'hub usb', 'hd externo', 'nobreak', 'no break', 'estabilizador', 'pilha', 'bateria recarregavel', 'adaptador', 'projetor', 'tela de projecao', 'comunicador', 'radio comunicador', 'cartao de memoria', 'micro sd', 'pen drive', 'placa de video', 'processador', 'gabinete', 'tomada inteligente', 'drone', 'gopro', 'airpods', 'relogio inteligente', 'controle remoto',
     // Celular e acessórios (grupo de celular e eletrônicos). Só palavras que não confundem com casa: "samsung" e "lg" sozinhos também são geladeira e lavadora.
     'redmi', 'poco x', 'poco f', 'poco m', 'xiaomi poco', 'realme', 'motorola', 'moto g', 'moto e', 'capinha', 'capa para celular', 'capa de celular', 'capa celular', 'pelicula', 'pelicula de vidro', 'carregador turbo', 'cabo usb-c', 'cabo tipo c', 'cabo lightning', 'carregador por inducao', 'carregador portatil', 'ipad', 'macbook', 'apple watch', 'mi band', 'jbl', 'headphone', 'tws', 'roteador wifi', 'repetidor', 'repetidor wifi', 'fire tv', 'chromecast', 'ring light', 'microfone', 'gimbal', 'lampada inteligente', 'camera wifi', 'camera de seguranca'],
   casa: ['almofada', 'futon', 'colchonete', 'chaleira', 'jarra', 'limpeza', 'vassoura', 'rodo', 'mop', 'balde', 'tapete', 'espelho', 'prateleira', 'varal', 'cabide', 'caneca', 'copo', 'marmita', 'faca', 'tabua', 'ralador', 'assadeira', 'umidificador', 'purificador', 'piscina', 'sofa', 'estante', 'armario', 'decoracao', 'quadro', 'vaso', 'travesseiros', 'alvejante', 'detergente'],
@@ -184,12 +184,19 @@ export function pontuarCategorias(titulo: string): Array<{ categoria: string; po
   return resultado;
 }
 
+/** Casos que citam o assunto do nicho sem ser dele: bicho de pelúcia não é produto para pet, e enfeite impresso em 3D não é material de impressão. */
+const FORA_DO_NICHO: Record<string, RegExp> = {
+  pet: /\b(gato|gatinho|cachorro|cachorrinho|cao)s? de pelucia\b|\blavar loucas?\b/,
+  impressao3d: /\b(em|por) impressao 3d\b|\b(impress[oa]|feit[oa])s? em 3d\b/,
+};
+
 export function categorizar(titulo: string): string {
   let melhor: { categoria: string; pontos: number } | undefined;
   // Capinha, película e suporte citam o aparelho, mas não são eletrônicos: vão para o nicho seguinte que casar, ou para o geral.
   const eletronico = ehEletronico(normalizar(titulo), ajustes.tech?.mais);
   for (const c of pontuarCategorias(titulo)) {
     if (c.categoria === 'tech' && !eletronico) continue;
+    if (FORA_DO_NICHO[c.categoria]?.test(normalizar(titulo))) continue;
     if (!melhor || c.pontos > melhor.pontos) melhor = c; // empate: fica a primeira da lista
   }
   return melhor?.categoria ?? 'geral';

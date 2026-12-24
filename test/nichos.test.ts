@@ -683,6 +683,12 @@ test('celular e eletrônicos: só o aparelho é tech (capinha, película e supor
   const casos: Array<[string, string]> = [
     ['Celular Xiaomi Redmi Note 14 256GB 8GB RAM', 'tech'],
     ['Smartphone Motorola Moto G85 5G 256GB', 'tech'],
+    ['Placa-mãe Gigabyte B550m H Argb Am4 Ddr4 3200mhz', 'tech'],
+    ['Placa Mãe Asus B650m Ayw Wi-fi Am5 Ddr5', 'tech'],
+    ['Watercooler Redragon LE360 ARGB 360mm', 'tech'],
+    ['Multiprocessador Mondial 127v', 'geral'],
+    ['Brinquedo de Cachorro Grande Pelúcia Mordedor Pet', 'pet'],
+    ['Mini Jesus Sentado 4cm Decorativo em Impressão 3D', 'geral'],
     ['Capinha Anti Impacto Para iPhone 15 Pro Max', 'geral'],
     ['iPhone 15 Pro Max Capinha Transparente', 'geral'],
     ['Kit 5 Película 3D de Vidro Galaxy A55', 'geral'],
@@ -702,6 +708,7 @@ test('celular e eletrônicos: só o aparelho é tech (capinha, película e supor
     ['Bomba Submersa para Poço Artesiano', 'ferramentas'],
   ];
   for (const [titulo, nicho] of casos) assert.equal(categorizar(titulo), nicho, titulo);
+  assert.notEqual(categorizar('Gato de pelúcia interativo realista, gatinho a pilha'), 'pet');
   const { BUSCAS_DO_GRUPO, BUSCAS_PADRAO, planoDeBuscas } = await import('../src/fontes/shopee.ts');
   for (const t of BUSCAS_DO_GRUPO.tech!) assert.equal(categorizar(t), 'tech', `a busca "${t}" traz produto de eletrônicos`);
   // O rodízio geral não muda: as buscas do grupo só entram nas buscas de nicho, quando tech tem grupo ou canal próprio.

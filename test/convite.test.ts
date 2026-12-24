@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { agendaDosConvites, convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
+import { agendaDosConvites, convitesDeHoje, ehConviteDeCanal, horariosDosConvites, linkDoGrupo, linkDosGrupos, linksDosCanais, saudacaoDaHora, textoDoBlog, textoDoConvite } from '../src/convite.ts';
 // @ts-ignore: módulo .mjs puro, sem tipos
 import { textoParaDestino } from '../enviador/logica.mjs';
 import { lerConfig } from '../src/config.ts';
@@ -17,11 +17,14 @@ import type { OfertaAvaliada } from '../src/types.ts';
 const canal = 'https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W';
 const grupo = 'https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw';
 const base = { BLOG_URL: 'https://flavianoct.github.io/achadinhos', BLOG_TELEGRAM: 'https://t.me/canal', BLOG_INSTAGRAM: '@perfil', BLOG_WHATSAPP: canal, WHATSAPP_DESTINOS: `${canal},${grupo}`, HORA_INICIO: '8', HORA_FIM: '23', CONVITE_ATIVO: '1' };
+// Sem o site publicado não há página de grupos: vale o convite antigo, com os links dos canais.
+const semSite = { ...base, BLOG_URL: '' };
 const DIA = '2026-10-08';
+const PAGINA = 'https://flavianoct.github.io/achadinhos/grupos.html';
 const noMs = (hhmm: string) => Date.parse(`${DIA}T${hhmm}:00-03:00`);
 
 test('convite: chamada curta com gatilho, as mesmas ofertas do grupo sem mostrar o número, e os DOIS canais', () => {
-  const config = lerConfig(base);
+  const config = lerConfig(semSite);
   assert.deepEqual(linksDosCanais(config).map((l) => l.rotulo), ['Canal do WhatsApp', 'Canal do Telegram'], 'o grupo não entra: o convite é para quem não curte grupo');
   const texto = textoDoConvite(config, 2, 9);
   assert.match(texto, /^Bom dia! 🔎 Viu no Instagram e quer saber o preço\? Ele está no canal\.\nMesmas ofertas do grupo, sem mostrar o seu número e sem barulho\./);
@@ -41,7 +44,7 @@ test('convite: chamada curta com gatilho, as mesmas ofertas do grupo sem mostrar
 });
 
 test('convite: cada lugar convida só para os OUTROS canais (o Telegram não convida para o Telegram, o canal do WhatsApp não convida para si)', () => {
-  const config = lerConfig(base);
+  const config = lerConfig(semSite);
   const rotulos = (lugar: 'telegram' | 'whatsapp-canal' | 'whatsapp-grupo') => linksDosCanais(config, lugar).map((l) => l.rotulo);
   assert.deepEqual(rotulos('telegram'), ['Canal do WhatsApp'], 'no Telegram: só o canal do WhatsApp');
   assert.deepEqual(rotulos('whatsapp-canal'), ['Canal do Telegram'], 'no canal do WhatsApp: só o Telegram');
@@ -134,16 +137,16 @@ test('convite: entra no whatsapp.json só na janela de cada convite e só com o 
   const naHora = gerar({}, new Date(primeiro + 60_000)).mensagens;
   assert.deepEqual(naHora.map((m) => m.id), [`convite:${DIA}:0`]);
   assert.equal(naHora[0]!.imagem, undefined, 'só texto');
-  assert.ok(naHora[0]!.texto.includes('https://t.me/canal') && !naHora[0]!.texto.includes(canal), 'o texto de sempre (canal do WhatsApp) leva só ao Telegram');
+  assert.ok(naHora[0]!.texto.endsWith(PAGINA), 'leva à página de escolha dos grupos');
   const textos = (naHora[0] as unknown as { textos: { canal: string; grupo: string } }).textos;
-  assert.ok(textos.canal === naHora[0]!.texto && textos.grupo.includes(canal) && textos.grupo.includes('https://t.me/canal'), 'o grupo recebe os dois canais');
+  assert.ok(textos.canal === naHora[0]!.texto && textos.grupo === textos.canal, 'o mesmo convite no canal e no grupo');
   assert.deepEqual(gerar({}, new Date(primeiro - 60_000)).mensagens, []);
   assert.deepEqual(gerar({ WHATSAPP_ATIVO: '0' }, new Date(primeiro + 60_000)).mensagens, []);
   // Perto do segundo convite, o primeiro ainda está na validade e o segundo já entrou: o enviador manda cada id uma vez só.
   assert.ok(gerar({}, new Date(segundo + 60_000)).mensagens.some((m) => m.id === `convite:${DIA}:1`));
 });
 
-test('convite: o Telegram recebe cada convite do dia uma vez só, em texto simples e sem prévia, convidando só para o canal do WhatsApp', async () => {
+test('convite: o Telegram recebe cada convite do dia uma vez só, em texto simples e sem prévia, levando à página dos grupos', async () => {
   const enviados: Array<{ chat_id: string; text: string; link_preview_options?: { is_disabled: boolean } }> = [];
   const f = (async (_url: string, init: any) => {
     enviados.push(JSON.parse(init.body));
@@ -166,7 +169,7 @@ test('convite: o Telegram recebe cada convite do dia uma vez só, em texto simpl
   assert.equal(enviados.length, 1);
   assert.equal(enviados[0]!.chat_id, '@canal');
   assert.equal(enviados[0]!.link_preview_options?.is_disabled, true);
-  assert.ok(enviados[0]!.text.includes(canal) && !enviados[0]!.text.includes('t.me/canal'), 'leva ao canal do WhatsApp e não ao próprio Telegram');
+  assert.ok(enviados[0]!.text.endsWith(PAGINA), 'leva à página de escolha dos grupos');
   assert.ok(!enviados[0]!.text.includes('<a '), 'texto simples, sem formatação');
   // O segundo convite do dia sai na hora dele, com um texto diferente.
   assert.equal((await robo.postarConviteAgora(new Date(segundo + 60_000))).postou, true);
@@ -212,7 +215,7 @@ test('convite do blog (CONVITE_TIPO=blog): "perdeu alguma oferta?" leva ao blog,
   assert.equal(c!.imagem, `https://flavianoct.github.io/achadinhos/bio-ofertas.png?v=${horario}`, 'leva o banner da bio, refeito a cada rodada');
   assert.equal(c!.blogUrl, 'https://flavianoct.github.io/achadinhos/bio.html', 'o botão do Telegram abre a página da bio');
   const [antigo] = convitesDeHoje(lerConfig(base), new Date(horario + 60_000));
-  assert.ok(antigo && antigo.textos.whatsappGrupo.includes('t.me/canal'));
+  assert.ok(antigo && antigo.textos.whatsappGrupo.includes(PAGINA));
 });
 
 test('convite agora (Run workflow com convite_agora): entra na fila do WhatsApp com o link da bio, uma vez só, e sai depois de 3 horas', () => {
@@ -245,7 +248,7 @@ test('whatsapp: com INSTAGRAM_CODIGO_NA_BIO a mensagem leva o nº da oferta logo
   assert.match(montarMensagemWhatsapp(o), /^🛒 \*Compre aqui:\* https:\/\/s\.shopee\.com\.br\/x$/m);
 });
 
-test('convite misto: alterna página da bio e convite aos canais; o grupo entra como opção no Telegram e no canal do WhatsApp', () => {
+test('convite misto: alterna página da bio e convite à página de escolha dos grupos', () => {
   assert.deepEqual([0, 1, 2, 3, 4].filter((n) => ehConviteDeCanal(n, 5, 2)), [1, 3], '5 no dia, 2 de canal: bio, canais, bio, canais, bio');
   assert.deepEqual([0, 1, 2].filter((n) => ehConviteDeCanal(n, 3, 1)), [1]);
   assert.deepEqual([0].filter((n) => ehConviteDeCanal(n, 1, 2)), [], 'com 1 só, é a bio');
@@ -256,9 +259,7 @@ test('convite misto: alterna página da bio e convite aos canais; o grupo entra 
   assert.ok(convites[0]!.textos.telegram.includes('/bio.html') && convites[2]!.textos.telegram.includes('/bio.html'), '1º e 3º levam à bio');
   const canais = convites[1]!;
   assert.ok(!canais.textos.telegram.includes('/bio.html') && !canais.imagem, '2º convida para os canais, só texto');
-  assert.ok(canais.textos.telegram.includes(canal) && canais.textos.telegram.includes(`👥 Prefere grupo?`) && canais.textos.telegram.includes(grupo), 'Telegram: canal do WhatsApp e o grupo');
-  assert.ok(canais.textos.whatsappCanal.includes('t.me/canal') && canais.textos.whatsappCanal.includes(grupo), 'canal do WhatsApp: Telegram e o grupo');
-  assert.ok(!canais.textos.whatsappGrupo.includes('Prefere grupo'), 'o grupo não convida para ele mesmo');
+  for (const t of Object.values(canais.textos)) assert.ok(t.endsWith(PAGINA) && !t.includes(grupo) && !t.includes(canal), 'um link só');
 });
 
 test('convite: agenda fixa (CONVITES_BIO_HORAS / CONVITES_CANAL_HORAS) espalha a bio pelo dia e cada um sai uma vez', () => {
@@ -273,8 +274,19 @@ test('convite: agenda fixa (CONVITES_BIO_HORAS / CONVITES_CANAL_HORAS) espalha a
     const c = convitesDeHoje(config, new Date(a.criadoEm + 60_000)).find((x) => x.numero === i)!;
     assert.ok(c, `convite ${i} na hora`);
     assert.equal(Boolean(c.imagem), a.tipo === 'blog', 'o da bio leva banner; o dos canais, não');
-    assert.ok(c.textos.whatsappGrupo.includes(a.tipo === 'blog' ? '/bio.html' : 't.me/canal'));
+    assert.ok(c.textos.whatsappGrupo.includes(a.tipo === 'blog' ? '/bio.html' : PAGINA));
   }
   // Sem a lista, o jeito antigo (sorteio em faixas).
   assert.equal(agendaDosConvites(lerConfig({ ...base, CONVITE_TIPO: 'misto', CONVITES_POR_DIA: '5', CONVITES_CANAL_POR_DIA: '2' }), DIA).length, 5);
+});
+
+test('convite curto: com o site no ar, uma frase e só o link da página de escolha dos grupos', () => {
+  const c = lerConfig({ BLOG_URL: 'https://matapreco.com.br', BLOG_TELEGRAM: 'https://t.me/meucanal', WHATSAPP_DESTINOS: 'https://chat.whatsapp.com/AAAAAAAAAAAA', WHATSAPP_ROTAS: 'pet=https://chat.whatsapp.com/BBBBBBBBBBBB' });
+  assert.equal(linkDosGrupos(c), 'https://matapreco.com.br/grupos.html');
+  for (const lugar of ['telegram', 'whatsapp-canal', 'whatsapp-grupo'] as const) for (let v = 0; v < 11; v++) {
+    const texto = textoDoConvite(c, v, 20, lugar);
+    assert.match(texto, /^Boa noite! /);
+    assert.deepEqual(texto.match(/https:\/\/\S+/g), ['https://matapreco.com.br/grupos.html']);
+    assert.ok(texto.length < 160, texto);
+  }
 });

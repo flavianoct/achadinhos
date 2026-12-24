@@ -9,7 +9,7 @@ export const APARELHOS = [
   'fone', 'headset', 'headphone', 'earbuds', 'earpods', 'airpods', 'airdots', 'tws', 'caixa de som', 'caixinha de som', 'caixa caixinha', 'speaker', 'soundbar', 'subwoofer', 'boombox', 'partybox', 'jbl', 'echo dot', 'echo pop', 'echo show', 'radio', 'microfone', 'gravador',
   'smartwatch', 'smart watch', 'relogio smartwatch', 'relogio inteligente', 'smart band', 'smartband', 'mi band', 'apple watch',
   'carregador', 'carregador portatil', 'power bank', 'powerbank', 'bateria portatil', 'bateria externa', 'fonte carregador', 'fonte turbo', 'fonte usb', 'fonte apple', 'nobreak', 'no break', 'estabilizador de energia',
-  'teclado', 'mouse', 'webcam', 'impressora', 'scanner', 'ssd', 'hd externo', 'hd ssd', 'disco solido', 'pendrive', 'pen drive', 'flash drive', 'cartao de memoria', 'cartao memoria', 'micro sd', 'processador', 'placa de video', 'placa mae', 'memoria ram', 'gabinete', 'hub usb', 'hub',
+  'teclado', 'mouse', 'webcam', 'impressora', 'scanner', 'ssd', 'hd externo', 'hd ssd', 'disco solido', 'pendrive', 'pen drive', 'flash drive', 'cartao de memoria', 'cartao memoria', 'micro sd', 'processador', 'placa de video', 'placa mae', 'placa-mae', 'motherboard', 'water cooler', 'watercooler', 'memoria ram', 'gabinete', 'hub usb', 'hub',
   'roteador', 'repetidor', 'adaptador wifi', 'adaptador wi-fi', 'adaptador bluetooth', 'camera', 'baba eletronica', 'drone', 'gopro', 'gimbal', 'ring light', 'multimidia', 'tomada inteligente', 'tomada wifi', 'smart plug', 'interruptor inteligente', 'lampada inteligente', 'fechadura inteligente', 'comunicador', 'radio comunicador',
 ];
 

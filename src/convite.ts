@@ -1,6 +1,7 @@
 import { NICHOS } from './categoria.ts';
 import { destinosAbertos, type Config } from './config.ts';
 import { diaDe } from './db.ts';
+import { opcoesDeGrupo } from './grupos-do-site.ts';
 
 /**
  * Convites para os canais: algumas vezes por dia (CONVITES_POR_DIA), em horários sorteados a cada dia dentro do horário de postagem,
@@ -171,8 +172,36 @@ export function linksDosCanais(config: Config, lugar?: LugarDoConvite): Array<{ 
     .map(({ emoji, rotulo, link }) => ({ emoji, rotulo, link }));
 }
 
+/**
+ * O convite curto: uma frase e um link só, para a página onde a pessoa escolhe o grupo ou canal de cada assunto (grupos.html).
+ * A lista com todos os grupos dentro da mensagem ficava longa demais e crescia a cada nicho novo.
+ */
+const FRASES_DOS_GRUPOS: Array<{ emoji: string; frase: string }> = [
+  { emoji: '🎯', frase: 'Quer receber só as ofertas do que você gosta?' },
+  { emoji: '👀', frase: 'Já escolheu de quais assuntos quer receber ofertas?' },
+  { emoji: '🔕', frase: 'Muita oferta que não é para você? Fique só com o seu assunto.' },
+  { emoji: '🤫', frase: 'Não curte grupo? Também tem canal, sem mostrar o seu número.' },
+  { emoji: '🎁', frase: 'Tem lugar de graça para cada tipo de oferta.' },
+  { emoji: '🐶', frase: 'De ração a celular: onde você quer economizar?' },
+  { emoji: '⏳', frase: 'Oferta boa acaba rápido. Receba na hora as do seu assunto.' },
+  { emoji: '🛒', frase: 'Escolha o que quer comprar mais barato.' },
+  { emoji: '📲', frase: 'Grupo, canal ou Telegram: onde você prefere receber?' },
+  { emoji: '✔️', frase: 'Menos mensagem, mais oferta do que interessa a você.' },
+  { emoji: '🙌', frase: 'Conhece alguém que ama promoção? Mande esta página.' },
+];
+
+/** Endereço da página de escolha dos grupos. Vazio sem blog público ou sem nenhum grupo ou canal aberto. */
+export function linkDosGrupos(config: Config): string {
+  return /^https:\/\//.test(config.blog.url) && opcoesDeGrupo(config).length ? `${config.blog.url.replace(/\/+$/, '')}/grupos.html` : '';
+}
+
 /** O texto de um convite: saudação e gatilho, a vantagem, a chamada e os canais para onde convidar. Vazio quando não há canal para divulgar. */
 export function textoDoConvite(config: Config, variante: number, hora: number, lugar?: LugarDoConvite): string {
+  const pagina = linkDosGrupos(config);
+  if (pagina) {
+    const f = FRASES_DOS_GRUPOS[((variante % FRASES_DOS_GRUPOS.length) + FRASES_DOS_GRUPOS.length) % FRASES_DOS_GRUPOS.length]!;
+    return [`${saudacaoDaHora(hora)}! ${f.emoji} ${f.frase}`, '', '👇 Escolha o seu aqui:', pagina].join('\n');
+  }
   const links = linksDosCanais(config, lugar);
   if (links.length === 0) return '';
   const v = VARIANTES[((variante % VARIANTES.length) + VARIANTES.length) % VARIANTES.length]!;
