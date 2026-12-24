@@ -28,7 +28,7 @@ const FRASES: Record<string, string> = {
   impressao3d: 'Filamento, resina, impressoras e peças.',
 };
 
-const ROTULOS = { grupo: 'Entrar no grupo', canal: 'Seguir o canal', telegram: 'Telegram' } as const;
+const ROTULOS = { grupo: 'Entrar no grupo', canal: 'Seguir o canal', telegram: 'Canal no Telegram' } as const;
 
 /** O primeiro grupo e o primeiro canal da lista (os outros são reserva, para quando o primeiro encher). */
 function linksDe(whatsapp: string[], telegram: string): OpcaoDeGrupo['links'] {

@@ -718,8 +718,8 @@ function secaoDeGuiasDaHome(site: Site): string {
 }
 
 function cartaoDeGrupo(o: OpcaoDeGrupo): string {
-  const link = (l: OpcaoDeGrupo['links'][number], i: number) => `<a class="botao${i ? ' claro' : ''}" href="${esc(l.link)}" target="_blank" rel="nofollow noopener" aria-label="${esc(`${l.rotulo}: ${o.nome}`)}">${esc(l.rotulo)}</a>`;
-  return `<li class="grupo">
+  const link = (l: OpcaoDeGrupo['links'][number], i: number) => `<a class="botao${i ? ' claro' : ''}" data-t="${l.tipo}" href="${esc(l.link)}" target="_blank" rel="nofollow noopener" aria-label="${esc(`${l.rotulo}: ${o.nome}`)}">${esc(l.rotulo)}</a>`;
+  return `<li class="grupo" data-n="${esc(o.nicho)}">
     <span class="grupo-emoji" aria-hidden="true">${esc(o.emoji)}</span>
     <h3>${esc(o.nome)}</h3>
     <p>${esc(o.frase)}</p>
@@ -739,17 +739,49 @@ function secaoDeGruposDaHome(site: Site): string {
   </details>`;
 }
 
+/** Escolha em dois toques: o assunto e onde receber. Sem JavaScript, a página mostra todos os cartões. */
+const SCRIPT_DOS_GRUPOS = `(function(){
+var caixa=document.getElementById('escolha'),lista=document.getElementById('lista-grupos'),info=document.getElementById('info-grupos');if(!caixa||!lista)return;
+var cartoes=[].slice.call(lista.children),nicho='',tipo='';
+var pedido=new URLSearchParams(location.search).get('assunto')||'';
+if(cartoes.some(function(c){return c.dataset.n===pedido}))nicho=pedido;
+function marcar(){[].forEach.call(caixa.querySelectorAll('button'),function(b){b.setAttribute('aria-pressed',String('n' in b.dataset?b.dataset.n===nicho:b.dataset.t===tipo))})}
+function mostrar(){
+  var doAssunto=cartoes.filter(function(c){return !nicho||c.dataset.n===nicho});
+  var tem=function(c){return !tipo||c.querySelector('a[data-t="'+tipo+'"]')};
+  var certos=doAssunto.filter(tem),faltou=!certos.length;if(faltou)certos=doAssunto;
+  cartoes.forEach(function(c){
+    c.hidden=certos.indexOf(c)<0;var primeiro=true;
+    [].forEach.call(c.querySelectorAll('a[data-t]'),function(a){a.hidden=!!tipo&&!faltou&&a.dataset.t!==tipo;if(!a.hidden){a.classList.toggle('claro',!primeiro);primeiro=false}});
+  });
+  info.textContent=faltou?'Esse assunto ainda não tem essa opção. Veja onde ele já está:':certos.length===1?'1 opção para você:':certos.length+' opções para você:';
+  marcar();
+}
+caixa.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if('n' in b.dataset)nicho=b.dataset.n;else tipo=b.dataset.t;mostrar()});
+caixa.hidden=false;mostrar();
+})();`;
+
 function paginaDosGrupos(site: Site): string {
   const b = site.config.blog;
   const opcoes = opcoesDeGrupo(site.config);
   const nomes = opcoes.filter((o) => o.nicho !== 'geral').map((o) => o.nome);
+  const tipos = (Object.entries({ grupo: 'Grupo do WhatsApp', canal: 'Canal do WhatsApp', telegram: 'Telegram' }) as Array<[OpcaoDeGrupo['links'][number]['tipo'], string]>).filter(([t]) => opcoes.some((o) => o.links.some((l) => l.tipo === t)));
   const corpo = `  <h1>Grupos de ofertas: escolha o seu assunto</h1>
-  <p class="intro">Entre só no grupo do que você gosta de comprar. É grátis, e dá para participar de mais de um.</p>
-  <ul class="grupos-lista">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
+  <p class="intro">Diga o que você gosta de comprar e onde quer receber. É grátis, e dá para participar de mais de um.</p>
+  <div class="escolha-grupo" id="escolha" hidden>
+    <h2 id="passo-assunto"><span aria-hidden="true">1</span> Qual assunto?</h2>
+    <div class="chips" role="group" aria-labelledby="passo-assunto"><button type="button" data-n="">Ver tudo</button>${opcoes.map((o) => `<button type="button" data-n="${esc(o.nicho)}">${esc(o.emoji)} ${esc(o.nicho === 'geral' ? 'De tudo um pouco' : o.nome)}</button>`).join('')}</div>
+    <h2 id="passo-onde"><span aria-hidden="true">2</span> Onde quer receber?</h2>
+    <div class="chips" role="group" aria-labelledby="passo-onde"><button type="button" data-t="">Tanto faz</button>${tipos.map(([t, nome]) => `<button type="button" data-t="${t}">${nome}</button>`).join('')}</div>
+    <p class="data" id="info-grupos" role="status"></p>
+  </div>
+  <ul class="grupos-lista" id="lista-grupos">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
+  <aside class="saiu-hoje"><div><strong>Perdeu alguma oferta hoje?</strong><span>Veja tudo o que saiu nas últimas 24 horas, com busca.</span></div><a class="botao" href="bio.html">Ver as ofertas de hoje</a></aside>
   <h2 class="secao">Grupo ou canal?</h2>
   <p><strong>Grupo do WhatsApp:</strong> as ofertas chegam como uma conversa. Os outros participantes podem ver o seu número.</p>
   <p><strong>Canal do WhatsApp ou do Telegram:</strong> você só acompanha as ofertas, e os outros seguidores não veem o seu número.</p>
-  <p>Ao tocar no botão, o aplicativo abre com o convite. Se aparecer “Pedir para entrar”, envie o pedido e aguarde a aprovação. Você pode sair quando quiser.</p>`;
+  <p>Ao tocar no botão, o aplicativo abre com o convite. Se aparecer “Pedir para entrar”, envie o pedido e aguarde a aprovação. Você pode sair quando quiser.</p>
+  <script>${SCRIPT_DOS_GRUPOS}</script>`;
   return moldura(site, { arquivo: 'grupos.html', titulo: 'Grupos de ofertas: escolha o seu assunto', tituloSeo: 'Grupos de ofertas no WhatsApp por assunto', descricao: `Entre grátis nos grupos e canais de ofertas do ${b.nome}${nomes.length ? `: ${nomes.join(', ')} e ofertas gerais` : ''}. Escolha o assunto e receba os achados do dia.`, corpo, trilha: [['Grupos']] });
 }
 
@@ -1063,6 +1095,12 @@ h2{line-height:1.25}
 .grupo-emoji{width:48px;height:48px;border-radius:14px;background:var(--fundo);border:1px solid var(--borda);display:grid;place-items:center;font-size:1.5rem}
 .grupo h3{margin:4px 0 0;font-size:1.15rem;line-height:1.2}.grupo p{margin:0;color:var(--suave);font-size:.92rem;line-height:1.45}
 .grupo-acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}.grupo-acoes .botao{flex:1 1 auto;min-height:44px;padding:0 14px;font-size:.92rem;white-space:nowrap}
+.grupo[hidden],.grupo-acoes .botao[hidden]{display:none}
+.escolha-grupo{margin:24px 0 16px;padding:20px;border:1px solid var(--borda);border-radius:20px;background:var(--cartao)}.escolha-grupo[hidden]{display:none}
+.escolha-grupo h2{display:flex;align-items:center;gap:10px;margin:0;font-size:1.1rem}.escolha-grupo h2 span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--cor);color:var(--cor-texto);font-size:.95rem}
+.escolha-grupo .chips{margin:12px 0 24px}.escolha-grupo .data{margin:0;color:var(--suave)}
+.saiu-hoje{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;margin:24px 0;padding:20px;border:1px solid var(--cor);border-radius:20px;background:var(--cor-suave)}
+.saiu-hoje div{display:flex;flex-direction:column;gap:4px;flex:1 1 220px}.saiu-hoje strong{font-size:1.15rem}.saiu-hoje span{color:var(--suave);font-size:.92rem}
 .grupos-lista.um{grid-template-columns:minmax(0,420px);margin:20px 0}
 .lista,.posts{list-style:none;margin:0;padding:0;display:grid;gap:16px}
 .posts{grid-template-columns:repeat(auto-fill,minmax(min(100%,255px),1fr))}

@@ -30,6 +30,9 @@ test('grupos do site: nicho criado pelo dono aparece sozinho na página inicial 
       const h = readFileSync(join(pasta, f), 'utf8');
       assert.ok(h.includes(G('v')) && h.includes('🍷') && h.includes('Vinhos'), f);
     }
+    const pagina = readFileSync(join(pasta, 'grupos.html'), 'utf8');
+    assert.ok(pagina.includes('<button type="button" data-n="vinhos">') && pagina.includes('data-t="grupo"') && pagina.includes('href="bio.html"'), 'escolha por assunto e por tipo, e o que saiu hoje');
+    assert.ok(!pagina.includes('<button type="button" data-t="telegram">'), 'só oferece o tipo que existe');
     assert.match(readFileSync(join(pasta, 'sitemap.xml'), 'utf8'), /grupos\.html/);
   } finally {
     lerConfig({});
