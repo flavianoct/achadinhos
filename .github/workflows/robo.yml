@@ -121,7 +121,9 @@ jobs:
           INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
           INSTAGRAM_USER_ID: ${{ secrets.INSTAGRAM_USER_ID }}
           PINTEREST_TOKEN: ${{ secrets.PINTEREST_TOKEN }}
-          BLOG_URL: ${{ steps.pages.outputs.base_url }}
+          # Domínio próprio recém-ligado: até o GitHub emitir o certificado, o endereço vem como http://. Nessa hora vale o do github.io, que
+          # redireciona, para nenhum post ou imagem sair com link sem cadeado.
+          BLOG_URL: ${{ startsWith(steps.pages.outputs.base_url, 'http://') && 'https://flavianoct.github.io/achadinhos' || steps.pages.outputs.base_url }}
           CONVITE_AGORA: ${{ inputs.convite_agora && '1' || '' }}
         run: node --disable-warning=ExperimentalWarning src/index.ts --nuvem
 
