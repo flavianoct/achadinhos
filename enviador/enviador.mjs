@@ -114,7 +114,8 @@ function lerConfig() {
       CAMINHO_CONFIG,
       JSON.stringify(
         {
-          urlDoSite: 'https://flavianoct.github.io/achadinhos',
+          urlDoSite: 'https://matapreco.com.br',
+          repositorio: 'flavianoct/achadinhos',
           destinos: [],
           maximoPorHora: 6,
           esperaMinSeg: 90,
@@ -601,7 +602,7 @@ async function enviarUma(sock, jid, m, { semFoto = false } = {}) {
  */
 async function lerWhatsappJson(config) {
   const site = `${config.urlDoSite.replace(/\/+$/, '')}/whatsapp.json?t=${Date.now()}`;
-  const branch = enderecoDoWhatsappNaBranch(config.urlDoSite);
+  const branch = enderecoDoWhatsappNaBranch(config.urlDoSite, config.repositorio);
   const ler = async (url) => {
     try {
       const r = await fetch(url, { signal: AbortSignal.timeout(20_000), cache: 'no-store' });

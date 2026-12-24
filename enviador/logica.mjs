@@ -170,8 +170,9 @@ export function avisoDeGrupoEnchendo(nome, tamanho, jaMarcado = false) {
   return `👥 O grupo ${nome} ${n >= LIMITE_DO_GRUPO ? 'encheu' : 'está quase cheio'} (${n} de ${LIMITE_DO_GRUPO}). Crie o próximo grupo e, na página Configurar, adicione o link novo e marque este como cheio.`;
 }
 
-/** O endereço do whatsapp.json na branch dados, a partir do endereço do site (https://DONO.github.io/REPO). */
-export function enderecoDoWhatsappNaBranch(urlDoSite) {
+/** O endereço do whatsapp.json na branch dados: pelo repositório ("DONO/REPO", para site com domínio próprio) ou pelo endereço https://DONO.github.io/REPO. */
+export function enderecoDoWhatsappNaBranch(urlDoSite, repositorio) {
+  if (/^[\w.-]+\/[\w.-]+$/.test(repositorio ?? '')) return `https://raw.githubusercontent.com/${repositorio}/dados/whatsapp.json`;
   try {
     const u = new URL(urlDoSite);
     const dono = u.hostname.split('.')[0];

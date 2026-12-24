@@ -36,7 +36,7 @@ O robô publica no Instagram uma foto de feed (com legenda) e um Story (sem lege
 - **O que a arte mostra:** a pergunta grande, o selo do topo com o motivo (menor preço em N dias, desconto em % ou a categoria), o círculo com o desconto em % quando ele é confiável, o card com nota, vendas e frete, e a faixa do grupo. O desconto some quando o histórico de 14 dias ou mais mostra que o produto nunca custou perto do preço "de" (e a pergunta passa a ser "QUANTO CUSTA AGORA?"). Valor em reais nunca aparece.
 - A oferta de maior pontuação sai primeiro. Cada oferta sai uma vez.
 - A imagem só é enviada à Meta depois de estar no ar no site, então a primeira publicação acontece na rodada seguinte à da oferta.
-- Story pela API não aceita link nem legenda. Na bio do Instagram vai o seu gerenciador de links, com estes botões: **Ofertas de hoje** (https://flavianoct.github.io/achadinhos/bio.html, página que o robô atualiza a cada rodada com as últimas ofertas e os links de afiliado), **Blog** (https://flavianoct.github.io/achadinhos) e **Telegram** (https://t.me/topfera_achadinhos). A legenda e a arte dizem "ofertas no link da bio".
+- Story pela API não aceita link nem legenda. Na bio do Instagram vai o seu gerenciador de links, com estes botões: **Ofertas de hoje** (https://matapreco.com.br/bio.html, página que o robô atualiza a cada rodada com as últimas ofertas e os links de afiliado), **Blog** (https://flavianoct.github.io/achadinhos) e **Telegram** (https://t.me/topfera_achadinhos). A legenda e a arte dizem "ofertas no link da bio".
 
 ## Manutenção
 

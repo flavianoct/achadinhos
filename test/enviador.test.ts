@@ -122,6 +122,7 @@ test('enviador: com o site travado, a fila vem da branch dados (a leitura mais r
   assert.equal(enderecoDoWhatsappNaBranch('https://flavianoct.github.io/achadinhos/'), 'https://raw.githubusercontent.com/flavianoct/achadinhos/dados/whatsapp.json');
   assert.equal(enderecoDoWhatsappNaBranch('https://exemplo.com/site'), undefined, 'site que não é do GitHub Pages: sem atalho');
   assert.equal(enderecoDoWhatsappNaBranch('isto não é endereço'), undefined);
+  assert.equal(enderecoDoWhatsappNaBranch('https://matapreco.com.br', 'flavianoct/achadinhos'), 'https://raw.githubusercontent.com/flavianoct/achadinhos/dados/whatsapp.json', 'domínio próprio: a reserva vem do repositório');
 });
 
 test('enviador: o convite passa na frente das ofertas mais novas e o /whatsapp conta os convites de hoje', async () => {
