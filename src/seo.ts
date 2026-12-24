@@ -24,22 +24,24 @@ interface ItemDoResumo {
 }
 
 /** O `llms.txt`: o que é o site, as páginas principais (guias e ofertas do dia) e como o conteúdo é feito, em Markdown. */
-export function llmsTxt(config: Config, guias: ItemDoResumo[], posts: ItemDoResumo[]): string {
+export function llmsTxt(config: Config, guias: ItemDoResumo[], posts: ItemDoResumo[], precos: ItemDoResumo[] = []): string {
   const b = config.blog;
   const linha = (i: ItemDoResumo) => `- [${i.titulo.replace(/[\[\]]/g, '')}](${i.url})${i.nota ? `: ${i.nota}` : ''}`;
   const partes = [
     `# ${b.nome}`,
     '',
-    `> ${b.nome} é um blog brasileiro de ofertas e guias de compra. Um robô confere os preços das lojas (Shopee, Mercado Livre e Amazon) todos os dias, guarda o histórico de preço de 30 dias e só destaca o que está de fato mais barato. Os textos dos guias comparam produtos por nota, vendas e preço e dizem o que olhar antes de comprar. Os links de compra são de afiliado (o preço para quem compra é o mesmo).`,
+    `> ${b.nome} é um blog brasileiro de ofertas e guias de compra. Um robô confere os preços das lojas (Shopee, Mercado Livre e Amazon) todos os dias, guarda até 90 dias de histórico de preço e destaca o que está de fato mais barato. Os textos dos guias comparam produtos por nota, vendas e preço e dizem o que olhar antes de comprar. Os links de compra são de afiliado (o preço para quem compra é o mesmo).`,
     '',
     '## Como usar este conteúdo',
     '- Os preços mudam o tempo todo: cite sempre a data de atualização da página.',
     '- Cada guia "Melhores X" traz um comparativo, as escolhas do dia e perguntas frequentes.',
+    '- As páginas "preço hoje e histórico" respondem se um produto está barato agora: preço atual, preço normal, menor e maior valor registrados, com o período.',
     '- Citar com link para a página de origem é bem-vindo.',
     '',
     '## Guias de compra',
     ...(guias.length ? guias.map(linha) : ['- (em breve)']),
     '',
+    ...(precos.length ? ['## Preço hoje e histórico, por produto', `- [Todos os produtos acompanhados](${b.url}/precos.html)`, ...precos.map(linha), ''] : []),
     '## Ofertas do dia',
     ...(posts.length ? posts.map(linha) : ['- (em breve)']),
     '',

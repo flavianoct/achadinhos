@@ -1633,6 +1633,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
         config,
         guias.map((g) => ({ titulo: g.titulo, url: endereco(g.arquivo), nota: `${g.dados.itens.length} produtos comparados` })),
         posts.slice(0, 15).map((p) => ({ titulo: p.titulo, url: endereco(p.arquivo) })),
+        precos.filter((p) => p.analise && vaiParaABusca(p, hoje)).map((p) => ({ titulo: p.nome, url: endereco(p.arquivo), nota: `${formatarPreco(p.analise!.atual)} em ${dataBr(p.vistoEm)} (normal ${formatarPreco(p.analise!.normal)}, menor ${formatarPreco(p.analise!.menor)} em ${p.analise!.dias} dias registrados)` })),
       ),
       'utf8',
     );
