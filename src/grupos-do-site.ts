@@ -16,7 +16,7 @@ export interface OpcaoDeGrupo {
 
 const FRASES: Record<string, string> = {
   geral: 'De tudo um pouco: os melhores achados de todos os assuntos.',
-  tech: 'Celular, fone, caixa de som, informática e acessórios.',
+  tech: 'Celular, fone, caixa de som, TV, relógio e informática.',
   games: 'Jogos, consoles, controles e periféricos.',
   moda: 'Roupa, calçado, bolsa e acessórios.',
   casa: 'Cozinha, organização, decoração e eletrodomésticos.',

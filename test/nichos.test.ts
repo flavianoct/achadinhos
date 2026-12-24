@@ -651,7 +651,7 @@ test('impressão 3D: o classificador separa filamento, impressora 3D e peças, s
     ['Secador de Filamento Sunlu S2', 'impressao3d'],
     ['Filamento PETG 1kg Creality Hyper', 'impressao3d'],
     ['Impressora Multifuncional HP Deskjet', 'tech'],
-    ['Capa TPU iPhone 15', 'tech'],
+    ['Capa TPU iPhone 15', 'geral'],
     ['Mesa de jantar 4 lugares', 'casa'],
   ];
   for (const [titulo, nicho] of casos) assert.equal(categorizar(titulo), nicho, titulo);
@@ -679,12 +679,22 @@ test('whatsapp: WHATSAPP_SEM_FOTO marca os grupos do nicho para receberem só te
   assert.equal(todos.destinos[0]!.semFoto, true);
 });
 
-test('celular e eletrônicos: o classificador põe celular e acessórios em tech, e as buscas a mais só rodam com o grupo', async () => {
+test('celular e eletrônicos: só o aparelho é tech (capinha, película e suporte não), e as buscas a mais só rodam com o grupo', async () => {
   const casos: Array<[string, string]> = [
     ['Celular Xiaomi Redmi Note 14 256GB 8GB RAM', 'tech'],
     ['Smartphone Motorola Moto G85 5G 256GB', 'tech'],
-    ['Capinha Anti Impacto Para iPhone 15 Pro Max', 'tech'],
-    ['Película 3D de Vidro Galaxy A55', 'tech'],
+    ['Capinha Anti Impacto Para iPhone 15 Pro Max', 'geral'],
+    ['iPhone 15 Pro Max Capinha Transparente', 'geral'],
+    ['Kit 5 Película 3D de Vidro Galaxy A55', 'geral'],
+    ['Suporte Celular Carro Veicular Trava Automática', 'geral'],
+    ['Cabo Carregador Tipo C 2 Metros Turbo', 'geral'],
+    ['Mochila Notebook Masculina Impermeável', 'moda'],
+    ['Pulseira de Silicone para Mi Band 8', 'moda'],
+    ['Tablet 10 Polegadas 128GB com Capa e Película', 'tech'],
+    ['Ring Light 26cm + Tripé + Suporte para Celular', 'tech'],
+    ['Adaptador Wi-Fi USB para Notebook', 'tech'],
+    ['Adaptador Tomada Universal Viagem USB', 'geral'],
+    ['Power Bank 20000mAh para iPhone e Samsung', 'tech'],
     ['Carregador Turbo 33W Cabo Tipo C', 'tech'],
     ['Fone JBL Tune 520BT', 'tech'],
     ['Repetidor Wifi 300Mbps', 'tech'],

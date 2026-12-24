@@ -731,11 +731,12 @@ function cartaoDeGrupo(o: OpcaoDeGrupo): string {
 function secaoDeGruposDaHome(site: Site): string {
   const opcoes = opcoesDeGrupo(site.config);
   if (!opcoes.length) return '';
-  return `<section class="grupos" aria-labelledby="titulo-grupos">
-    <h2 class="secao" id="titulo-grupos">Escolha o seu grupo</h2>
+  // Fechada, ocupa uma linha só; abre quando a pessoa toca.
+  return `<details class="grupos">
+    <summary><span class="grupos-titulo"><strong>Escolha o seu grupo</strong><span>${opcoes.map((o) => esc(o.nicho === 'geral' ? 'Todas' : o.nome)).join(' · ')}</span></span></summary>
     <p class="grupos-intro">Receba só o que interessa a você, de graça. <a href="grupos.html">Grupo ou canal: qual a diferença?</a></p>
     <ul class="grupos-lista">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
-  </section>`;
+  </details>`;
 }
 
 function paginaDosGrupos(site: Site): string {
@@ -1049,7 +1050,13 @@ h2{line-height:1.25}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
 .chips a{padding:8px 16px;border-radius:999px;border:1px solid var(--borda);background:var(--cartao);color:var(--texto);text-decoration:none;font-size:.9rem;font-weight:600;transition:border-color .12s,color .12s,transform .12s}
 .chips a:hover{border-color:var(--cor);color:var(--cor-forte);transform:translateY(-1px)}
-.grupos-intro{margin:-6px 0 18px;color:var(--suave)}
+.grupos{margin:20px 0;border:1px solid var(--borda);border-radius:18px;background:linear-gradient(135deg,var(--cor-suave),var(--cartao) 70%)}
+.grupos summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 18px;cursor:pointer;list-style:none}.grupos summary::-webkit-details-marker{display:none}
+.grupos summary::after{content:"";flex:none;width:10px;height:10px;margin:-4px 4px 0 auto;border:solid var(--cor);border-width:0 3px 3px 0;transform:rotate(45deg);transition:transform .15s}
+.grupos[open] summary::after{transform:rotate(-135deg);margin-top:6px}.grupos summary:focus-visible{outline:3px solid var(--cor);outline-offset:3px;border-radius:18px}
+.grupos-titulo{display:flex;flex-direction:column;min-width:0}.grupos-titulo strong{font-size:1.1rem}.grupos-titulo span{color:var(--suave);font-size:.88rem}
+.grupos>.grupos-intro,.grupos>.grupos-lista{margin-left:18px;margin-right:18px}.grupos>.grupos-lista{margin-bottom:18px}
+.grupos-intro{margin:4px 0 16px;color:var(--suave)}
 .grupos-lista{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
 .grupo{display:flex;flex-direction:column;gap:8px;background:linear-gradient(160deg,var(--cor-suave),var(--cartao) 55%);border:1px solid var(--borda);border-radius:20px;padding:20px;transition:border-color .12s,transform .12s}
 .grupo:hover{border-color:var(--cor);transform:translateY(-2px)}

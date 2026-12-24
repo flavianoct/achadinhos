@@ -50,7 +50,7 @@ const ASSUNTO_DA_BUSCA: Record<string, string> = {
 
 /** O que o público de cada assunto digita na busca: entra na linha de assunto, para o Instagram saber a quem mostrar. */
 const TERMOS_DA_BUSCA: Record<string, string> = {
-  tech: 'eletrônicos, celular e acessórios',
+  tech: 'celular, fone, TV e eletrônicos',
   casa: 'utilidades domésticas, cozinha e organização',
   beleza: 'cabelo, maquiagem e cuidados com a pele',
   moda: 'roupas, calçados e acessórios',

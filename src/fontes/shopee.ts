@@ -78,7 +78,7 @@ export function converterItemShopee(item: any): Oferta | undefined {
  * O dono pode trocar tudo por SHOPEE_PALAVRAS (ou TEMA).
  */
 export const BUSCAS_POR_NICHO: Record<string, string[]> = {
-  tech: ['fone bluetooth', 'smartwatch', 'caixa de som bluetooth', 'carregador', 'power bank', 'suporte celular'],
+  tech: ['fone bluetooth', 'smartwatch', 'caixa de som bluetooth', 'carregador', 'power bank', 'smart tv'],
   casa: ['air fryer', 'garrafa térmica', 'organizador', 'panela', 'luminária', 'ventilador', 'jogo de lençol'],
   games: ['cadeira gamer', 'mouse gamer', 'teclado gamer', 'headset gamer', 'controle ps4'],
   beleza: ['secador de cabelo', 'chapinha', 'perfume', 'skincare', 'kit maquiagem'],
@@ -113,12 +113,12 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
 export const BUSCAS_DO_GRUPO: Record<string, string[]> = {
   tech: [
     'celular xiaomi', 'smartphone samsung galaxy', 'iphone', 'redmi note', 'motorola moto g', 'celular poco', 'realme',
-    'capinha celular', 'capinha iphone', 'película celular', 'película 3d', 'carregador turbo', 'carregador iphone', 'cabo usb c',
-    'carregador portátil', 'carregador por indução', 'suporte celular carro', 'fone bluetooth tws', 'fone jbl', 'headphone bluetooth',
+    'smartphone 5g', 'carregador turbo', 'carregador iphone', 'soundbar',
+    'carregador portátil', 'carregador por indução', 'fone bluetooth tws', 'fone jbl', 'headphone bluetooth',
     'caixa de som jbl', 'smartwatch amoled', 'mi band', 'airpods', 'tablet', 'tablet samsung', 'ipad', 'notebook', 'mouse sem fio',
     'teclado bluetooth', 'ssd', 'pendrive', 'cartão de memória', 'hub usb c', 'monitor', 'webcam', 'roteador wifi', 'repetidor wifi',
-    'câmera wifi', 'echo dot', 'fire tv stick', 'smart tv', 'lâmpada inteligente', 'tomada inteligente', 'ring light', 'microfone lapela',
-    'mini projetor', 'gimbal celular', 'controle bluetooth celular',
+    'câmera wifi', 'echo dot', 'fire tv stick', 'lâmpada inteligente', 'tomada inteligente', 'ring light', 'microfone lapela',
+    'mini projetor', 'drone', 'câmera de segurança', 'impressora', 'processador', 'placa de vídeo',
   ],
 };
 
