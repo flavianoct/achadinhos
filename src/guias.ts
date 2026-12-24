@@ -46,7 +46,7 @@ export const TIPOS_DE_GUIA: TipoDeGuia[] = [
     nome: 'celulares',
     categoria: 'tech',
     incluir: [['celular', 'smartphone', 'iphone', 'galaxy', 'redmi', 'poco', 'motorola']],
-    excluir: [...ACESSORIOS, 'carregador', 'fone', 'pulseira', 'bateria', 'tela', 'display', 'lente', 'suporte', 'controle', 'joystick', 'gamepad', 'manete', 'videogame', 'relogio', 'smartwatch', 'tablet', 'notebook', 'headset'],
+    excluir: [...ACESSORIOS, 'bolsa', 'bolsas', 'bolsinha', 'mouse', 'teclado', 'mobilador', 'tripe', 'carregador', 'fone', 'pulseira', 'bateria', 'tela', 'display', 'lente', 'suporte', 'controle', 'joystick', 'gamepad', 'manete', 'videogame', 'relogio', 'smartwatch', 'tablet', 'notebook', 'headset'],
     criterios: ['Memória (RAM e armazenamento) para o seu uso', 'Bateria e velocidade de carregamento', 'Qualidade da câmera em pouca luz', 'Quantos anos de atualização o fabricante promete', 'Se acompanha carregador na caixa'],
   },
   {

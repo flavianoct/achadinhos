@@ -10,6 +10,8 @@ import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
 import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
+import { analisarPreco } from './dados.ts';
+import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, vaiParaABusca, type PaginaDePreco } from './precos.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo, simboloNoQuadro } from './marca.ts';
 
@@ -19,6 +21,8 @@ type Esperar = (ms: number) => Promise<void>;
 /** Produto visto há mais tempo que isso não entra no post de hoje (o preço pode ter mudado). */
 const HORAS_DE_VALIDADE = 36;
 const DIAS_DO_GRAFICO = 30;
+/** Post do dia mais velho que isso sai da busca do Google (o preço venceu); continua no ar para quem tem o link. */
+export const DIAS_DO_POST_NA_BUSCA = 30;
 /** O texto de um produto é reaproveitado por este tempo antes de ser reescrito. */
 const DIAS_DO_TEXTO_DE_PRODUTO = 14;
 const DIAS_DO_TEXTO_DE_POST = 400;
@@ -223,6 +227,13 @@ interface Site {
   guias: Guia[];
   /** Achados da Amazon escolhidos à mão (amazon.json). */
   amazon: AchadoDaAmazon[];
+  /** Páginas fixas de preço por produto. */
+  precos: PaginaDePreco[];
+}
+
+/** O post do dia ainda interessa a quem pesquisa? */
+function postNaBusca(post: Post, agora: Date): boolean {
+  return post.dia >= diaMenos(agora, DIAS_DO_POST_NA_BUSCA);
 }
 
 const ICONE_DO_SITE = ICONE;
@@ -257,11 +268,11 @@ const SCRIPT_DOS_NUMEROS = `(function(){
   }).catch(function(){});
 })();`;
 
-function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: string; descricao: string; corpo: string; imagem?: string; tipo?: string; dadosEstruturados?: unknown; rodapeExtra?: string; trilha?: Trilha; largo?: boolean }): string {
+function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: string; descricao: string; corpo: string; imagem?: string; tipo?: string; dadosEstruturados?: unknown; rodapeExtra?: string; trilha?: Trilha; largo?: boolean; foraDaBusca?: boolean }): string {
   const b = site.config.blog;
   const endereco = (arquivo: string) => (b.url ? `${b.url}/${arquivo === 'index.html' ? '' : arquivo}` : '');
   const canonica = endereco(p.arquivo);
-  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : []), ['arquivo.html', 'Arquivo']];
+  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...(site.precos.length ? [['precos.html', 'Preços'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : []), ['arquivo.html', 'Arquivo']];
   const nav = itensDoMenu.map(([arquivo, rotulo]) => `<a href="${arquivo}"${arquivo === p.arquivo ? ' aria-current="page"' : ''}>${esc(rotulo)}</a>`).join('');
   // O título da aba e dos resultados de busca fica em até 62 caracteres (o Google corta perto de 60): o nome do site só vai se couber.
   const tituloBase = p.tituloSeo ?? p.titulo;
@@ -290,7 +301,7 @@ function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: s
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(tituloCompleto)}</title>
 <meta name="description" content="${esc(descricao)}">
-<meta name="robots" content="${p.arquivo === '404.html' ? 'noindex' : 'index,follow,max-image-preview:large'}">
+<meta name="robots" content="${p.arquivo === '404.html' ? 'noindex' : p.foraDaBusca ? 'noindex,follow' : 'index,follow,max-image-preview:large'}">
 ${site.config.pinterest.verificacao ? `<meta name="p:domain_verify" content="${esc(site.config.pinterest.verificacao)}">\n` : ''}
 <meta name="theme-color" content="#0E0E10">
 <meta name="color-scheme" content="dark">
@@ -334,7 +345,7 @@ ${migalhas}${p.corpo}
     </div>
     <div>
       <p class="rodape-titulo">Navegue</p>
-      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''} <a href="arquivo.html">Arquivo</a>${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
+      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.precos.length ? ' <a href="precos.html">Histórico de preços</a>' : ''}${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''} <a href="arquivo.html">Arquivo</a>${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
     </div>
     <div>
       <p class="rodape-titulo">Transparência</p>
@@ -352,7 +363,7 @@ ${migalhas}${p.corpo}
 `;
 }
 
-function cartaoDoProduto(o: ItemDoPost, posicao: number): string {
+function cartaoDoProduto(o: ItemDoPost, posicao: number, paginaDePreco?: string): string {
   const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
   const imagem = urlSegura(o.imagem);
   const selos: string[] = [];
@@ -382,6 +393,7 @@ function cartaoDoProduto(o: ItemDoPost, posicao: number): string {
     <p class="social">${esc(social.join(' · '))}${o.vistoEm ? ` · preço visto em ${esc(dataBr(diaDe(new Date(o.vistoEm))))}` : ''}</p>
     ${o.texto ? `<p class="analise">${esc(o.texto)}</p>` : ''}
     ${graficoDePreco(o.grafico ?? [])}
+    ${paginaDePreco ? `<p class="social"><a href="${paginaDePreco}">Ver o histórico de preço deste produto</a></p>` : ''}
     <a class="botao" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener">Ver oferta ${o.loja === 'mercadolivre' ? 'no' : 'na'} ${esc(loja)}</a>
   </div>
 </li>`;
@@ -415,7 +427,7 @@ ${d.itens.map((o, i) => cartaoDoProduto(o, i + 1)).join('\n')}
   ${d.fim ? `<section class="fim"><h2>Como escolher</h2><p>${esc(d.fim)}</p></section>` : ''}
   </article>`;
   const rodapeExtra = `<p>Preços conferidos em ${esc(atualizado)}. Eles podem mudar a qualquer momento; vale o preço mostrado na loja.</p>${d.temIA ? '\n  <p>Os textos desta página são escritos por inteligência artificial a partir do nome e dos dados de cada produto. Confira os detalhes na página da loja antes de comprar.</p>' : ''}`;
-  return moldura(site, { arquivo: post.arquivo, titulo: post.titulo, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [[nomeDoTema(post.tema), `categoria-${post.tema}.html`], [post.titulo]] });
+  return moldura(site, { arquivo: post.arquivo, titulo: post.titulo, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, foraDaBusca: !postNaBusca(post, site.agora), trilha: [[nomeDoTema(post.tema), `categoria-${post.tema}.html`], [post.titulo]] });
 }
 
 function anoDe(agora: Date): string {
@@ -502,11 +514,11 @@ function paginaDoGuia(site: Site, guia: Guia): string {
   <h1>${esc(guia.titulo)}</h1>
   <p class="data"><a href="guias.html">Guias de compra</a> · <a href="sobre.html">Como escolhemos</a> · Atualizado em <time datetime="${new Date(guia.atualizadoEm).toISOString()}">${esc(atualizado)}</time> · ${d.itens.length} produtos comparados</p>
   <p class="intro">${esc(d.intro)}</p>
-  ${melhoresEscolhas(d.itens)}<h2 class="secao">Comparativo rápido</h2>
+  ${melhoresEscolhas(d.itens)}${baratosAgora(site, d.itens)}<h2 class="secao">Comparativo rápido</h2>
   ${tabelaComparativa(d.itens)}
   <h2 class="secao">Os ${d.itens.length} melhores, em detalhe</h2>
   <ol class="lista">
-${d.itens.map((o, i) => cartaoDoProduto(o, i + 1)).join('\n')}
+${d.itens.map((o, i) => cartaoDoProduto(o, i + 1, site.precos.find((p) => idDe(p.oferta) === idDe(o))?.arquivo)).join('\n')}
   </ol>
   <section class="fim"><h2>O que observar antes de comprar</h2><ul>${guia.tipo.criterios.map((c, i) => `<li><strong>${esc(c)}</strong>${explicacaoDoCriterio(guia.tipo.slug, i) ? `: ${esc(explicacaoDoCriterio(guia.tipo.slug, i)!)}` : ''}</li>`).join('')}</ul>${d.fim ? `<p>${esc(d.fim)}</p>` : ''}</section>
   <section class="faq"><h2>Perguntas frequentes</h2>
@@ -516,6 +528,101 @@ ${faq.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).j
   </article>`;
   const rodapeExtra = `<p>Preços vistos pelo nosso robô nas datas indicadas em cada produto. Eles mudam a qualquer momento; vale o preço mostrado na loja.</p>${d.temIA ? '\n  <p>Alguns textos desta página são escritos por inteligência artificial a partir do nome e dos dados de cada produto. Confira os detalhes na página da loja antes de comprar.</p>' : ''}`;
   return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: `Melhores ${guia.tipo.nome} de ${d.ano} (Top ${d.itens.length})`, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
+}
+
+/** O que está mais barato que o normal agora, pelo histórico do robô: o dado do guia que nenhum outro site tem. */
+function baratosAgora(site: Site, itens: ItemDoPost[]): string {
+  const quedas = itens
+    .map((o) => ({ o, a: analisarPreco(o.grafico ?? [], o, site.hoje) }))
+    .filter((x) => x.a && x.a.variacao <= -0.05)
+    .sort((x, y) => x.a!.variacao - y.a!.variacao)
+    .slice(0, 4);
+  if (!quedas.length) return '';
+  const paginas = new Map(site.precos.map((p) => [idDe(p.oferta), p.arquivo]));
+  return `<section class="fim"><h2>Mais baratos que o normal hoje</h2><ul>${quedas.map(({ o, a }) => {
+    const nome = esc(tituloDoProduto(o.titulo));
+    const arquivo = paginas.get(idDe(o));
+    return `<li><strong>${arquivo ? `<a href="${arquivo}">${nome}</a>` : nome}</strong>: ${formatarPreco(o.preco)}, ${Math.round(-a!.variacao * 100)}% abaixo do preço normal (${formatarPreco(a!.normal)}) nos ${a!.dias} dias que registramos.</li>`;
+  }).join('')}</ul></section>\n  `;
+}
+
+/** Gráfico grande da página de preço: os valores aparecem no eixo e o preço normal é a linha tracejada. */
+function graficoGrande(p: PaginaDePreco): string {
+  if (p.serie.length < 3) return '';
+  const [L, A, esq, dir, topo, base] = [440, 230, 82, 10, 16, 32];
+  const precos = p.serie.map((d) => d.preco);
+  const [min, max] = [Math.min(...precos), Math.max(...precos)];
+  const folga = (max - min || max * 0.1) * 0.12;
+  const [lo, hi] = [min - folga, max + folga];
+  const inicio = Date.parse(p.serie[0]!.dia);
+  const total = Date.parse(p.vistoEm) - inicio || 1;
+  const x = (dia: string) => esq + ((Date.parse(dia) - inicio) / total) * (L - esq - dir);
+  const y = (v: number) => topo + ((hi - v) / (hi - lo)) * (A - topo - base);
+  const pontos = p.serie.map((d) => `${x(d.dia).toFixed(1)},${y(d.preco).toFixed(1)}`);
+  const [ux, uy] = pontos[pontos.length - 1]!.split(',');
+  const eixo = (v: number) => `<text x="${esq - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${esc(formatarPreco(v))}</text><line x1="${esq}" x2="${L - dir}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="grade"/>`;
+  const normal = p.analise ? `<line x1="${esq}" x2="${L - dir}" y1="${y(p.analise.normal).toFixed(1)}" y2="${y(p.analise.normal).toFixed(1)}" class="normal"/>` : '';
+  const legenda = `Preço por dia, de ${dataBr(p.serie[0]!.dia)} a ${dataBr(p.vistoEm)}`;
+  return `<figure class="grafico-grande"><svg viewBox="0 0 ${L} ${A}" role="img" aria-label="${esc(`${legenda}: de ${formatarPreco(min)} a ${formatarPreco(max)}`)}">${eixo(max)}${max > min ? eixo(min) : ''}${normal}<polyline points="${pontos.join(' ')}" class="linha"/><circle cx="${ux}" cy="${uy}" r="5" class="ponto-final"/><text x="${esq}" y="${A - 8}">${esc(dataBr(p.serie[0]!.dia))}</text><text x="${L - dir}" y="${A - 8}" text-anchor="end">${esc(dataBr(p.vistoEm))}</text></svg><figcaption>${esc(legenda)}${normal ? '. Linha tracejada: preço normal (o do meio do período)' : ''}.</figcaption></figure>`;
+}
+
+/** Página fixa de um produto: a resposta primeiro ("está barato?"), depois o gráfico, os números e as alternativas. */
+function paginaDePreco(site: Site, p: PaginaDePreco, texto: string | undefined): string {
+  const o = p.oferta;
+  const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
+  const a = p.analise;
+  const r = respostaDoPreco(p, site.hoje);
+  const faq = perguntasDoPreco(p, site.hoje, loja);
+  const guia = site.guias.find((g) => g.tipo.slug === p.tipo.slug);
+  const irmas = site.precos.filter((q) => q.arquivo !== p.arquivo && q.tipo.slug === p.tipo.slug && vaiParaABusca(q, site.hoje)).slice(0, 6);
+  const imagem = urlSegura(o.imagem);
+  const canonica = site.config.blog.url ? `${site.config.blog.url}/${p.arquivo}` : undefined;
+  const recente = p.vistoEm >= diaMenos(site.agora, DIAS_PARA_AFIRMAR_DISPONIBILIDADE);
+  const descricao = a && r ? `${p.nome}: ${formatarPreco(a.atual)} em ${dataBr(p.vistoEm)}. Está barato? ${r.curta}. Menor preço registrado: ${formatarPreco(a.menor)}. Veja o gráfico.` : `${p.nome}: histórico de preço registrado dia a dia.`;
+  const dadosEstruturados = {
+    '@graph': [
+      { '@type': 'Product', name: p.nome, ...(imagem ? { image: imagem } : {}), description: o.titulo, ...(canonica ? { url: canonica } : {}), offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(recente ? { availability: 'https://schema.org/InStock' } : {}), seller: { '@type': 'Organization', name: loja } } },
+      ...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })) }] : []),
+    ],
+  };
+  const numeros = a ? `<dl class="numeros-do-preco"><div><dt>${p.vistoEm === site.hoje ? 'Hoje' : `Em ${dataBr(p.vistoEm)}`}</dt><dd>${formatarPreco(a.atual)}</dd></div><div><dt>Preço normal</dt><dd>${formatarPreco(a.normal)}</dd></div><div><dt>Menor registrado</dt><dd>${formatarPreco(a.menor)}</dd></div><div><dt>Maior registrado</dt><dd>${formatarPreco(a.maior)}</dd></div></dl>` : '';
+  const dadosDaLoja = [o.nota && o.nota > 0 ? `nota ${o.nota.toFixed(1).replace('.', ',')} de 5` : '', o.vendas && o.vendas > 0 ? `${formatarVendas(o.vendas)} vendidos` : ''].filter(Boolean).join(' e ');
+  const corpo = `  <article>
+  <h1>${esc(p.nome)}: preço hoje e histórico</h1>
+  <p class="data"><a href="precos.html">Histórico de preços</a> · ${guia ? `<a href="${guia.arquivo}">${esc(guia.titulo)}</a> · ` : ''}Preço visto em <time datetime="${p.vistoEm}">${dataBr(p.vistoEm)}</time></p>
+  ${r ? `<section class="resposta ${r.tom}"><h2>Está barato agora? <span>${esc(r.curta)}</span></h2><p>${esc(r.texto)}</p></section>` : ''}
+  <div class="produto-do-preco">${imagem ? `<img src="${esc(imagem)}" alt="${esc(p.nome)}" width="180" height="180" referrerpolicy="no-referrer">` : ''}<div><p class="preco"><strong>${formatarPreco(o.preco)}</strong></p><p class="social">${esc([loja, dadosDaLoja].filter(Boolean).join(' · '))}</p><a class="botao" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener">Conferir o preço ${o.loja === 'mercadolivre' ? 'no' : 'na'} ${esc(loja)}</a></div></div>
+  <h2 class="secao">Histórico de preço</h2>
+  ${numeros}
+  ${graficoGrande(p)}
+  ${texto ? `<section class="fim"><h2>Sobre o produto</h2><p>${esc(texto)}</p></section>` : ''}
+  <section class="fim"><h2>O que olhar em ${esc(p.tipo.nome)}</h2><ul>${p.tipo.criterios.map((c, i) => `<li><strong>${esc(c)}</strong>${explicacaoDoCriterio(p.tipo.slug, i) ? `: ${esc(explicacaoDoCriterio(p.tipo.slug, i)!)}` : ''}</li>`).join('')}</ul>${guia ? `<p>Quer comparar? Veja <a href="${guia.arquivo}">${esc(guia.titulo)}</a>.</p>` : ''}</section>
+  ${faq.length ? `<section class="faq"><h2>Perguntas frequentes</h2>\n${faq.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).join('\n')}\n  </section>` : ''}
+  ${irmas.length ? `<section class="fim"><h2>Mais preços de ${esc(p.tipo.nome)}</h2><ul>${irmas.map((q) => `<li><a href="${q.arquivo}">${esc(q.nome)}</a>: ${formatarPreco(q.oferta.preco)}</li>`).join('')}</ul></section>` : ''}
+  </article>`;
+  const rodapeExtra = `<p>Nome do anúncio: ${esc(o.titulo)}. O histórico é deste anúncio e pode mudar conforme a cor, o tamanho ou a voltagem. Vale o preço mostrado na loja.</p>${texto ? '\n  <p>O texto "Sobre o produto" é escrito por inteligência artificial a partir do nome e dos dados do anúncio.</p>' : ''}`;
+  return moldura(site, { arquivo: p.arquivo, titulo: `${p.nome}: preço hoje e histórico`, tituloSeo: `${p.nome}: preço e histórico`, descricao, corpo, imagem, dadosEstruturados, rodapeExtra, foraDaBusca: !vaiParaABusca(p, site.hoje), trilha: [['Preços', 'precos.html'], [p.nome]] });
+}
+
+function paginaDosPrecos(site: Site): string {
+  const item = (p: PaginaDePreco) => {
+    const r = respostaDoPreco(p, site.hoje);
+    const imagem = urlSegura(p.oferta.imagem);
+    return `<li class="resumo">
+  ${imagem ? `<img src="${esc(imagem)}" alt="" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  <div>
+    <h3><a href="${p.arquivo}">${esc(p.nome)}</a></h3>
+    <p class="data">${formatarPreco(p.oferta.preco)} · ${p.serie.length} dias de histórico</p>
+    ${r ? `<p>Está barato? ${esc(r.curta)}.</p>` : ''}
+    ${graficoDePreco(p.serie)}
+  </div>
+</li>`;
+  };
+  const categorias = [...new Set(site.precos.map((p) => p.tipo.categoria))];
+  const corpo = `  <h1>Histórico de preços: está barato agora?</h1>
+  <p class="intro">Nosso robô anota o preço destes produtos todos os dias. Antes de comprar, veja se o valor de hoje está abaixo do normal ou se vale esperar.</p>
+  ${categorias.map((c) => `<h2 class="secao">${esc(NOME_DA_CATEGORIA[c] ?? c)}</h2>\n  <ul class="posts">\n${site.precos.filter((p) => p.tipo.categoria === c).map(item).join('\n')}\n  </ul>`).join('\n  ')}`;
+  return moldura(site, { arquivo: 'precos.html', titulo: 'Histórico de preços: está barato agora?', descricao: `Histórico de preço de ${site.precos.length} produtos, anotado todos os dias: preço de hoje, preço normal e menor valor registrado, para saber se vale comprar agora.`, corpo, trilha: [['Preços']], largo: true });
 }
 
 function cartaoDeGuia(g: Guia): string {
@@ -907,6 +1014,18 @@ h2{line-height:1.25}
 .escolha-nome{color:var(--texto);font-weight:600;font-size:.93rem;line-height:1.35;text-decoration:none;overflow-wrap:anywhere}
 .escolha-nome:hover{color:var(--cor-forte)}
 .escolha-preco{font-weight:800;font-size:1.2rem;letter-spacing:-.01em}
+.resposta{margin:18px 0;padding:18px 20px;border:1px solid var(--borda);border-left:4px solid var(--suave);border-radius:14px;background:var(--cartao)}
+.resposta.bom{border-left-color:var(--ok)}.resposta.ruim{border-left-color:#FF6B6B}
+.resposta h2{margin:0 0 6px;font-size:1.2rem}.resposta h2 span{display:block;color:var(--cor)}.resposta p{margin:0}
+.produto-do-preco{display:flex;gap:20px;align-items:center;margin:20px 0}
+.produto-do-preco img{border-radius:12px;background:#fff;object-fit:contain;max-width:40%;height:auto}
+.numeros-do-preco{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:0 0 16px}
+.numeros-do-preco div{padding:12px 14px;border:1px solid var(--borda);border-radius:12px;background:var(--cartao)}
+.numeros-do-preco dt{color:var(--suave);font-size:.8rem}.numeros-do-preco dd{margin:4px 0 0;font-size:1.15rem;font-weight:700}
+.grafico-grande{margin:0}.grafico-grande svg{display:block;width:100%;max-width:760px;height:auto}
+.grafico-grande text{fill:var(--suave);font-size:14px}.grafico-grande .grade{stroke:var(--borda)}.grafico-grande .normal{stroke:var(--suave);stroke-dasharray:6 6}
+.grafico-grande .linha{fill:none;stroke:var(--ok);stroke-width:3;stroke-linejoin:round;stroke-linecap:round}.grafico-grande .ponto-final{fill:var(--ok)}
+.grafico-grande figcaption{color:var(--suave);font-size:.8rem;margin-top:6px}
 .fim{margin:34px 0 0}
 .fim h2{font-size:1.3rem;margin:0 0 10px}
 .fim p{margin:0}
@@ -1460,7 +1579,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     .filter((g): g is Guia => g !== undefined)
     .sort((a, b) => b.dados.itens.length - a.dados.itens.length || a.titulo.localeCompare(b.titulo, 'pt-BR'));
   const amazon = lerAchadosDaAmazon(b.amazonArquivo);
-  const site: Site = { config, posts, hoje, agora, temas, guias, amazon };
+  const precos = atualizarPaginasDePreco(banco, b.paginasDePreco, agora);
+  const site: Site = { config, posts, hoje, agora, temas, guias, amazon, precos };
 
   mkdirSync(b.pasta, { recursive: true });
   if (b.url && (await gravarImagemPadrao(b.pasta, b.nome))) site.imagemPadrao = `${b.url}/og-padrao.png`;
@@ -1471,6 +1591,11 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   for (const post of posts) gravar(post.arquivo, paginaDoPost(site, post));
   for (const guia of guias) gravar(guia.arquivo, paginaDoGuia(site, guia));
   if (guias.length) gravar('guias.html', paginaDosGuias(site));
+  for (const p of precos) {
+    const texto = banco.textoSalvo(`produto:${idDe(p.oferta)}`, 30, agora);
+    gravar(p.arquivo, paginaDePreco(site, p, texto && terminaBem(texto) ? texto : undefined));
+  }
+  if (precos.length) gravar('precos.html', paginaDosPrecos(site));
   for (const tema of temas) gravar(`categoria-${tema}.html`, paginaDoTema(site, tema));
   if (amazon.length) gravar('amazon.html', paginaDaAmazon(site));
   gravar('arquivo.html', paginaDoArquivo(site));
@@ -1485,21 +1610,22 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
 
   // Remove páginas que não existem mais (posts vencidos, categorias vazias, formato antigo), para não ficar oferta velha no ar.
   for (const arquivo of readdirSync(b.pasta)) {
-    if (/^(post|categoria|ofertas|melhores)-[a-z0-9-]+\.html$/.test(arquivo) && !resultado.paginas.includes(arquivo)) unlinkSync(join(b.pasta, arquivo));
+    if (/^(post|categoria|ofertas|melhores|preco)-[a-z0-9-]+\.html$/.test(arquivo) && !resultado.paginas.includes(arquivo)) unlinkSync(join(b.pasta, arquivo));
   }
 
   writeFileSync(join(b.pasta, 'estilo.css'), ESTILO, 'utf8');
   writeFileSync(join(b.pasta, '.nojekyll'), '', 'utf8');
   if (b.url) {
     const endereco = (arquivo: string) => `${b.url}/${arquivo === 'index.html' ? '' : arquivo}`;
-    const noMapa = resultado.paginas.filter((a) => a !== '404.html');
-    const urls = noMapa.map((a) => {
-      const alterado = posts.find((p) => p.arquivo === a)?.atualizadoEm ?? guias.find((g) => g.arquivo === a)?.atualizadoEm;
-      return `  <url><loc>${esc(endereco(a))}</loc><lastmod>${new Date(alterado ?? agora.getTime()).toISOString()}</lastmod></url>`;
-    });
+    // No mapa só vai o que interessa a quem pesquisa: sem a busca interna, os posts vencidos e as páginas de preço paradas.
+    const alteracao = new Map<string, number>([...posts, ...guias, ...precos].map((p) => [p.arquivo, p.atualizadoEm]));
+    const fora = new Set(['404.html', 'busca.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
+    const noMapa = resultado.paginas.filter((a) => !fora.has(a));
+    // Data só onde ela é verdadeira: dizer "mudou agora" em tudo, toda hora, faz o Google ignorar a data do site inteiro.
+    const urls = noMapa.map((a) => `  <url><loc>${esc(endereco(a))}</loc>${alteracao.has(a) ? `<lastmod>${new Date(alteracao.get(a)!).toISOString()}</lastmod>` : ''}</url>`);
     writeFileSync(join(b.pasta, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`, 'utf8');
     writeFileSync(join(b.pasta, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${b.url}/sitemap.xml\n`, 'utf8');
-    resultado.enderecos = noMapa.map((a) => ({ url: endereco(a), alteradoEm: posts.find((p) => p.arquivo === a)?.atualizadoEm ?? guias.find((g) => g.arquivo === a)?.atualizadoEm ?? agora.getTime() }));
+    resultado.enderecos = noMapa.map((a) => ({ url: endereco(a), alteradoEm: alteracao.get(a) ?? agora.getTime() }));
     // Para as IAs: um resumo do site em Markdown. Para o IndexNow: o arquivo com a chave, que prova que o site é nosso.
     writeFileSync(
       join(b.pasta, 'llms.txt'),

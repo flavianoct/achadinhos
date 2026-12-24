@@ -145,6 +145,14 @@ export class Banco {
         dados TEXT NOT NULL,
         atualizado_em INTEGER NOT NULL
       );
+      CREATE TABLE IF NOT EXISTS paginas_preco (
+        arquivo TEXT PRIMARY KEY,
+        tipo TEXT NOT NULL,
+        loja TEXT NOT NULL,
+        id_produto TEXT NOT NULL,
+        dados TEXT NOT NULL,
+        atualizado_em INTEGER NOT NULL
+      );
       CREATE TABLE IF NOT EXISTS whatsapp_saida (
         chave TEXT PRIMARY KEY,
         loja TEXT NOT NULL,
@@ -846,6 +854,19 @@ export class Banco {
          ON CONFLICT (arquivo) DO UPDATE SET tipo = excluded.tipo, titulo = excluded.titulo, dados = excluded.dados, atualizado_em = excluded.atualizado_em`,
       )
       .run(g.arquivo, g.tipo, g.titulo, g.dados, g.atualizadoEm);
+  }
+
+  /** As páginas fixas de preço por produto (o endereço nunca muda depois de publicado). */
+  paginasDePreco(): Array<{ arquivo: string; tipo: string; loja: Loja; idProduto: string; dados: string; atualizadoEm: number }> {
+    const linhas = this.db.prepare(`SELECT arquivo, tipo, loja, id_produto, dados, atualizado_em FROM paginas_preco ORDER BY arquivo ASC`).all() as Array<{ arquivo: string; tipo: string; loja: Loja; id_produto: string; dados: string; atualizado_em: number }>;
+    return linhas.map((l) => ({ arquivo: l.arquivo, tipo: l.tipo, loja: l.loja, idProduto: l.id_produto, dados: l.dados, atualizadoEm: l.atualizado_em }));
+  }
+
+  salvarPaginaDePreco(p: { arquivo: string; tipo: string; loja: Loja; idProduto: string; dados: string; atualizadoEm: number }): void {
+    this.db
+      .prepare(`INSERT INTO paginas_preco (arquivo, tipo, loja, id_produto, dados, atualizado_em) VALUES (?, ?, ?, ?, ?, ?)
+         ON CONFLICT (arquivo) DO UPDATE SET dados = excluded.dados, atualizado_em = excluded.atualizado_em`)
+      .run(p.arquivo, p.tipo, p.loja, p.idProduto, p.dados, p.atualizadoEm);
   }
 
   /** Guias publicados (a última versão boa de cada um). Eles não saem do ar por falta de produtos novos. */

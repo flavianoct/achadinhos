@@ -159,6 +159,8 @@ export interface Config {
     publicar: 'nao' | 'git';
     /** Avisa o IndexNow (Bing e outros buscadores) das páginas novas ou alteradas, e publica o llms.txt. */
     indexnow: boolean;
+    /** Quantas páginas fixas de preço por produto o blog mantém (0 = nenhuma). */
+    paginasDePreco: number;
     /** Link do canal do Telegram mostrado no blog. */
     telegramLink: string;
     /** Link do perfil do Instagram mostrado no blog (vem de BLOG_INSTAGRAM, só o @ ou o endereço). */
@@ -583,6 +585,7 @@ function lerConfigBase(env: Env): Config {
       geminiReserva: (env.GEMINI_RESERVA ?? '').trim() || 'gemini-3.1-flash-lite',
       publicar: opcao(env, 'BLOG_PUBLICAR', ['nao', 'git'] as const, 'nao'),
       indexnow: ligado(env, 'BLOG_INDEXNOW', true),
+      paginasDePreco: numero(env, 'BLOG_PAGINAS_DE_PRECO', 50),
       telegramLink: (env.BLOG_TELEGRAM ?? '').trim() || (chatId.startsWith('@') ? `https://t.me/${chatId.slice(1)}` : ''),
       instagramLink: linkDoInstagram(env.BLOG_INSTAGRAM ?? ''),
       whatsappLink: linkDoWhatsapp(env.BLOG_WHATSAPP ?? ''),
