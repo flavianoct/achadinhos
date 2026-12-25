@@ -66,7 +66,8 @@ test('blog: páginas de preço no mapa; post do dia vencido e busca interna fica
   comHistorico(banco, oferta(), 40, (n) => (n === 0 ? 160 : 200));
   for (const [arquivo, n] of [['post-velho-casa.html', 45], ['post-novo-casa.html', 2]] as const)
     banco.salvarPost({ arquivo, dia: dia(n).toISOString().slice(0, 10), tema: 'casa', titulo: 'Top 3', dados: JSON.stringify({ itens: [], intro: 'Olá.', temIA: false }), atualizadoEm: dia(n).getTime() });
-  await gerarBlog(banco, lerConfig({ BLOG_ATIVO: '1', BLOG_URL: 'https://matapreco.com.br', BLOG_PASTA: pasta, BLOG_IA: 'nenhuma' }), AGORA);
+  await gerarBlog(banco, lerConfig({ BLOG_ATIVO: '1', BLOG_URL: 'https://matapreco.com.br', BLOG_PASTA: pasta, BLOG_IA: 'nenhuma', INSTAGRAM_CODIGO_NA_BIO: '1' }), AGORA);
+  assert.ok(banco.ofertasNumeradas().some((o) => o.link === oferta().link), 'produto da página Preços também tem número');
   const ler = (a: string) => readFileSync(join(pasta, a), 'utf8');
   const mapa = ler('sitemap.xml');
   const arquivo = /preco-[a-z0-9-]+\.html/.exec(mapa)![0];

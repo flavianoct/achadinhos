@@ -1861,7 +1861,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   gravar('404.html', pagina404(site));
   gravar('busca.html', paginaDeBusca(site));
   // "Oferta nº X": toda oferta que aparece no blog tem número, preso ao link exato dela (o mesmo do post e do direct).
-  if (config.instagram.codigoNaBio) for (const o of [...posts, ...guias].flatMap((p) => p.dados.itens).reverse()) if (o.link) banco.numeroDaOferta({ titulo: o.titulo, link: o.link, imagem: o.imagem, loja: o.loja }, agora);
+  // Os produtos da página Preços também: sem isso, quem não passou por post nem guia aparecia sem "Oferta nº".
+  if (config.instagram.codigoNaBio) for (const o of [...[...posts, ...guias].flatMap((p) => p.dados.itens), ...precos.map((p) => p.oferta)].reverse()) if (o.link) banco.numeroDaOferta({ titulo: o.titulo, link: o.link, imagem: o.imagem, loja: o.loja }, agora);
   writeFileSync(join(b.pasta, 'busca.json'), JSON.stringify(indiceDeBusca(posts, guias)), 'utf8');
 
   // Remove páginas que não existem mais (posts vencidos, categorias vazias, formato antigo), para não ficar oferta velha no ar.
