@@ -1,3 +1,4 @@
+import { NICHOS } from './categoria.ts';
 import { chaveDoIndexNow, llmsTxt } from './seo.ts';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -269,6 +270,48 @@ const SCRIPT_DOS_NUMEROS = `(function(){
   }).catch(function(){});
 })();`;
 
+/** Os cinco destinos do site, com desenho: viram a barra de baixo no celular, sempre ao alcance do polegar. */
+function barraDoCelular(site: Site, atual: string): string {
+  const d = (caminho: string) => `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${caminho}</svg>`;
+  const itens: Array<[string, string, string]> = [
+    ['index.html', 'Início', d('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>')],
+    ...(site.config.blog.url ? [['bio.html', 'Hoje', d('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>')] as [string, string, string]] : []),
+    ...(site.precos.length ? [['precos.html', 'Preços', d('<path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/>')] as [string, string, string]] : []),
+    ...(site.guias.length ? [['guias.html', 'Guias', d('<path d="M9 6h12M9 12h12M9 18h12"/><path d="M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>')] as [string, string, string]] : []),
+    ...(opcoesDeGrupo(site.config).length ? [['grupos.html', 'Grupos', d('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>')] as [string, string, string]] : []),
+  ];
+  return `<nav class="barra" aria-label="Atalhos">${itens.map(([arquivo, nome, desenho]) => `<a href="${arquivo}"${arquivo === atual ? ' aria-current="page"' : ''}>${desenho}<span>${nome}</span></a>`).join('')}</nav>`;
+}
+
+/** Os assuntos com desenho e cor própria: o mesmo menu em todas as páginas de lista. */
+function menuDeAssuntos(site: Site, atual?: string): string {
+  const temas = site.temas.filter((t) => t !== TEMA_GERAL);
+  if (!temas.length) return '';
+  return `<nav class="assuntos${atual ? ' faixa' : ''}" aria-label="Assuntos">${temas.map((t) => `<a href="categoria-${t}.html" data-c="${t}"${t === atual ? ' aria-current="page"' : ''}><span aria-hidden="true">${esc(NICHOS[t]?.emoji ?? '🛒')}</span>${esc(nomeDoTema(t))}</a>`).join('')}</nav>`;
+}
+
+/**
+ * Busca e botões que filtram na hora uma lista da própria página (guias e vitrine da inicial). A caixa tem data-filtro com o id da lista;
+ * cada item leva data-c (assunto) e data-t (texto). Sem JavaScript, a lista aparece inteira e a caixa fica escondida.
+ */
+const SCRIPT_DO_FILTRO = `(function(){
+function norm(t){return String(t||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'')}
+[].forEach.call(document.querySelectorAll('[data-filtro]'),function(caixa){
+  var alvo=document.getElementById(caixa.dataset.filtro);if(!alvo)return;
+  var itens=[].slice.call(alvo.querySelectorAll('li[data-c]')),botoes=[].slice.call(caixa.querySelectorAll('button[data-c]')),q=caixa.querySelector('input'),info=caixa.querySelector('[role=status]'),max=Number(caixa.dataset.max)||1e9,cat='';
+  function mostrar(){
+    var termos=norm(q&&q.value).split(/\\s+/).filter(Boolean),n=0;
+    itens.forEach(function(li){var ok=(!cat||li.dataset.c===cat)&&termos.every(function(p){return norm(li.dataset.t).indexOf(p)>=0});if(ok)n++;li.hidden=!ok||n>max});
+    [].forEach.call(alvo.querySelectorAll('section'),function(s){s.hidden=!s.querySelector('li[data-c]:not([hidden])')});
+    botoes.forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.c===cat))});
+    if(info)info.textContent=n?n+(n===1?' resultado':' resultados'):'Nada encontrado. Tente outra palavra.';
+  }
+  botoes.forEach(function(b){b.addEventListener('click',function(){cat=b.dataset.c;mostrar()})});
+  if(q)q.addEventListener('input',mostrar);
+  caixa.hidden=false;mostrar();
+});
+})();`;
+
 function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: string; descricao: string; corpo: string; imagem?: string; tipo?: string; dadosEstruturados?: unknown; rodapeExtra?: string; trilha?: Trilha; largo?: boolean; foraDaBusca?: boolean }): string {
   const b = site.config.blog;
   const endereco = (arquivo: string) => (b.url ? `${b.url}/${arquivo === 'index.html' ? '' : arquivo}` : '');
@@ -325,13 +368,13 @@ ${FONTES}
 <link rel="stylesheet" href="estilo.css?v=${VERSAO_DO_ESTILO}">
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body>
+<body${p.arquivo === 'index.html' ? ' class="inicio"' : ''}>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <header class="topo">
   <div class="topo-miolo">
     <a class="marca" href="index.html">${LOGO}${nomeDaMarca(esc(b.nome))}</a>
     <nav aria-label="Seções">${nav}</nav>
-    <form class="busca" action="busca.html" method="get" role="search"><input type="search" name="q" placeholder="Produto ou nº da oferta…" aria-label="Buscar ofertas" autocomplete="off"><button type="submit" aria-label="Buscar">🔍</button></form>
+    <form class="busca" action="busca.html" method="get" role="search"><input type="search" name="q" placeholder="Produto ou nº" aria-label="Buscar ofertas" autocomplete="off"><button type="submit" aria-label="Buscar">🔍</button></form>
   </div>
 </header>
 <main id="conteudo"${p.largo ? ' class="largo"' : ''}>
@@ -358,8 +401,9 @@ ${migalhas}${p.corpo}
     </div>
   </div>
 </footer>
+${barraDoCelular(site, p.arquivo)}
 <script>${SCRIPT_DOS_NUMEROS}</script>
-</body>
+${p.corpo.includes('data-filtro=') ? `<script>${SCRIPT_DO_FILTRO}</script>\n` : ''}</body>
 </html>
 `;
 }
@@ -662,9 +706,10 @@ function paginaDosPrecos(site: Site): string {
   const categorias = [...new Set(lista.map((p) => p.tipo.categoria))].map((c) => ({ c, nome: NOME_DA_CATEGORIA[c] ?? c, itens: lista.filter((p) => p.tipo.categoria === c) })).sort((x, y) => y.itens.length - x.itens.length);
   const corpo = `  <h1>Histórico de preços: está barato agora?</h1>
   <p class="intro">Nosso robô anota o preço de ${lista.length} produtos. Antes de comprar, veja se o valor de hoje está abaixo do normal ou se vale esperar.</p>
-  <div class="filtros-precos" id="filtros-precos" hidden>
+  <div class="painel filtros-precos" id="filtros-precos" hidden>
+    <h2>Que produto você quer conferir?</h2>
     <input type="search" id="q-precos" placeholder="Buscar produto (ex.: fone, air fryer, creatina)" aria-label="Buscar no histórico de preços" autocomplete="off">
-    <div class="chips"><button type="button" data-c="">Todos</button>${categorias.map((k) => `<button type="button" data-c="${esc(k.c)}">${esc(k.nome)} (${k.itens.length})</button>`).join('')}</div>
+    <div class="chips"><button type="button" data-c="">Todos</button>${categorias.map((k) => `<button type="button" data-c="${esc(k.c)}">${esc(NICHOS[k.c]?.emoji ?? '🛒')} ${esc(k.nome)} (${k.itens.length})</button>`).join('')}</div>
     <label><input type="checkbox" id="so-baratos"> Só o que está abaixo do preço normal</label>
     <p class="data" id="info-precos" role="status"></p>
   </div>
@@ -675,7 +720,7 @@ function paginaDosPrecos(site: Site): string {
 
 function cartaoDeGuia(g: Guia): string {
   const imagem = urlSegura(g.dados.itens[0]?.imagem);
-  return `<li class="resumo">
+  return `<li class="resumo" data-c="${esc(g.tipo.categoria)}" data-t="${esc(`${g.titulo} ${NOME_DA_CATEGORIA[g.tipo.categoria] ?? ''}`)}">
   ${imagem ? `<img src="${esc(imagem)}" alt="${esc(tituloDoProduto(g.dados.itens[0]!.titulo, 80))}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
   <div>
     <h3><a href="${g.arquivo}">${esc(g.titulo)}</a></h3>
@@ -687,10 +732,16 @@ function cartaoDeGuia(g: Guia): string {
 function paginaDosGuias(site: Site): string {
   const b = site.config.blog;
   const categorias = [...new Set(site.guias.map((g) => g.tipo.categoria))];
-  const blocos = categorias.map((c) => `<h2 class="secao">${esc(NOME_DA_CATEGORIA[c] ?? c)}</h2>\n  <ul class="posts">\n${site.guias.filter((g) => g.tipo.categoria === c).map(cartaoDeGuia).join('\n')}\n  </ul>`);
+  const blocos = categorias.map((c) => `<section><h2 class="secao">${esc(NOME_DA_CATEGORIA[c] ?? c)}</h2>\n  <ul class="posts">\n${site.guias.filter((g) => g.tipo.categoria === c).map(cartaoDeGuia).join('\n')}\n  </ul></section>`);
   const corpo = `  <h1>Guias de compra</h1>
   <p class="intro">Comparativos dos melhores produtos de cada tipo, ordenados pela nota de quem comprou e pelo volume de vendas, com os preços atualizados automaticamente.</p>
-  ${blocos.join('\n  ')}`;
+  <div class="painel" data-filtro="lista-guias" hidden>
+    <h2>O que você quer comprar?</h2>
+    <input type="search" placeholder="Ex.: air fryer, fone, tênis" aria-label="Buscar nos guias" autocomplete="off">
+    <div class="chips"><button type="button" data-c="">Todos</button>${categorias.map((c) => `<button type="button" data-c="${esc(c)}">${esc(NICHOS[c]?.emoji ?? '🛒')} ${esc(NOME_DA_CATEGORIA[c] ?? c)}</button>`).join('')}</div>
+    <p class="data" role="status"></p>
+  </div>
+  <div id="lista-guias">${blocos.join('\n  ')}</div>`;
   return moldura(site, { arquivo: 'guias.html', titulo: 'Guias de compra: os melhores produtos comparados', tituloSeo: 'Guias de compra: melhores produtos comparados', descricao: `${site.guias.length} guias de compra do ${b.nome}: os melhores produtos de cada tipo comparados por nota, vendas e preço, com o que olhar antes de comprar.`, corpo, trilha: [['Guias']], largo: true });
 }
 
@@ -714,7 +765,7 @@ function listaDePosts(posts: Post[], site: Site): string {
 function secaoDeGuiasDaHome(site: Site): string {
   const guiasDaHome = site.guias.slice(0, 8);
   if (guiasDaHome.length === 0) return '';
-  return `<h2 class="secao">Guias de compra</h2>\n  <ul class="posts">\n${guiasDaHome.map(cartaoDeGuia).join('\n')}\n  </ul>\n  <p><a href="guias.html">Ver todos os guias</a></p>\n  `;
+  return `<h2 class="secao">Guias de compra</h2>\n  <p class="apoio-da-secao">Na dúvida entre dois produtos? Aqui eles já estão comparados.</p>\n  <ul class="posts trilho">\n${guiasDaHome.map(cartaoDeGuia).join('\n')}\n  </ul>\n  <p><a href="guias.html">Ver todos os guias</a></p>\n  `;
 }
 
 function cartaoDeGrupo(o: OpcaoDeGrupo): string {
@@ -725,6 +776,36 @@ function cartaoDeGrupo(o: OpcaoDeGrupo): string {
     <p>${esc(o.frase)}</p>
     <div class="grupo-acoes">${o.links.map(link).join('')}</div>
   </li>`;
+}
+
+/** A vitrine da página inicial: produtos vistos nos últimos dias que estão abaixo do preço normal, com botões que trocam o assunto na hora. */
+function vitrineDaHome(site: Site): string {
+  const baratos = site.precos
+    .filter((p) => p.vistoEm >= diaMenos(site.agora, 2) && vaiParaABusca(p, site.hoje) && respostaDoPreco(p, site.hoje)?.tom === 'bom')
+    .sort((x, y) => x.analise!.variacao - y.analise!.variacao);
+  if (baratos.length < 4) return '';
+  const categorias = [...new Set(baratos.map((p) => p.tipo.categoria))];
+  // Um de cada assunto por vez: a primeira tela mostra variedade, e não oito fones.
+  const filas = categorias.map((c) => baratos.filter((p) => p.tipo.categoria === c).slice(0, 8));
+  const lista = Array.from({ length: 8 }, (_, i) => filas.map((f) => f[i])).flat().filter((p): p is PaginaDePreco => Boolean(p));
+  const item = (p: PaginaDePreco) => {
+    const imagem = urlSegura(p.oferta.imagem);
+    return `<li class="resumo" data-c="${esc(p.tipo.categoria)}" data-t="${esc(p.nome)}">
+  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(p.nome)}" width="150" height="150" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  <div>
+    <p class="selo-preco bom">${Math.round(Math.abs(p.analise!.variacao) * 100)}% abaixo do normal</p>
+    <h3><a href="${p.arquivo}">${esc(p.nome)}</a></h3>
+    <p class="preco-atual">${formatarPreco(p.oferta.preco)}</p>
+    <p class="data">Normal ${formatarPreco(p.analise!.normal)}</p>
+  </div>
+</li>`;
+  };
+  return `<h2 class="secao">Mais barato que o normal</h2>
+  <p class="apoio-da-secao">Nosso robô compara com os preços que ele mesmo anotou. Toque num assunto para trocar.</p>
+  <div class="chips" data-filtro="vitrine" data-max="8" hidden><button type="button" data-c="">✨ Um pouco de tudo</button>${categorias.map((c) => `<button type="button" data-c="${esc(c)}">${esc(NICHOS[c]?.emoji ?? '🛒')} ${esc(NOME_DA_CATEGORIA[c] ?? c)}</button>`).join('')}</div>
+  <ul class="posts vitrine" id="vitrine">${lista.map(item).join('\n')}</ul>
+  <p><a href="precos.html">Ver o histórico de todos os produtos</a></p>
+  `;
 }
 
 /** Na página inicial, logo abaixo do destaque: a pessoa escolhe o assunto e entra direto no grupo dele. */
@@ -768,7 +849,7 @@ function paginaDosGrupos(site: Site): string {
   const tipos = (Object.entries({ grupo: 'Grupo do WhatsApp', canal: 'Canal do WhatsApp', telegram: 'Telegram' }) as Array<[OpcaoDeGrupo['links'][number]['tipo'], string]>).filter(([t]) => opcoes.some((o) => o.links.some((l) => l.tipo === t)));
   const corpo = `  <h1>Grupos de ofertas: escolha o seu assunto</h1>
   <p class="intro">Diga o que você gosta de comprar e onde quer receber. É grátis, e dá para participar de mais de um.</p>
-  <div class="escolha-grupo" id="escolha" hidden>
+  <div class="painel escolha-grupo" id="escolha" hidden>
     <h2 id="passo-assunto"><span aria-hidden="true">1</span> Qual assunto?</h2>
     <div class="chips" role="group" aria-labelledby="passo-assunto"><button type="button" data-n="">Ver tudo</button>${opcoes.map((o) => `<button type="button" data-n="${esc(o.nicho)}">${esc(o.emoji)} ${esc(o.nicho === 'geral' ? 'De tudo um pouco' : o.nome)}</button>`).join('')}</div>
     <h2 id="passo-onde"><span aria-hidden="true">2</span> Onde quer receber?</h2>
@@ -789,14 +870,15 @@ function heroDaHome(site: Site, titulo: string, texto: string): string {
   const b = site.config.blog;
   const produtos = new Set(site.guias.flatMap((g) => g.dados.itens.map(idDe))).size;
   const numeros = [site.guias.length ? `<li><strong>${site.guias.length}</strong><span>guias de compra</span></li>` : '', produtos ? `<li><strong>${produtos}</strong><span>produtos comparados</span></li>` : '', `<li><strong>30 min</strong><span>para atualizar</span></li>`].join('');
-  const telegram = b.telegramLink && urlSegura(b.telegramLink) ? `<a class="botao claro" href="${esc(b.telegramLink)}" target="_blank" rel="noopener">Canal no Telegram</a>` : '';
-  const categorias = site.temas.filter((t) => t !== TEMA_GERAL);
-  const atalhos = categorias.length ? `\n  <nav class="chips" aria-label="Categorias">${categorias.map((t) => `<a href="categoria-${t}.html">${esc(nomeDoTema(t))}</a>`).join('')}</nav>` : '';
+  const acoes = [b.url ? '<a class="botao" href="bio.html">Ofertas de hoje</a>' : site.guias.length ? '<a class="botao" href="guias.html">Ver guias de compra</a>' : '', opcoesDeGrupo(site.config).length ? '<a class="botao claro" href="grupos.html">Entrar num grupo</a>' : ''].join('');
+  const assuntos = menuDeAssuntos(site);
+  const atalhos = assuntos ? `\n  <h2 class="secao">O que você procura?</h2>\n  ${assuntos}` : '';
   return `<section class="hero">
     <div class="hero-texto">
       <h1>${esc(titulo)}</h1>
       <p>${esc(texto)}</p>
-      <div class="hero-acoes">${site.guias.length ? '<a class="botao" href="guias.html">Ver guias de compra</a>' : ''}${telegram}</div>
+      <form class="busca grande" action="busca.html" method="get" role="search"><input type="search" name="q" placeholder="O que você quer comprar?" aria-label="Buscar ofertas" autocomplete="off"><button type="submit">Buscar</button></form>
+      <div class="hero-acoes">${acoes}</div>
     </div>
     <div class="hero-painel">
       <ul class="hero-numeros">${numeros}</ul>
@@ -818,11 +900,11 @@ function paginaInicial(site: Site): string {
   const recentes = site.posts.filter((p) => p.dia === diaMaisNovo);
   const anteriores = site.posts.filter((p) => p.dia !== diaMaisNovo).slice(0, 24);
   const titulo = diaMaisNovo === site.hoje ? 'Ofertas de hoje' : `Ofertas de ${dataBr(diaMaisNovo)}`;
-  const secaoDeGuias = secaoDeGuiasDaHome(site);
-  const corpo = `  ${heroDaHome(site, `${b.nome}: guias de compra e ofertas do dia`, 'Comparamos os produtos mais bem avaliados e as melhores ofertas de cada dia, com histórico de preço, para você comprar com mais segurança.')}
+  const secaoDeGuias = `${vitrineDaHome(site)}${secaoDeGuiasDaHome(site)}`;
+  const corpo = `  ${heroDaHome(site, 'Guias de compra e ofertas do dia', 'Veja se o preço está bom de verdade antes de comprar.')}
   ${secaoDeGuias}<h2 class="secao">${esc(titulo)}</h2>
   ${listaDePosts(recentes, site)}
-  ${anteriores.length ? `<h2 class="secao">Dias anteriores</h2>\n  ${listaDePosts(anteriores, site)}\n  <p><a href="arquivo.html">Ver todos os posts</a></p>` : ''}`;
+  ${anteriores.length ? `<h2 class="secao">Dias anteriores</h2>\n  ${listaDePosts(anteriores, site).replace('class="posts"', 'class="posts trilho"')}\n  <p><a href="arquivo.html">Ver todos os posts</a></p>` : ''}`;
   return moldura(site, { arquivo: 'index.html', titulo: 'guias de compra e ofertas do dia', descricao: `${b.nome}: guias de compra com os melhores produtos comparados por nota e vendas, e as ofertas do dia com histórico de preço.`, corpo, imagem: urlSegura(recentes[0]?.dados.itens[0]?.imagem), largo: true });
 }
 
@@ -1015,6 +1097,7 @@ function paginaDoTema(site: Site, tema: string): string {
     'Os preços mudam o tempo todo: confira sempre o valor na loja antes de comprar. Para entender como montamos cada lista, leia <a href="sobre.html">Como escolhemos os produtos</a>.',
   ];
   const corpo = `  <h1>${esc(nome)}: ofertas do dia${guias.length ? ' e guias de compra' : ''}</h1>
+  ${menuDeAssuntos(site, tema)}
   ${paragrafos.map((p, i) => `<p class="intro${i === 0 ? '' : ' apoio'}">${p}</p>`).join('\n  ')}
   ${opcoesDeGrupo(site.config).filter((o) => o.nicho === tema).map((o) => `<ul class="grupos-lista um">${cartaoDeGrupo({ ...o, nome: `Receba ofertas de ${o.nome}` })}</ul>`).join('')}
   ${guias.length ? `<h2 class="secao">Guias de compra de ${esc(nome)}</h2>\n  <ul class="posts">\n${guias.map(cartaoDeGuia).join('\n')}\n  </ul>\n  ` : ''}<h2 class="secao">Ofertas de ${esc(nome)}, dia a dia</h2>
@@ -1129,7 +1212,7 @@ h2{line-height:1.25}
 .grafico svg{display:block}
 .grafico figcaption{color:var(--suave);font-size:.75rem}
 .botao{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 24px;background:var(--cor);color:var(--cor-texto);font-weight:700;text-decoration:none;border-radius:12px;box-shadow:0 1px 0 rgba(0,0,0,.10),0 8px 18px color-mix(in srgb,var(--cor) 26%,transparent);transition:transform .12s,background .12s,box-shadow .12s}
-.botao:hover{background:#A80400;transform:translateY(-1px)}
+.botao:hover{background:#FFE24D;transform:translateY(-1px)}
 .cartao .botao{align-self:flex-start;margin-top:4px}
 .cartao .botao::after{content:"\\2197";font-weight:700}
 .botao.claro{background:var(--cartao);color:var(--texto);border:1px solid var(--borda-forte);box-shadow:none}
@@ -1239,6 +1322,25 @@ h1+.intro,h1+.data{margin-top:14px}
 .rodape-aviso p{max-width:90ch}
 .rodape a{color:var(--suave);text-decoration:none}
 .rodape a:hover{color:var(--cor-forte);text-decoration:underline}
+.painel{margin:24px 0;padding:20px;border:1px solid var(--borda);border-radius:20px;background:linear-gradient(140deg,var(--cor-suave),var(--cartao) 55%)}.painel[hidden],.chips[hidden],.resumo[hidden]{display:none}
+.painel>h2{margin:0 0 12px;font-size:1.15rem}.painel>input[type=search]{width:100%;background:var(--fundo);color:var(--texto);border:1px solid var(--borda-forte);border-radius:14px;padding:14px 16px;font:inherit}.painel .data{margin:12px 0 0}
+.painel.filtros-precos>h2{margin:0}.apoio-da-secao{margin:-8px 0 16px;color:var(--suave)}.vitrine{margin-top:16px}
+[data-c=tech]{--tom:#5AB2FF}[data-c=casa]{--tom:#FFA552}[data-c=beleza]{--tom:#FF7EB6}[data-c=moda]{--tom:#C59BFF}[data-c=esporte]{--tom:#5FE39A}[data-c=pet]{--tom:#FFC36B}[data-c=bebe]{--tom:#7FE3F0}[data-c=ferramentas]{--tom:#FF8F6B}[data-c=games]{--tom:#9D8CFF}[data-c=impressao3d]{--tom:#52E0C4}
+.assuntos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 24px}
+.assuntos a{--c:var(--tom,var(--cor));display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 14px 8px 8px;border:1px solid var(--borda);border-radius:16px;background:linear-gradient(120deg,color-mix(in srgb,var(--c) 16%,var(--cartao)),var(--cartao) 75%);color:var(--texto);font-weight:700;font-size:.95rem;line-height:1.2;text-decoration:none;transition:border-color .15s,transform .15s}
+.assuntos a span{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--c) 24%,var(--fundo));font-size:1.35rem}
+.assuntos a:hover,.assuntos a[aria-current]{border-color:var(--c);transform:translateY(-2px)}
+.resumo[data-c]{border-top:3px solid var(--tom,var(--borda))}.resumo[data-c]:hover{border-color:var(--tom,var(--cor))}.resumo img{transition:transform .25s}.resumo:hover img{transform:scale(1.03)}
+.hero .busca.grande{margin:0 0 16px}.busca.grande button{padding:12px 20px;font-weight:700}
+.barra{display:none}.hero-texto{min-width:0}.busca.grande input{min-width:0}.hero .busca.grande button{flex:none}
+@view-transition{navigation:auto}
+@supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.posts:not(.trilho)>.resumo{animation:surgir both linear;animation-timeline:view();animation-range:entry 0% entry 45%}@keyframes surgir{from{opacity:.25;translate:0 18px}}}}
+@media (max-width:700px){nav[aria-label="Seções"],.hero-numeros{display:none}.hero{padding:20px;gap:16px}.hero-texto h1{font-size:2.5rem;margin-bottom:10px}.hero-texto p{margin-bottom:16px}.hero-acoes .botao{padding:0 12px;font-size:.92rem;white-space:nowrap}.topo-miolo{min-height:60px}.inicio .topo .busca{display:none}.vivo{justify-content:flex-start}.topo-miolo{flex-wrap:nowrap}.topo .busca{flex:1;margin-left:4px}.topo .busca input{width:100%;flex:1}.marca{flex:none;font-size:1.45rem}
+.assuntos{grid-template-columns:1fr 1fr}.assuntos.faixa{display:flex;overflow-x:auto;margin:0 -16px 20px;padding:4px 16px;scrollbar-width:none}.assuntos.faixa::-webkit-scrollbar{display:none}.assuntos.faixa a{flex:none;min-height:52px}.assuntos.faixa a[aria-current]{order:-1}.assuntos.faixa a span{width:36px;height:36px}.trilho{display:flex;overflow-x:auto;scroll-snap-type:x proximity;gap:12px;margin:0 -16px;padding:4px 16px 12px;scrollbar-width:none}.trilho::-webkit-scrollbar{display:none}.trilho>.resumo{flex:0 0 72%;scroll-snap-align:center}
+.vitrine{grid-template-columns:1fr 1fr;gap:12px}.vitrine .resumo{padding:10px}.vitrine .resumo img{height:120px}.vitrine .resumo h3{font-size:.92rem}.vitrine .selo-preco{font-size:.72rem;padding:2px 8px}
+body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.barra{position:fixed;z-index:15;left:0;right:0;bottom:0;display:flex;padding:6px 8px calc(6px + env(safe-area-inset-bottom));background:var(--cartao);border-top:1px solid var(--borda)}
+.barra a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:14px;color:var(--suave);font-size:.75rem;font-weight:600;text-decoration:none}.barra a[aria-current]{color:var(--cor);background:var(--cor-suave)}}
 @media (max-width:820px){table{min-width:600px}th,td{padding:12px 10px}th:nth-child(4),td:nth-child(4){display:none}.hero{grid-template-columns:1fr}.hero-texto h1{max-width:none}.rodape-miolo{grid-template-columns:1fr 1fr}.rodape-marca{grid-column:1/-1}}
 @media (max-width:560px){main{padding:20px 16px 8px}.topo-miolo{padding:10px 16px}.cartao{grid-template-columns:1fr;padding:18px}.cartao img{width:100%;height:200px}.semimagem{display:none}.posicao{left:-4px}.hero-acoes .botao{flex:1}.cartao .botao{align-self:stretch}.rodape-miolo{grid-template-columns:1fr}.secao{margin-top:36px;font-size:1.25rem}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
