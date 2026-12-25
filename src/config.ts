@@ -161,6 +161,8 @@ export interface Config {
     indexnow: boolean;
     /** Quantas páginas fixas de preço por produto o blog mantém (0 = nenhuma). */
     paginasDePreco: number;
+    /** Conta do GoatCounter (contador de visitas). Vazio = sem contador. */
+    contador: string;
     /** Link do canal do Telegram mostrado no blog. */
     telegramLink: string;
     /** Link do perfil do Instagram mostrado no blog (vem de BLOG_INSTAGRAM, só o @ ou o endereço). */
@@ -586,6 +588,7 @@ function lerConfigBase(env: Env): Config {
       publicar: opcao(env, 'BLOG_PUBLICAR', ['nao', 'git'] as const, 'nao'),
       indexnow: ligado(env, 'BLOG_INDEXNOW', true),
       paginasDePreco: numero(env, 'BLOG_PAGINAS_DE_PRECO', 600),
+      contador: (env.BLOG_CONTADOR ?? '').trim().toLowerCase(),
       telegramLink: (env.BLOG_TELEGRAM ?? '').trim() || (chatId.startsWith('@') ? `https://t.me/${chatId.slice(1)}` : ''),
       instagramLink: linkDoInstagram(env.BLOG_INSTAGRAM ?? ''),
       whatsappLink: linkDoWhatsapp(env.BLOG_WHATSAPP ?? ''),

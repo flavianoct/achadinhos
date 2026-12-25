@@ -1,4 +1,5 @@
 import { NICHOS } from './categoria.ts';
+import { scriptDoContador } from './contador.ts';
 import { chaveDoIndexNow, llmsTxt } from './seo.ts';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -403,7 +404,7 @@ ${migalhas}${p.corpo}
 </footer>
 ${barraDoCelular(site, p.arquivo)}
 <script>${SCRIPT_DOS_NUMEROS}</script>
-${p.corpo.includes('data-filtro=') ? `<script>${SCRIPT_DO_FILTRO}</script>\n` : ''}</body>
+${p.corpo.includes('data-filtro=') ? `<script>${SCRIPT_DO_FILTRO}</script>\n` : ''}${scriptDoContador(b.contador, b.url)}</body>
 </html>
 `;
 }
@@ -983,7 +984,7 @@ function paginaPrivacidade(site: Site): string {
   </section>
   <section class="bloco" id="dados">
   <h2>Dados pessoais</h2>
-  <p>Este site não tem cadastro, comentários nem formulários, e não coleta nome, e-mail ou telefone. Ele não usa cookies próprios de publicidade nem ferramentas de rastreamento. Ao abrir um link de loja, você passa a seguir as regras de privacidade dessa loja.</p>
+  <p>Este site não tem cadastro, comentários nem formulários, e não coleta nome, e-mail ou telefone. Ele não usa cookies de publicidade.${b.contador ? ' Para saber quantas visitas recebemos, contamos as páginas abertas e os toques nos botões de loja e de grupo com o <a href="https://www.goatcounter.com/help/privacy" target="_blank" rel="noopener">GoatCounter</a>, sem cookies. Ele recebe a página, o site de onde você veio, o tipo de aparelho e navegador, o tamanho da tela e o país aproximado, e informa que não grava o seu endereço IP.' : ' Também não usa ferramentas de rastreamento.'} Ao abrir um link de loja, você passa a seguir as regras de privacidade dessa loja.</p>
   </section>
   <section class="bloco" id="instagram">
   <h2>Instagram: comentários e mensagens</h2>
@@ -1007,7 +1008,7 @@ function paginaPrivacidade(site: Site): string {
   ${b.telegramLink && urlSegura(b.telegramLink) ? `<p>Pelo <a href="${esc(b.telegramLink)}" target="_blank" rel="noopener">canal do Telegram</a>.</p>` : '<p>Pelo canal do Telegram do site.</p>'}
   </section>
   </article>`;
-  return moldura(site, { arquivo: 'privacidade.html', titulo: 'Privacidade e afiliados', descricao: `Como o ${b.nome} usa links de afiliado, imagens e preços das lojas, e o que acontece com os seus dados: sem cadastro e sem rastreamento.`, corpo, trilha: [['Privacidade e afiliados']] });
+  return moldura(site, { arquivo: 'privacidade.html', titulo: 'Privacidade e afiliados', descricao: `Como o ${b.nome} usa links de afiliado, imagens e preços das lojas, e o que acontece com os seus dados: sem cadastro e sem cookies de publicidade.`, corpo, trilha: [['Privacidade e afiliados']] });
 }
 
 /** Página 404 com saída clara: voltar ao início, ver os guias ou escolher uma categoria. */
