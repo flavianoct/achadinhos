@@ -35,11 +35,16 @@ const MARCAS = new Set(
     'jbl sony edifier qcy baseus haylou amazfit anker ugreen lenovo dell acer asus logitech redragon havit fortrek kingston sandisk hyperx razer warrior tgt nintendo playstation xbox 8bitdo gamesir dualshock dualsense ' +
     'bosch makita dewalt wap vonder tramontina nakasaki stanley karcher schulz ventisol britânia lorenzetti fischer consul brastemp midea elgin gaabor ' +
     'growth titanium dux integralmedica probiotica soldiers nutrata olympikus mizuno asics nike adidas puma fila vans kenner ' +
-    'loreal wella truss cicatricure principia creamy cerave nivea eudora natura boticario taiff gama babyliss premier whiskas friskies pedigree royal furminator tapo tp-link ezviz roku creality bambu elegoo anycubic flashforge').split(' ').map(normalizar),
+    'loreal wella truss cicatricure principia creamy cerave nivea eudora natura boticario taiff gama babyliss premier itatiaia hq huawei fmaxx inova ftw lizze havaianas vizzano moleca hp gigabyte whiskas friskies pedigree royal furminator tapo tp-link ezviz roku creality bambu elegoo anycubic flashforge').split(' ').map(normalizar),
 );
 /** Palavras de modelo: letra e número juntos ("AF-30", "32S5155"), menos as medidas ("220v", "30w", "5l"). */
 const MODELO = /^(?=.*\d)(?=.*[a-z])[a-z0-9/-]{3,}$/;
 const MEDIDA = /^\d+([.,]\d+)?(v|w|l|kg|g|ml|mm|cm|m|mah|hz|gb|tb|p|k|x|fps|dpi|em\d+|in\d+|un|pol|btus?|rpm|leds?|em\d+)$|^ip\d+$|^usb|^\d+-/;
+
+/** A palavra (sem acento, em minúsculas) é uma marca conhecida? */
+export function ehMarca(palavra: string): boolean {
+  return MARCAS.has(palavra);
+}
 
 /** Quanto o título identifica o produto: 0 = genérico (sem marca), 1 = tem marca, 2 = tem marca e modelo. */
 export function identidadeDoTitulo(titulo: string): 0 | 1 | 2 {

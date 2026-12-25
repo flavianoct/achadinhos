@@ -293,7 +293,7 @@ export const TIPOS_DE_GUIA: TipoDeGuia[] = [
     slug: 'consoles-de-video-game',
     nome: 'consoles de videogame',
     categoria: 'games',
-    incluir: [['playstation 5', 'ps5', 'xbox series', 'nintendo switch']],
+    incluir: [['playstation 5', 'ps5', 'xbox series', 'nintendo switch'], ['console', 'slim', 'oled', 'lite', '825gb', '1tb']],
     excluir: [...ACESSORIOS, 'controle', 'jogo', 'base', 'headset', 'dualsense', 'suporte'],
     criterios: ['Catálogo de jogos exclusivos que você quer jogar', 'Versão com ou sem leitor de disco', 'Armazenamento interno', 'Serviço de assinatura necessário para jogar online', 'Se acompanha jogos ou controle extra'],
   },
@@ -355,6 +355,31 @@ export const TIPOS_DE_GUIA: TipoDeGuia[] = [
   },
 ];
 
+/** O que os anúncios de verdade mostraram que entra por engano em cada guia: capinha em celulares, babá eletrônica em monitores... */
+const FORA_DO_GUIA: Record<string, string[]> = {
+  'consoles-de-video-game': ['midia', 'jogo', 'jogos', 'edition'],
+  'celulares': ['console', 'xbox', 'microfone', 'lapela', 'infantil', 'brinquedo', 'brinquedos', 'capinha', 'rastreador', 'luminaria', 'abajur', 'projetor', 'pochete', 'fonte'],
+  'notebooks': ['webcam', 'infantil', 'protetor', 'joystick', 'controle', 'musical', 'hub'],
+  'monitores': ['secador', 'impressora', 'pressao', 'oximetro', 'jesus', 'enfeite', 'baba', 'cardiaca', 'cpu', 'decorativo'],
+  'ssds': ['computador', 'cpu', 'pc', 'notebook'],
+  'caixas-de-som-bluetooth': ['lampada'],
+  'geladeiras': ['organizadora', 'organizador', 'caixa', 'protetor', 'eletronico', 'cesto'],
+  'ventiladores': ['limpador', 'espanador', 'cilios', 'jet', 'soprador'],
+  'colchoes': ['pet', 'cachorro', 'gato', 'massageador', 'colchonete'],
+  'whey-protein': ['pasta', 'amendoim', 'hipercalorico', 'alfajor', 'barra', 'kit'],
+  'mouses-gamer': ['kit', 'mobilador', 'teclado'],
+  'teclados-mecanicos': ['kit', 'mouse'],
+  'roteadores-wifi': ['cadeira', 'tenis', 'mochila'],
+  'power-banks': ['compressor', 'jump', 'partida'],
+  'tablets': ['lousa', 'escrever', 'desenhar'],
+  'cameras-de-seguranca': ['monitor'],
+  'panelas-eletricas': ['cera', 'depilacao', 'depilatoria'],
+  'secadores-de-cabelo': ['unha', 'esmalte', 'escova'],
+  'chinelos-e-sandalias': ['kit'],
+  'oculos-de-sol': ['guarda', 'capsula', 'anti-luz'],
+  'bolsas-femininas': ['mochila', 'mala'],
+};
+
 /** Quantas palavras do começo do título podem vir antes do nome do produto ("Kit 10 Pote", "Novo Smartwatch"...). */
 const PALAVRAS_ATE_O_PRODUTO = 6;
 
@@ -373,12 +398,15 @@ function posicaoDaPalavra(textoNormalizado: string, palavra: string): number | u
  */
 export function tipoDeGuia(titulo: string): TipoDeGuia | undefined {
   const t = normalizar(titulo);
+  // Depois de "para" vem o aparelho de quem compra ("Smart Tag para iPhone"), e não o produto.
+  const produto = t.split(/\s(?:para|pra|p\/|compativel|compativeis)\s/)[0]!;
   // Os tipos mais específicos vêm antes dos genéricos na lista; o primeiro que casar vence.
   return TIPOS_DE_GUIA.find(
     (tipo) =>
       tipo.incluir.every((grupo) => grupo.some((p) => contemPalavra(t, p))) &&
-      tipo.incluir[0]!.some((p) => (posicaoDaPalavra(t, p) ?? Number.POSITIVE_INFINITY) <= PALAVRAS_ATE_O_PRODUTO) &&
-      !tipo.excluir.some((p) => contemPalavra(t, p)),
+      tipo.incluir[0]!.some((p) => (posicaoDaPalavra(produto, p) ?? Number.POSITIVE_INFINITY) <= PALAVRAS_ATE_O_PRODUTO) &&
+      !tipo.excluir.some((p) => contemPalavra(t, p)) &&
+      !FORA_DO_GUIA[tipo.slug]?.some((p) => contemPalavra(t, p)),
   );
 }
 
@@ -539,7 +567,7 @@ export function escolherParaGuia(candidatos: Array<{ oferta: Oferta; vistoEm: nu
   // O mesmo modelo anunciado por vendedores diferentes aparece uma vez só (o de maior pontuação).
   const modelosVistos = new Set<string>();
   const unicosPorModelo = ordenados.filter((c) => {
-    const modelo = chaveDoModelo(c.oferta.titulo) || c.chave;
+    const modelo = chaveDoModelo(c.oferta.titulo) || normalizar(c.oferta.titulo).slice(0, 40);
     if (modelosVistos.has(modelo)) return false;
     modelosVistos.add(modelo);
     return true;

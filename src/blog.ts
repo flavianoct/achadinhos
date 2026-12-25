@@ -11,10 +11,11 @@ import { diaDe, horasDeHoje, type Banco, type PostSalvo } from './db.ts';
 import { lerAchadosDaAmazon, linkDoAchado, type AchadoDaAmazon } from './amazon.ts';
 import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
-import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
+import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, tipoDeGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
 import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
+import { compararMarcas, duvidasEntreMarcas, type ProdutoDaMarca } from './marcas.ts';
 import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, identidadeDoTitulo, vaiParaABusca, type PaginaDePreco } from './precos.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo, simboloNoQuadro } from './marca.ts';
@@ -94,6 +95,8 @@ interface DadosDoGuia {
   fim?: string;
   temIA: boolean;
   ano: string;
+  /** O melhor de cada marca, para a comparação lado a lado. */
+  marcas?: ProdutoDaMarca[];
 }
 
 interface Guia {
@@ -565,7 +568,7 @@ function paginaDoGuia(site: Site, guia: Guia): string {
   <h1>${esc(guia.titulo)}</h1>
   <p class="data"><a href="guias.html">Guias de compra</a> · <a href="sobre.html">Como escolhemos</a> · Atualizado em <time datetime="${new Date(guia.atualizadoEm).toISOString()}">${esc(atualizado)}</time> · ${d.itens.length} produtos comparados</p>
   <p class="intro">${esc(d.intro)}</p>
-  ${melhoresEscolhas(d.itens)}${baratosAgora(site, d.itens)}<h2 class="secao">Comparativo rápido</h2>
+  ${melhoresEscolhas(d.itens)}${marcaContraMarca(site, d.marcas ?? [])}${baratosAgora(site, d.itens)}<h2 class="secao">Comparativo rápido</h2>
   ${tabelaComparativa(d.itens)}
   <h2 class="secao">Os ${d.itens.length} melhores, em detalhe</h2>
   <ol class="lista">
@@ -579,6 +582,28 @@ ${faq.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).j
   </article>`;
   const rodapeExtra = `<p>Preços vistos pelo nosso robô nas datas indicadas em cada produto. Eles mudam a qualquer momento; vale o preço mostrado na loja.</p>${d.temIA ? '\n  <p>Alguns textos desta página são escritos por inteligência artificial a partir do nome e dos dados de cada produto. Confira os detalhes na página da loja antes de comprar.</p>' : ''}`;
   return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: `Melhores ${guia.tipo.nome} de ${d.ano} (Top ${d.itens.length})`, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
+}
+
+/** O melhor de cada marca lado a lado e a resposta curta para "X ou Y?". */
+function marcaContraMarca(site: Site, marcas: ProdutoDaMarca[]): string {
+  if (marcas.length < 2) return '';
+  // Três colunas só: no celular o preço precisa aparecer sem arrastar a tabela.
+  const linhas = marcas.map((m) => {
+    const o = m.oferta;
+    const pagina = site.precos.find((p) => idDe(p.oferta) === idDe(o))?.arquivo;
+    const dados = [m.tamanho, o.nota && o.nota > 0 ? `nota ${o.nota.toFixed(1).replace('.', ',')}` : '', o.vendas && o.vendas > 0 ? `${formatarVendas(o.vendas)} vendidos` : ''].filter(Boolean).join(' · ');
+    return `<tr><td><strong>${esc(m.marca)}</strong></td><td><a href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener">${esc(tituloDoProduto(o.titulo, 40))}</a>${dados ? `<br><small>${esc(dados)}</small>` : ''}${pagina ? `<br><small><a href="${pagina}">Histórico de preço</a></small>` : ''}</td><td><strong>${formatarPreco(o.preco)}</strong><br><small>em ${esc(dataBr(diaDe(new Date(m.vistoEm))).slice(0, 5))}</small></td></tr>`;
+  });
+  const duvidas = duvidasEntreMarcas(marcas);
+  return `<h2 class="secao">Marca contra marca</h2>
+  <p class="intro apoio">O melhor produto de cada marca, lado a lado, com o último preço que vimos.</p>
+  <div class="tabela marcas"><table>
+<thead><tr><th>Marca</th><th>Produto</th><th>Preço</th></tr></thead>
+<tbody>
+${linhas.join('\n')}
+</tbody></table></div>
+  ${duvidas.length ? `<section class="faq"><h2>Na dúvida entre duas marcas?</h2>\n${duvidas.map((d) => `  <h3>${esc(d.pergunta)}</h3>\n  <p>${esc(d.resposta)}</p>`).join('\n')}\n  </section>` : ''}
+  `;
 }
 
 /** O que está mais barato que o normal agora, pelo histórico do robô: o dado do guia que nenhum outro site tem. */
@@ -1289,6 +1314,7 @@ h2{line-height:1.25}
 .achado h2{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.01em}.achado-sub{margin:0 0 10px;color:var(--suave);font-weight:600}
 .achado-nota{margin:10px 0 0;color:var(--suave);font-size:.85rem}
 @media (max-width:640px){.achado{grid-template-columns:1fr}}
+.tabela.marcas table{min-width:0;width:100%}.tabela.marcas td,.tabela.marcas th{min-width:0;padding-left:10px;padding-right:10px}
 .tabela{overflow-x:auto;border:1px solid var(--borda);border-radius:var(--raio);background:var(--cartao);box-shadow:var(--sombra)}
 table{width:100%;min-width:760px;border-collapse:collapse;font-size:.9rem}
 th,td{padding:13px 14px;text-align:left;border-bottom:1px solid var(--borda);vertical-align:middle}
@@ -1687,8 +1713,12 @@ function paraGuia(salvo: { arquivo: string; tipo: string; titulo: string; dados:
   try {
     const tipo = TIPOS_DE_GUIA.find((t) => t.slug === salvo.tipo);
     const dados = JSON.parse(salvo.dados) as DadosDoGuia;
-    if (!tipo || !Array.isArray(dados.itens) || dados.itens.length === 0) return undefined;
-    return { arquivo: salvo.arquivo, tipo, titulo: salvo.titulo, atualizadoEm: salvo.atualizadoEm, dados };
+    if (!tipo || !Array.isArray(dados.itens)) return undefined;
+    // Guia salvo com as regras antigas: o que não é do tipo (capinha em celulares) sai; com menos de 3, o guia espera produtos novos.
+    const antes = dados.itens.length;
+    dados.itens = dados.itens.filter((o) => tipoDeGuia(o.titulo)?.slug === tipo.slug);
+    if (dados.itens.length === 0 || (dados.itens.length < antes && dados.itens.length < 3)) return undefined;
+    return { arquivo: salvo.arquivo, tipo, titulo: dados.itens.length < antes ? tituloDoGuia(tipo, dados.itens.length, dados.ano) : salvo.titulo, atualizadoEm: salvo.atualizadoEm, dados };
   } catch {
     return undefined;
   }
@@ -1760,7 +1790,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
 
   // 1b. Guias "Melhores X": um por tipo de produto que tem itens suficientes no acervo.
   const ano = anoDe(agora);
-  const guiaRascunhos: Array<{ tipo: TipoDeGuia; arquivo: string; titulo: string; itens: ProdutoDoGuia[] }> = [];
+  const guiaRascunhos: Array<{ tipo: TipoDeGuia; arquivo: string; titulo: string; itens: ProdutoDoGuia[]; marcas: ProdutoDaMarca[] }> = [];
   // A lista publicada é o ponto de partida: quem já está nela só sai se aparecer alguém claramente melhor.
   const guiasPublicados = new Map<string, string[]>();
   for (const salvo of banco.guiasSalvos()) {
@@ -1770,7 +1800,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   for (const { tipo: slug } of banco.tiposComProdutos(DIAS_DOS_VETERANOS_NO_GUIA, agora)) {
     const tipo = TIPOS_DE_GUIA.find((t) => t.slug === slug);
     if (!tipo) continue;
-    const itens = escolherParaGuia(banco.produtosDoGuia(slug, DIAS_DOS_VETERANOS_NO_GUIA, 120, agora), tipo, {
+    const acervo = banco.produtosDoGuia(slug, DIAS_DOS_VETERANOS_NO_GUIA, 400, agora);
+    const itens = escolherParaGuia(acervo.slice(0, 120), tipo, {
       anteriores: guiasPublicados.get(slug) ?? [],
       agora: agora.getTime(),
       diasDosDesafiantes: DIAS_DE_VALIDADE_NO_GUIA,
@@ -1778,7 +1809,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     if (itens.length === 0) continue;
     // Sem nenhum preço recente, o guia publicado fica como está (não vale dizer "atualizado agora").
     if (!itens.some((i) => agora.getTime() - i.vistoEm <= DIAS_DE_VALIDADE_NO_GUIA * 86_400_000)) continue;
-    guiaRascunhos.push({ tipo, arquivo: `melhores-${slug}.html`, titulo: tituloDoGuia(tipo, itens.length, ano), itens });
+    guiaRascunhos.push({ tipo, arquivo: `melhores-${slug}.html`, titulo: tituloDoGuia(tipo, itens.length, ano), itens, marcas: compararMarcas(acervo, slug) });
   }
 
   // 2. A IA escreve o que ainda não foi escrito. Qualquer falha só desliga a IA nesta rodada.
@@ -1820,7 +1851,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
       itens.push({ ...o, texto, grafico: banco.historicoDiario(o.loja, o.idProduto, DIAS_DO_GRAFICO, agora) });
     }
     const fim = await escrever(`guia:${g.tipo.slug}:${g.itens.length}:fim`, DIAS_DO_TEXTO_DE_GUIA, () => promptDoFimGuia(g.titulo, g.itens));
-    const dados: DadosDoGuia = { itens, intro: introDeIA ?? introPadraoDoGuia(g.tipo, g.itens), fim, temIA: Boolean(introDeIA || fim || itens.some((i) => i.texto)), ano };
+    const dados: DadosDoGuia = { itens, intro: introDeIA ?? introPadraoDoGuia(g.tipo, g.itens), fim, temIA: Boolean(introDeIA || fim || itens.some((i) => i.texto)), ano, marcas: g.marcas };
     banco.salvarGuia({ arquivo: g.arquivo, tipo: g.tipo.slug, titulo: g.titulo, dados: JSON.stringify(dados), atualizadoEm: agora.getTime() });
   }
 
