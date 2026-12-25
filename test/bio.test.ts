@@ -43,7 +43,7 @@ test('bio: mostra todas as ofertas em páginas de 12, com busca sem acento sobre
   const h = paginaDaBio(muitas, config, new Date());
   assert.equal(h.split('<li class="oferta').length - 1, 70, 'todas as ofertas entram na página');
   assert.equal(h.split('class="oferta extra"').length - 1, 58, 'sem JavaScript, só a 1ª página aparece');
-  assert.match(h, /Todas as ofertas das últimas 24 horas <span class="total">\(70\)/);
+  assert.match(h, /Todas as ofertas de hoje <span class="total">\(70\)/);
   assert.match(h, /id="paginas"/);
   assert.match(h, /id="q" type="search"/);
   assert.match(h, /data-b="[^"]*tenis corrida masculino[^"]*"/, 'texto de busca sem acento');

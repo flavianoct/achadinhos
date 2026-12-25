@@ -1,4 +1,5 @@
-import { NICHOS } from './categoria.ts';
+import { categoriaAtual, NICHOS } from './categoria.ts';
+import { mesmoTipoDeProduto, semRepetidos } from './parecidos.ts';
 import { scriptDoContador } from './contador.ts';
 import { chaveDoIndexNow, llmsTxt } from './seo.ts';
 import { execFile } from 'node:child_process';
@@ -6,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Config } from './config.ts';
-import { diaDe, type Banco, type PostSalvo } from './db.ts';
+import { diaDe, horasDeHoje, type Banco, type PostSalvo } from './db.ts';
 import { lerAchadosDaAmazon, linkDoAchado, type AchadoDaAmazon } from './amazon.ts';
 import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
@@ -21,8 +22,8 @@ import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo, simboloNoQuadro } f
 type Fetch = typeof fetch;
 type Esperar = (ms: number) => Promise<void>;
 
-/** Produto visto há mais tempo que isso não entra no post de hoje (o preço pode ter mudado). */
-const HORAS_DE_VALIDADE = 36;
+/** Quantos produtos do dia são lidos do banco para montar os posts de hoje (depois saem os repetidos). */
+const MAXIMO_DO_DIA = 5000;
 const DIAS_DO_GRAFICO = 30;
 /** Post do dia mais velho que isso sai da busca do Google (o preço venceu); continua no ar para quem tem o link. */
 export const DIAS_DO_POST_NA_BUSCA = 7;
@@ -317,7 +318,7 @@ function moldura(site: Site, p: { arquivo: string; titulo: string; tituloSeo?: s
   const b = site.config.blog;
   const endereco = (arquivo: string) => (b.url ? `${b.url}/${arquivo === 'index.html' ? '' : arquivo}` : '');
   const canonica = endereco(p.arquivo);
-  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...(site.precos.length ? [['precos.html', 'Preços'] as [string, string]] : []), ...(opcoesDeGrupo(site.config).length ? [['grupos.html', 'Grupos'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : []), ['arquivo.html', 'Arquivo']];
+  const itensDoMenu: Array<[string, string]> = [['index.html', 'Início'], ...(site.guias.length ? [['guias.html', 'Guias'] as [string, string]] : []), ...(site.precos.length ? [['precos.html', 'Preços'] as [string, string]] : []), ...(opcoesDeGrupo(site.config).length ? [['grupos.html', 'Grupos'] as [string, string]] : []), ...site.temas.map((t): [string, string] => [`categoria-${t}.html`, nomeDoTema(t)]), ...(site.amazon.length ? [['amazon.html', 'Amazon'] as [string, string]] : [])];
   const nav = itensDoMenu.map(([arquivo, rotulo]) => `<a href="${arquivo}"${arquivo === p.arquivo ? ' aria-current="page"' : ''}>${esc(rotulo)}</a>`).join('');
   // O título da aba e dos resultados de busca fica em até 62 caracteres (o Google corta perto de 60): o nome do site só vai se couber.
   const tituloBase = p.tituloSeo ?? p.titulo;
@@ -390,7 +391,7 @@ ${migalhas}${p.corpo}
     </div>
     <div>
       <p class="rodape-titulo">Navegue</p>
-      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.precos.length ? ' <a href="precos.html">Histórico de preços</a>' : ''}${opcoesDeGrupo(site.config).length ? ' <a href="grupos.html">Grupos de ofertas</a>' : ''}${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''} <a href="arquivo.html">Arquivo</a>${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
+      <p class="rodape-links"><a href="index.html">Início</a> <a href="guias.html">Guias de compra</a>${site.precos.length ? ' <a href="precos.html">Histórico de preços</a>' : ''}${opcoesDeGrupo(site.config).length ? ' <a href="grupos.html">Grupos de ofertas</a>' : ''}${site.amazon.length ? ' <a href="amazon.html">Achadinhos da Amazon</a>' : ''}${b.url ? ' <a href="feed.xml">RSS</a>' : ''}</p>
     </div>
     <div>
       <p class="rodape-titulo">Transparência</p>
@@ -407,6 +408,11 @@ ${barraDoCelular(site, p.arquivo)}
 ${p.corpo.includes('data-filtro=') ? `<script>${SCRIPT_DO_FILTRO}</script>\n` : ''}${scriptDoContador(b.contador, b.url)}</body>
 </html>
 `;
+}
+
+/** O gráfico fica só em Preços: nas outras páginas o cartão leva até ele. */
+function historicoDe(site: Site, o: OfertaAvaliada): string | undefined {
+  return site.precos.find((p) => idDe(p.oferta) === idDe(o))?.arquivo;
 }
 
 function cartaoDoProduto(o: ItemDoPost, posicao: number, paginaDePreco?: string): string {
@@ -438,7 +444,6 @@ function cartaoDoProduto(o: ItemDoPost, posicao: number, paginaDePreco?: string)
     ${selos.length ? `<p class="selos">${selos.join(' ')}</p>` : ''}
     <p class="social">${esc(social.join(' · '))}${o.vistoEm ? ` · preço visto em ${esc(dataBr(diaDe(new Date(o.vistoEm))))}` : ''}</p>
     ${o.texto ? `<p class="analise">${esc(o.texto)}</p>` : ''}
-    ${graficoDePreco(o.grafico ?? [])}
     ${paginaDePreco ? `<p class="social"><a href="${paginaDePreco}">Ver o histórico de preço deste produto</a></p>` : ''}
     <a class="botao" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener">Ver oferta ${o.loja === 'mercadolivre' ? 'no' : 'na'} ${esc(loja)}</a>
   </div>
@@ -468,7 +473,7 @@ function paginaDoPost(site: Site, post: Post): string {
   ${aviso}
   <p class="intro">${esc(d.intro)}</p>
   <ol class="lista">
-${d.itens.map((o, i) => cartaoDoProduto(o, i + 1)).join('\n')}
+${d.itens.map((o, i) => cartaoDoProduto(o, i + 1, historicoDe(site, o))).join('\n')}
   </ol>
   ${d.fim ? `<section class="fim"><h2>Como escolher</h2><p>${esc(d.fim)}</p></section>` : ''}
   </article>`;
@@ -564,7 +569,7 @@ function paginaDoGuia(site: Site, guia: Guia): string {
   ${tabelaComparativa(d.itens)}
   <h2 class="secao">Os ${d.itens.length} melhores, em detalhe</h2>
   <ol class="lista">
-${d.itens.map((o, i) => cartaoDoProduto(o, i + 1, site.precos.find((p) => idDe(p.oferta) === idDe(o))?.arquivo)).join('\n')}
+${d.itens.map((o, i) => cartaoDoProduto(o, i + 1, historicoDe(site, o))).join('\n')}
   </ol>
   <section class="fim"><h2>O que observar antes de comprar</h2><ul>${guia.tipo.criterios.map((c, i) => `<li><strong>${esc(c)}</strong>${explicacaoDoCriterio(guia.tipo.slug, i) ? `: ${esc(explicacaoDoCriterio(guia.tipo.slug, i)!)}` : ''}</li>`).join('')}</ul>${d.fim ? `<p>${esc(d.fim)}</p>` : ''}</section>
   <section class="faq"><h2>Perguntas frequentes</h2>
@@ -677,6 +682,14 @@ const SCRIPT_DOS_PRECOS = `(function(){
   caixa.hidden=false;mostrar();
 })();`;
 
+/** A lista de Preços sem o mesmo produto duas vezes: entre anúncios do mesmo tipo fica o de melhor nota e vendas. */
+function precosSemRepetir(precos: PaginaDePreco[]): PaginaDePreco[] {
+  const linhas = precos.map((p) => ({ ...p.oferta, categoria: p.tipo.slug, pontos: 0, pagina: p }));
+  const tipos = [...new Set(linhas.map((l) => l.categoria))];
+  const ficam = new Set(tipos.flatMap((t) => semRepetidos(linhas.filter((l) => l.categoria === t))).map((l) => l.pagina));
+  return precos.filter((p) => ficam.has(p));
+}
+
 function paginaDosPrecos(site: Site): string {
   // "Abaixo do normal" só vale para preço visto nos últimos dias; o resto mostra a data e vai para o fim.
   const recente = (p: PaginaDePreco) => p.vistoEm >= diaMenos(site.agora, 2);
@@ -703,7 +716,7 @@ function paginaDosPrecos(site: Site): string {
 </li>`;
   };
   // Primeiro o que está mais abaixo do preço normal; produto que o robô não vê há semanas não entra na lista.
-  const lista = site.precos.filter((p) => vaiParaABusca(p, site.hoje)).sort((x, y) => Number(recente(y)) - Number(recente(x)) || x.analise!.variacao - y.analise!.variacao);
+  const lista = precosSemRepetir(site.precos.filter((p) => vaiParaABusca(p, site.hoje))).sort((x, y) => Number(recente(y)) - Number(recente(x)) || x.analise!.variacao - y.analise!.variacao);
   const categorias = [...new Set(lista.map((p) => p.tipo.categoria))].map((c) => ({ c, nome: NOME_DA_CATEGORIA[c] ?? c, itens: lista.filter((p) => p.tipo.categoria === c) })).sort((x, y) => y.itens.length - x.itens.length);
   const corpo = `  <h1>Histórico de preços: está barato agora?</h1>
   <p class="intro">Nosso robô anota o preço de ${lista.length} produtos. Antes de comprar, veja se o valor de hoje está abaixo do normal ou se vale esperar.</p>
@@ -746,25 +759,8 @@ function paginaDosGuias(site: Site): string {
   return moldura(site, { arquivo: 'guias.html', titulo: 'Guias de compra: os melhores produtos comparados', tituloSeo: 'Guias de compra: melhores produtos comparados', descricao: `${site.guias.length} guias de compra do ${b.nome}: os melhores produtos de cada tipo comparados por nota, vendas e preço, com o que olhar antes de comprar.`, corpo, trilha: [['Guias']], largo: true });
 }
 
-function resumoDoPost(post: Post, site: Site): string {
-  const imagem = urlSegura(post.dados.itens[0]?.imagem);
-  const hoje = post.dia === site.hoje;
-  return `<li class="resumo">
-  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(tituloDoProduto(post.dados.itens[0]!.titulo, 80))}" width="88" height="88" loading="lazy" referrerpolicy="no-referrer">` : ''}
-  <div>
-    <h3><a href="${post.arquivo}">${esc(post.titulo)}</a></h3>
-    <p class="data">${hoje ? 'Hoje' : dataBr(post.dia)} · ${esc(nomeDoTema(post.tema))} · ${post.dados.itens.length} produtos</p>
-    <p>${esc(primeiraFrase(post.dados.intro, 170))}</p>
-  </div>
-</li>`;
-}
-
-function listaDePosts(posts: Post[], site: Site): string {
-  return `<ul class="posts">\n${posts.map((p) => resumoDoPost(p, site)).join('\n')}\n</ul>`;
-}
-
 function secaoDeGuiasDaHome(site: Site): string {
-  const guiasDaHome = site.guias.slice(0, 8);
+  const guiasDaHome = site.guias.filter((g, i) => site.guias.findIndex((x) => x.tipo.categoria === g.tipo.categoria) === i).slice(0, GUIAS_NA_HOME);
   if (guiasDaHome.length === 0) return '';
   return `<h2 class="secao">Guias de compra</h2>\n  <p class="apoio-da-secao">Na dúvida entre dois produtos? Aqui eles já estão comparados.</p>\n  <ul class="posts trilho">\n${guiasDaHome.map(cartaoDeGuia).join('\n')}\n  </ul>\n  <p><a href="guias.html">Ver todos os guias</a></p>\n  `;
 }
@@ -779,16 +775,43 @@ function cartaoDeGrupo(o: OpcaoDeGrupo): string {
   </li>`;
 }
 
-/** A vitrine da página inicial: produtos vistos nos últimos dias que estão abaixo do preço normal, com botões que trocam o assunto na hora. */
-function vitrineDaHome(site: Site): string {
-  const baratos = site.precos
-    .filter((p) => p.vistoEm >= diaMenos(site.agora, 2) && vaiParaABusca(p, site.hoje) && respostaDoPreco(p, site.hoje)?.tom === 'bom')
+/** Quantos produtos cabem em cada parte da página inicial. Ela é simples de propósito: o resto fica a um toque. */
+const OFERTAS_NA_HOME = 12;
+const BARATOS_NA_HOME = 4;
+const GUIAS_NA_HOME = 4;
+
+/** As ofertas de hoje da página inicial: uma de cada assunto por vez, sem o mesmo tipo de produto duas vezes. */
+function ofertasDaHome(site: Site): OfertaAvaliada[] {
+  const temas = site.posts.filter((p) => p.dia === site.hoje && p.tema !== TEMA_GERAL).sort((x, y) => Number(x.tema === 'geral') - Number(y.tema === 'geral'));
+  const fonte = temas.length ? temas : site.posts.filter((p) => p.dia === site.hoje);
+  const filas = fonte.map((p) => p.dados.itens);
+  const maior = Math.max(0, ...filas.map((f) => f.length));
+  const intercaladas = Array.from({ length: maior }, (_, i) => filas.map((f) => f[i])).flat().filter((o): o is ItemDoPost => Boolean(o));
+  return semRepetidos(intercaladas).slice(0, OFERTAS_NA_HOME);
+}
+
+function cartaoDaHome(o: OfertaAvaliada): string {
+  const imagem = urlSegura(o.imagem);
+  const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
+  const nome = tituloDoProduto(o.titulo, 60);
+  return `<li class="resumo" data-c="${esc(o.categoria)}">
+  ${imagem ? `<img src="${esc(imagem)}" alt="${esc(nome)}" width="150" height="150" loading="lazy" referrerpolicy="no-referrer">` : ''}
+  <div>
+    <h3>${esc(nome)}</h3>
+    <p class="preco-atual">${formatarPreco(o.preco)}</p>
+    <a class="botao" href="${esc(o.link)}" target="_blank" rel="sponsored nofollow noopener" aria-label="${esc(`Ver na loja ${loja}: ${nome}`)}">Ver ${o.loja === 'mercadolivre' ? 'no' : 'na'} ${esc(loja)}</a>
+  </div>
+</li>`;
+}
+
+/** Poucos produtos abaixo do preço normal, um por assunto, sem repetir o que já está nas ofertas de hoje. */
+function baratosDaHome(site: Site, jaMostradas: OfertaAvaliada[]): string {
+  const baratos = precosSemRepetir(site.precos.filter((p) => p.vistoEm >= diaMenos(site.agora, 2) && vaiParaABusca(p, site.hoje) && respostaDoPreco(p, site.hoje)?.tom === 'bom'))
+    .filter((p) => !jaMostradas.some((o) => idDe(o) === idDe(p.oferta) || mesmoTipoDeProduto(o.titulo, p.oferta.titulo, o.categoria)))
     .sort((x, y) => x.analise!.variacao - y.analise!.variacao);
-  if (baratos.length < 4) return '';
-  const categorias = [...new Set(baratos.map((p) => p.tipo.categoria))];
-  // Um de cada assunto por vez: a primeira tela mostra variedade, e não oito fones.
-  const filas = categorias.map((c) => baratos.filter((p) => p.tipo.categoria === c).slice(0, 8));
-  const lista = Array.from({ length: 8 }, (_, i) => filas.map((f) => f[i])).flat().filter((p): p is PaginaDePreco => Boolean(p));
+  if (baratos.length < BARATOS_NA_HOME) return '';
+  const umPorAssunto = baratos.filter((p, i) => baratos.findIndex((q) => q.tipo.categoria === p.tipo.categoria) === i);
+  const lista = [...umPorAssunto, ...baratos.filter((p) => !umPorAssunto.includes(p))].slice(0, BARATOS_NA_HOME);
   const item = (p: PaginaDePreco) => {
     const imagem = urlSegura(p.oferta.imagem);
     return `<li class="resumo" data-c="${esc(p.tipo.categoria)}" data-t="${esc(p.nome)}">
@@ -802,9 +825,8 @@ function vitrineDaHome(site: Site): string {
 </li>`;
   };
   return `<h2 class="secao">Mais barato que o normal</h2>
-  <p class="apoio-da-secao">Nosso robô compara com os preços que ele mesmo anotou. Toque num assunto para trocar.</p>
-  <div class="chips" data-filtro="vitrine" data-max="8" hidden><button type="button" data-c="">✨ Um pouco de tudo</button>${categorias.map((c) => `<button type="button" data-c="${esc(c)}">${esc(NICHOS[c]?.emoji ?? '🛒')} ${esc(NOME_DA_CATEGORIA[c] ?? c)}</button>`).join('')}</div>
-  <ul class="posts vitrine" id="vitrine">${lista.map(item).join('\n')}</ul>
+  <p class="apoio-da-secao">Comparado com os preços que o nosso robô anotou.</p>
+  <ul class="posts vitrine">${lista.map(item).join('\n')}</ul>
   <p><a href="precos.html">Ver o histórico de todos os produtos</a></p>
   `;
 }
@@ -858,7 +880,7 @@ function paginaDosGrupos(site: Site): string {
     <p class="data" id="info-grupos" role="status"></p>
   </div>
   <ul class="grupos-lista" id="lista-grupos">${opcoes.map(cartaoDeGrupo).join('\n')}</ul>
-  <aside class="saiu-hoje"><div><strong>Perdeu alguma oferta hoje?</strong><span>Veja tudo o que saiu nas últimas 24 horas, com busca.</span></div><a class="botao" href="bio.html">Ver as ofertas de hoje</a></aside>
+  <aside class="saiu-hoje"><div><strong>Perdeu alguma oferta hoje?</strong><span>Veja tudo o que já saiu hoje, com busca.</span></div><a class="botao" href="bio.html">Ver as ofertas de hoje</a></aside>
   <h2 class="secao">Grupo ou canal?</h2>
   <p><strong>Grupo do WhatsApp:</strong> as ofertas chegam como uma conversa. Os outros participantes podem ver o seu número.</p>
   <p><strong>Canal do WhatsApp ou do Telegram:</strong> você só acompanha as ofertas, e os outros seguidores não veem o seu número.</p>
@@ -886,26 +908,27 @@ function heroDaHome(site: Site, titulo: string, texto: string): string {
       <p class="vivo"><span class="ponto" aria-hidden="true"></span>Preços atualizados a cada 30 minutos</p>
     </div>
   </section>
-  <p class="confianca">Ranking feito com dados reais de nota e vendas. <a href="sobre.html">Veja como escolhemos</a>.</p>${atalhos}
-  ${secaoDeGruposDaHome(site)}`;
+  <p class="confianca">Ranking feito com dados reais de nota e vendas. <a href="sobre.html">Veja como escolhemos</a>.</p>${atalhos}`;
 }
+
+/** Começo do dia, antes de o robô achar ofertas suficientes: nada de mostrar as de ontem no lugar. */
+const SEM_OFERTA_HOJE = '<p class="intro">As ofertas de hoje estão chegando. O robô procura a cada meia hora: volte daqui a pouco.</p>';
 
 function paginaInicial(site: Site): string {
   const b = site.config.blog;
   if (site.posts.length === 0) {
     const guias = secaoDeGuiasDaHome(site);
     const intro = guias ? 'Comparativos dos melhores produtos de cada tipo, com nota, vendas e preço. As ofertas do dia chegam em breve.' : 'Os primeiros posts chegam em breve. O robô publica aqui as melhores ofertas de cada dia.';
-    return moldura(site, { arquivo: 'index.html', titulo: 'guias de compra e ofertas do dia', descricao: `${b.nome}: guias de compra com os melhores produtos comparados por nota e vendas, e as ofertas do dia com histórico de preço.`, corpo: `  ${heroDaHome(site, b.nome, intro)}\n  ${guias}`, largo: true });
+    return moldura(site, { arquivo: 'index.html', titulo: 'guias de compra e ofertas do dia', descricao: `${b.nome}: guias de compra com os melhores produtos comparados por nota e vendas, e as ofertas do dia com histórico de preço.`, corpo: `  ${heroDaHome(site, b.nome, intro)}\n  ${secaoDeGruposDaHome(site)}\n  ${guias}`, largo: true });
   }
-  const diaMaisNovo = site.posts[0].dia;
-  const recentes = site.posts.filter((p) => p.dia === diaMaisNovo);
-  const anteriores = site.posts.filter((p) => p.dia !== diaMaisNovo).slice(0, 24);
-  const titulo = diaMaisNovo === site.hoje ? 'Ofertas de hoje' : `Ofertas de ${dataBr(diaMaisNovo)}`;
-  const secaoDeGuias = `${vitrineDaHome(site)}${secaoDeGuiasDaHome(site)}`;
+  const recentes = site.posts.filter((p) => p.dia === site.hoje);
+  const ofertas = ofertasDaHome(site);
+  // Cada assunto e cada produto aparece uma vez só: busca, assuntos, ofertas de hoje, quedas de preço, grupo e guias.
   const corpo = `  ${heroDaHome(site, 'Guias de compra e ofertas do dia', 'Veja se o preço está bom de verdade antes de comprar.')}
-  ${secaoDeGuias}<h2 class="secao">${esc(titulo)}</h2>
-  ${listaDePosts(recentes, site)}
-  ${anteriores.length ? `<h2 class="secao">Dias anteriores</h2>\n  ${listaDePosts(anteriores, site).replace('class="posts"', 'class="posts trilho"')}\n  <p><a href="arquivo.html">Ver todos os posts</a></p>` : ''}`;
+  <h2 class="secao">Ofertas de hoje</h2>
+  ${ofertas.length ? `<ul class="posts vitrine">\n${ofertas.map(cartaoDaHome).join('\n')}\n</ul>\n  <p><a href="${b.url ? 'bio.html' : `categoria-${TEMA_GERAL}.html`}">Ver todas as ofertas de hoje</a></p>` : SEM_OFERTA_HOJE}
+  ${baratosDaHome(site, ofertas)}${secaoDeGruposDaHome(site)}
+  ${secaoDeGuiasDaHome(site)}`;
   return moldura(site, { arquivo: 'index.html', titulo: 'guias de compra e ofertas do dia', descricao: `${b.nome}: guias de compra com os melhores produtos comparados por nota e vendas, e as ofertas do dia com histórico de preço.`, corpo, imagem: urlSegura(recentes[0]?.dados.itens[0]?.imagem), largo: true });
 }
 
@@ -1084,7 +1107,7 @@ function pagina404(site: Site): string {
 
 function paginaDoTema(site: Site, tema: string): string {
   const b = site.config.blog;
-  const posts = site.posts.filter((p) => p.tema === tema);
+  const doDia = site.posts.find((p) => p.tema === tema && p.dia === site.hoje);
   const nome = nomeDoTema(tema);
   const guias = tema === TEMA_GERAL ? [] : site.guias.filter((g) => g.tipo.categoria === tema);
   const tiposDosGuias = guias.slice(0, 3).map((g) => g.tipo.nome);
@@ -1093,29 +1116,22 @@ function paginaDoTema(site: Site, tema: string): string {
       ? `Todos os dias o ${esc(b.nome)} reúne as melhores ofertas de todas as categorias que o robô encontra nas lojas parceiras. Cada produto mostra o preço, a nota de quem comprou, o volume de vendas e, quando já temos dados suficientes, o histórico de preço, para você saber se o desconto é de verdade.`
       : `Aqui estão as melhores ofertas de ${esc(nome)} que o ${esc(b.nome)} encontra todos os dias nas lojas parceiras. Cada produto mostra o preço, a nota de quem comprou, o volume de vendas e, quando já temos dados suficientes, o histórico de preço, para você saber se o desconto é de verdade.`,
     guias.length
-      ? 'Prefere comparar com calma? Os guias de compra abaixo reúnem os produtos mais bem avaliados de cada tipo e explicam o que olhar antes de decidir.'
+      ? 'Prefere comparar com calma? Os guias de compra desta página reúnem os produtos mais bem avaliados de cada tipo e explicam o que olhar antes de decidir.'
       : 'Prefere comparar com calma? Veja os guias de compra, que reúnem os produtos mais bem avaliados de cada tipo e explicam o que olhar antes de decidir.',
     'Os preços mudam o tempo todo: confira sempre o valor na loja antes de comprar. Para entender como montamos cada lista, leia <a href="sobre.html">Como escolhemos os produtos</a>.',
   ];
+  // As ofertas de hoje logo no começo; grupo, guias e explicação vêm depois.
   const corpo = `  <h1>${esc(nome)}: ofertas do dia${guias.length ? ' e guias de compra' : ''}</h1>
   ${menuDeAssuntos(site, tema)}
-  ${paragrafos.map((p, i) => `<p class="intro${i === 0 ? '' : ' apoio'}">${p}</p>`).join('\n  ')}
+  <h2 class="secao">${tema === TEMA_GERAL ? 'Ofertas de hoje' : `Ofertas de ${esc(nome)} de hoje`}</h2>
+  ${doDia ? `<p class="data">Atualizado em ${esc(dataEHora(doDia.atualizadoEm))} · <a href="${doDia.arquivo}">${esc(doDia.titulo)}</a></p>\n  <ol class="lista">\n${doDia.dados.itens.map((o, i) => cartaoDoProduto(o, i + 1, historicoDe(site, o))).join('\n')}\n  </ol>` : SEM_OFERTA_HOJE}
   ${opcoesDeGrupo(site.config).filter((o) => o.nicho === tema).map((o) => `<ul class="grupos-lista um">${cartaoDeGrupo({ ...o, nome: `Receba ofertas de ${o.nome}` })}</ul>`).join('')}
-  ${guias.length ? `<h2 class="secao">Guias de compra de ${esc(nome)}</h2>\n  <ul class="posts">\n${guias.map(cartaoDeGuia).join('\n')}\n  </ul>\n  ` : ''}<h2 class="secao">Ofertas de ${esc(nome)}, dia a dia</h2>
-  ${listaDePosts(posts, site)}`;
+  ${guias.length ? `<h2 class="secao">Guias de compra de ${esc(nome)}</h2>\n  <ul class="posts">\n${guias.map(cartaoDeGuia).join('\n')}\n  </ul>\n  ` : ''}
+  ${paragrafos.map((p) => `<p class="intro apoio">${p}</p>`).join('\n  ')}`;
   const descricao = guias.length
     ? `Ofertas de ${nome} do dia e guias de compra de ${tiposDosGuias.join(', ')}: nota, vendas e histórico de preço, atualizados a cada 30 minutos.`
     : `Ofertas de ${nome} do dia, com nota de quem comprou, volume de vendas e histórico de preço. Atualizado todos os dias.`;
-  return moldura(site, { arquivo: `categoria-${tema}.html`, titulo: `${nome}: ofertas por dia`, tituloSeo: guias.length ? `${nome}: ofertas do dia e guias de compra` : `${nome}: ofertas do dia`, descricao, corpo, trilha: [[nome]], largo: true });
-}
-
-function paginaDoArquivo(site: Site): string {
-  const dias = [...new Set(site.posts.map((p) => p.dia))];
-  const blocos = dias.map((dia) => `<h2 class="secao">${dia === site.hoje ? 'Hoje' : dataBr(dia)}</h2>\n  ${listaDePosts(site.posts.filter((p) => p.dia === dia), site)}`);
-  const corpo = `  <h1>Arquivo</h1>
-  <p class="intro">Todos os posts que estão no ar, por dia. Posts antigos mostram os preços do dia em que foram escritos.</p>
-  ${blocos.join('\n  ') || '<p>Ainda não há posts.</p>'}`;
-  return moldura(site, { arquivo: 'arquivo.html', titulo: 'Arquivo de posts', descricao: `Arquivo de ofertas do ${site.config.blog.nome}: todos os posts por dia, com os preços do dia em que foram escritos e o histórico de preço.`, corpo, trilha: [['Arquivo']], largo: true });
+  return moldura(site, { arquivo: `categoria-${tema}.html`, titulo: `${nome}: ofertas de hoje`, tituloSeo: guias.length ? `${nome}: ofertas do dia e guias de compra` : `${nome}: ofertas do dia`, descricao, corpo, trilha: [[nome]], largo: true });
 }
 
 const ESTILO = `:root{color-scheme:dark;--fundo:#0E0E10;--cartao:#17171B;--texto:#fff;--suave:#A9A9B3;--borda:#2A2A31;--borda-forte:#3A3A42;--cor:#FFD60A;--cor-forte:#FFD60A;--cor-texto:#0E0E10;--cor-suave:#2A2208;--ok:#4cd694;--ok-fundo:#10281e;--aviso-fundo:#3a2c0c;--aviso:#f2c261;--estrela:#FFD60A;--sombra:none;--sombra-forte:0 12px 32px rgba(0,0,0,.45);--raio:16px}
@@ -1720,13 +1736,20 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
 
   // 1. Quais posts o dia de hoje tem.
   const rascunhos: Array<{ arquivo: string; tema: string; titulo: string; itens: OfertaAvaliada[] }> = [];
-  const gerais = banco.melhoresProdutos({ horas: HORAS_DE_VALIDADE, limite: 40 }, agora).filter(valido);
+  // Só o que foi visto HOJE, com o nicho das regras atuais (o banco guarda a decisão do dia em que o produto entrou) e sem anúncio repetido.
+  const deHoje = banco
+    .melhoresProdutos({ horas: horasDeHoje(agora), limite: MAXIMO_DO_DIA }, agora)
+    .filter(valido)
+    .map((o) => ({ ...o, categoria: categoriaAtual(o.titulo, o.categoria) }));
+  const gerais = semRepetidos(deHoje.slice(0, 120));
   const nGeral = tamanhoDoTop(gerais.length);
   if (nGeral > 0) {
     rascunhos.push({ arquivo: `post-${hoje}-ofertas-do-dia.html`, tema: TEMA_GERAL, titulo: `Top ${nGeral} ofertas do dia ${dataBr(hoje)}`, itens: gerais.slice(0, nGeral) });
-    for (const { categoria } of banco.categoriasRecentes(HORAS_DE_VALIDADE, agora)) {
+    const porCategoria = new Map<string, OfertaAvaliada[]>();
+    for (const o of deHoje) porCategoria.set(o.categoria, [...(porCategoria.get(o.categoria) ?? []), o]);
+    for (const [categoria, lista] of [...porCategoria].sort((x, y) => y[1].length - x[1].length || x[0].localeCompare(y[0]))) {
       if (!/^[a-z0-9-]+$/.test(categoria)) continue;
-      const itens = banco.melhoresProdutos({ horas: HORAS_DE_VALIDADE, limite: 20, categoria }, agora).filter(valido);
+      const itens = semRepetidos(lista.slice(0, 120));
       const n = tamanhoDoTop(itens.length);
       if (n === 0) continue;
       rascunhos.push({ arquivo: `post-${hoje}-${categoria}.html`, tema: categoria, titulo: `Top ${n} ofertas de ${nomeDoTema(categoria)} em ${dataBr(hoje)}`, itens: itens.slice(0, n) });
@@ -1854,7 +1877,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   }
   for (const tema of temas) gravar(`categoria-${tema}.html`, paginaDoTema(site, tema));
   if (amazon.length) gravar('amazon.html', paginaDaAmazon(site));
-  gravar('arquivo.html', paginaDoArquivo(site));
+  // O arquivo por dia saiu do site (as ofertas do dia são só as de hoje); quem tiver o endereço antigo chega ao início.
+  gravar('arquivo.html', '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ofertas de hoje</title><meta name="robots" content="noindex"><link rel="canonical" href="index.html"><meta http-equiv="refresh" content="0;url=index.html"></head><body><p><a href="index.html">Ver as ofertas de hoje</a></p></body></html>');
   gravar('sobre.html', paginaSobre(site));
   gravar('privacidade.html', paginaPrivacidade(site));
   gravar('index.html', paginaInicial(site));
@@ -1863,7 +1887,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   // "Oferta nº X": toda oferta que aparece no blog tem número, preso ao link exato dela (o mesmo do post e do direct).
   // Os produtos da página Preços também: sem isso, quem não passou por post nem guia aparecia sem "Oferta nº".
   if (config.instagram.codigoNaBio) for (const o of [...[...posts, ...guias].flatMap((p) => p.dados.itens), ...precos.map((p) => p.oferta)].reverse()) if (o.link) banco.numeroDaOferta({ titulo: o.titulo, link: o.link, imagem: o.imagem, loja: o.loja }, agora);
-  writeFileSync(join(b.pasta, 'busca.json'), JSON.stringify(indiceDeBusca(posts, guias)), 'utf8');
+  writeFileSync(join(b.pasta, 'busca.json'), JSON.stringify(indiceDeBusca(posts.filter((p) => p.dia === hoje), guias)), 'utf8');
 
   // Remove páginas que não existem mais (posts vencidos, categorias vazias, formato antigo), para não ficar oferta velha no ar.
   for (const arquivo of readdirSync(b.pasta)) {
@@ -1876,7 +1900,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     const endereco = (arquivo: string) => `${b.url}/${arquivo === 'index.html' ? '' : arquivo}`;
     // No mapa só vai o que interessa a quem pesquisa: sem a busca interna, os posts vencidos e as páginas de preço paradas.
     const alteracao = new Map<string, number>([...posts, ...guias, ...precos].map((p) => [p.arquivo, p.atualizadoEm]));
-    const fora = new Set(['404.html', 'busca.html', 'grupo.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
+    const fora = new Set(['404.html', 'busca.html', 'grupo.html', 'arquivo.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
     const noMapa = resultado.paginas.filter((a) => !fora.has(a));
     // Data só onde ela é verdadeira: dizer "mudou agora" em tudo, toda hora, faz o Google ignorar a data do site inteiro.
     const urls = noMapa.map((a) => `  <url><loc>${esc(endereco(a))}</loc>${alteracao.has(a) ? `<lastmod>${new Date(alteracao.get(a)!).toISOString()}</lastmod>` : ''}</url>`);
@@ -1889,7 +1913,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
       llmsTxt(
         config,
         guias.map((g) => ({ titulo: g.titulo, url: endereco(g.arquivo), nota: `${g.dados.itens.length} produtos comparados` })),
-        posts.slice(0, 15).map((p) => ({ titulo: p.titulo, url: endereco(p.arquivo) })),
+        posts.filter((p) => p.dia === hoje).map((p) => ({ titulo: p.titulo, url: endereco(p.arquivo) })),
         // O arquivo das IAs é um resumo: até 100 produtos, os de marca e modelo primeiro.
         precos.filter((p) => p.analise && vaiParaABusca(p, hoje)).sort((x, y) => identidadeDoTitulo(y.nome) - identidadeDoTitulo(x.nome)).slice(0, 100).map((p) => ({ titulo: p.nome, url: endereco(p.arquivo), nota: `${formatarPreco(p.analise!.atual)} em ${dataBr(p.vistoEm)} (normal ${formatarPreco(p.analise!.normal)}, menor ${formatarPreco(p.analise!.menor)} em ${p.analise!.dias} dias registrados)` })),
       ),

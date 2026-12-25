@@ -6,6 +6,8 @@ const registro = process.env.REGISTRO_DO_FETCH;
 const anotar = (o) => registro && appendFileSync(registro, `${JSON.stringify(o)}\n`);
 const json = (corpo, status = 200) => new Response(JSON.stringify(corpo), { status, headers: { 'content-type': 'application/json' } });
 
+const PRODUTOS = ['Fone Bluetooth Modelo 1', 'Smartwatch Amoled Haylou', 'Carregador Turbo Motorola', 'Roteador Intelbras Gigabit', 'Teclado Logitech Silencioso', 'Webcam Multilaser Streaming', 'Projetor Portátil Cinema', 'Impressora Epson Tanque', 'Notebook Lenovo Ideapad', 'Tablet Positivo Escolar', 'Drone Dobrável Iniciante', 'Soundbar Philips Compacta'];
+
 globalThis.fetch = async (url, init = {}) => {
   const endereco = String(url);
   if (endereco.startsWith('https://open-api.affiliate.shopee.com.br/')) {
@@ -13,7 +15,8 @@ globalThis.fetch = async (url, init = {}) => {
     if (process.env.SHOPEE_FORA_DO_AR) return json({ errors: [{ message: 'x', extensions: { code: 10030 } }] });
     const nodes = Array.from({ length: 12 }, (_, i) => ({
       itemId: 1000 + i,
-      productName: `Fone Bluetooth Modelo ${i + 1}`,
+      // Produtos diferentes entre si: o blog junta os anúncios do mesmo tipo.
+      productName: PRODUTOS[i],
       offerLink: `https://s.shopee.com.br/teste${i + 1}`,
       imageUrl: `https://img.exemplo/p${i + 1}.jpg`,
       priceMin: String(100 + i),

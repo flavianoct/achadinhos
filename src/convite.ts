@@ -99,12 +99,12 @@ const FRASES_DO_BLOG: Array<{ emoji: string; frase: string; chamada: string }> =
  * É a que vai ao WhatsApp (canal e grupo), a pedido do dono; o Telegram continua levando ao blog.
  */
 const FRASES_DA_BIO: Array<{ emoji: string; frase: string; chamada: string }> = [
-  { emoji: '🛒', frase: 'Perdeu alguma oferta hoje? Veja tudo o que saiu nas últimas 24 horas.', chamada: 'Acesse e veja todas:' },
+  { emoji: '🛒', frase: 'Perdeu alguma oferta hoje? Veja tudo o que já saiu.', chamada: 'Acesse e veja todas:' },
   { emoji: '👀', frase: 'Quer saber quais ofertas já saíram hoje?', chamada: 'Estão todas aqui:' },
   { emoji: '🔎', frase: 'Chegou agora e não sabe o que perdeu? Todas as ofertas de hoje estão numa página só, com busca.', chamada: 'Confira:' },
   { emoji: '📋', frase: 'Quer ver todas as ofertas do dia de uma vez só?', chamada: 'Acesse aqui:' },
   { emoji: '⏪', frase: 'Passou batido? Veja tudo o que já saiu hoje, sem rolar a conversa.', chamada: 'Veja aqui:' },
-  { emoji: '🔥', frase: 'Entrou depois e quer ver o que já saiu? Todas as ofertas das últimas 24 horas estão aqui.', chamada: 'Abra e confira:' },
+  { emoji: '🔥', frase: 'Entrou depois e quer ver o que já saiu? Todas as ofertas de hoje estão aqui.', chamada: 'Abra e confira:' },
 ];
 
 /** Endereço da página do link da bio (bio.html), dentro do blog. Vazio quando o blog não tem endereço público (https). */

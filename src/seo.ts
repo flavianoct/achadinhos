@@ -47,7 +47,6 @@ export function llmsTxt(config: Config, guias: ItemDoResumo[], posts: ItemDoResu
     '',
     '## Sobre',
     `- [Como escolhemos os produtos](${b.url}/sobre.html)`,
-    `- [Todas as ofertas, por data](${b.url}/arquivo.html)`,
     `- [Feed RSS](${b.url}/feed.xml)`,
     '',
   ];

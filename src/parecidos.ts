@@ -81,6 +81,37 @@ export function melhorVendedor<T extends { nota?: number; vendas?: number; ponto
   return ofertas.reduce(melhorDe);
 }
 
+const MEDIDA = /^\d+([.,]\d+)?(ml|l|lt|litros?|kg|g|mg|cm|mm|m|w|v|gb|tb|mah|hz|pol|un|und|pcs|pc|k|x|d|h|a|em|in|cores|pecas|\d*x\d+\w*)$/;
+
+/** Código de modelo no título ("a55", "520bt", "af30"): dois modelos diferentes não são o mesmo produto, mesmo com nome parecido. */
+function modelos(titulo: string): string[] {
+  return semAcento(titulo.toLowerCase()).split(/[^a-z0-9]+/).filter((p) => /[a-z]/.test(p) && /\d/.test(p) && p.length > 2 && !MEDIDA.test(p));
+}
+
+function modelosDiferentes(a: string, b: string): boolean {
+  const ma = modelos(a);
+  const mb = modelos(b);
+  return ma.length > 0 && mb.length > 0 && !ma.some((m) => mb.includes(m));
+}
+
+/**
+ * Tira os anúncios repetidos de uma lista já ordenada: mesmo produto, mesmo link, mesma foto, mesmo título ou mesmo tipo de produto
+ * vendido por outra loja. Fica o de melhor nota e vendas, no lugar em que o primeiro deles aparecia. `soIguais` não junta os parecidos.
+ */
+export function semRepetidos<T extends { loja: string; idProduto: string; titulo: string; link: string; imagem?: string; categoria: string; nota?: number; vendas?: number; pontos: number }>(ofertas: T[], soIguais = false): T[] {
+  const chaves = (o: T) => [`p:${o.loja}:${o.idProduto}`, `l:${o.link}`, `t:${semAcento(o.titulo.toLowerCase()).replace(/[^a-z0-9]+/g, ' ').trim()}`, ...(o.imagem ? [`i:${o.imagem}`] : [])];
+  const grupos: T[][] = [];
+  const donoDaChave = new Map<string, T[]>();
+  for (const o of ofertas) {
+    const grupo = chaves(o).map((c) => donoDaChave.get(c)).find(Boolean) ?? (soIguais ? undefined : grupos.find((g) => !modelosDiferentes(g[0]!.titulo, o.titulo) && mesmoTipoDeProduto(g[0]!.titulo, o.titulo, o.categoria)));
+    if (grupo) grupo.push(o);
+    else grupos.push([o]);
+    const dono = grupo ?? grupos[grupos.length - 1]!;
+    for (const c of chaves(o)) if (!donoDaChave.has(c)) donoDaChave.set(c, dono);
+  }
+  return grupos.map((g) => (soIguais ? g[0]! : melhorVendedor(g)));
+}
+
 /** O título é do mesmo tipo de algum dos recentes? Devolve o primeiro que bate. */
 export function parecidoComAlgum(titulo: string, recentes: string[], nicho?: string): string | undefined {
   return recentes.find((r) => mesmoTipoDeProduto(titulo, r, nicho));

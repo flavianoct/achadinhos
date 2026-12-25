@@ -216,9 +216,10 @@ test('blog: cria os posts do dia, página inicial, categorias e arquivo; escapa 
 
   const inicio = ler(dir, 'index.html');
   assert.match(inicio, /<h2 class="secao">Ofertas de hoje<\/h2>/);
-  for (const a of ['post-2026-10-03-ofertas-do-dia.html', 'post-2026-10-03-tech.html', 'post-2026-10-03-casa.html']) assert.ok(inicio.includes(`<a href="${a}">`), a);
-  assert.ok(inicio.indexOf('ofertas-do-dia.html') < inicio.indexOf('post-2026-10-03-casa.html'), 'o post geral vem primeiro');
-  assert.ok(inicio.includes('<a href="index.html" aria-current="page">Início</a>') && inicio.includes('<a href="categoria-tech.html">Tecnologia</a>') && inicio.includes('<a href="arquivo.html">Arquivo</a>'));
+  assert.ok(inicio.includes('class="posts vitrine"') && !inicio.includes('post-2026-10-03'), 'a inicial mostra os produtos, e não um cartão de post por assunto');
+  const links = [...inicio.matchAll(/rel="sponsored[^"]*" aria-label="([^"]*)"/g)].map((m) => m[1]);
+  assert.ok(links.length > 0 && links.length <= 12 && new Set(links).size === links.length, 'sem produto repetido');
+  assert.ok(inicio.includes('<a href="index.html" aria-current="page">Início</a>') && inicio.includes('<a href="categoria-tech.html">Tecnologia</a>') && !inicio.includes('arquivo.html'));
   assert.ok(inicio.includes('<link rel="canonical" href="https://exemplo.github.io/achados/">'));
   assert.ok(ler(dir, 'categoria-casa.html').includes('post-2026-10-03-casa.html') && !ler(dir, 'categoria-casa.html').includes('post-2026-10-03-tech.html'));
 
@@ -255,16 +256,18 @@ test('blog: cada dia ganha posts novos; os antigos ficam no arquivo com aviso e 
 
   const inicio = ler(dir, 'index.html');
   assert.match(inicio, /<h2 class="secao">Ofertas de hoje<\/h2>/);
-  assert.ok(inicio.indexOf('post-2026-10-04-tech.html') < inicio.indexOf('Dias anteriores') && inicio.indexOf('Dias anteriores') < inicio.indexOf('post-2026-10-03-tech.html'));
-  const arquivo = ler(dir, 'arquivo.html');
-  assert.ok(arquivo.includes('>Hoje</h2>') && arquivo.includes('>03/10/2026</h2>'));
+  assert.ok(inicio.includes('R$ 80,00') && !inicio.includes('R$ 100,00') && !inicio.includes('post-2026-10-03') && !inicio.includes('Dias anteriores'), 'só o dia de hoje');
+  const categoria = ler(dir, 'categoria-tech.html');
+  assert.ok(categoria.includes('Ofertas de Tecnologia de hoje') && categoria.includes('R$ 80,00') && !categoria.includes('post-2026-10-03'), 'a categoria mostra os produtos de hoje');
+  assert.match(ler(dir, 'arquivo.html'), /http-equiv="refresh" content="0;url=index.html"/);
 
-  // Dia sem ofertas novas (produtos vistos há mais de 36 h): nenhum post novo, e o site continua no ar.
+  // Dia sem ofertas novas (nada visto hoje): nenhum post novo, e o site continua no ar.
   const r3 = await gerarBlog(banco, config, noDia(3));
   assert.equal(r3.gerou, true);
   assert.equal(r3.postsDeHoje, 0);
   assert.match(r3.avisos.join(' '), /mínimo de 3/);
-  assert.match(ler(dir, 'index.html'), /<h2 class="secao">Ofertas de 04\/10\/2026<\/h2>/);
+  assert.match(ler(dir, 'index.html'), /As ofertas de hoje estão chegando/);
+  assert.ok(!ler(dir, 'index.html').includes('post-2026-10-04') && !ler(dir, 'categoria-tech.html').includes('post-2026-10-04'), 'as de ontem não ficam no lugar');
   assert.ok(ler(dir, 'post-2026-10-04-tech.html').includes('class="antigo"'));
 
   // Prazo de 2 dias: no dia 3, os posts do dia 0 saem do banco, da pasta e do sitemap.
@@ -299,7 +302,7 @@ test('blog: a IA escreve abertura, um parágrafo por produto e fechamento; os te
   assert.equal((html.match(/<p class="analise">Análise de Produto \d: /g) ?? []).length, 3);
   assert.ok(html.includes('<h2>Como escolher</h2><p>Fechamento: texto escrito pelo modelo'));
   assert.ok(html.includes('escritos por inteligência artificial'), 'a página avisa que o texto é de IA');
-  assert.ok(ler(dir, 'index.html').includes('Abertura: texto escrito pelo modelo'), 'a página inicial mostra o começo da abertura');
+  assert.ok(html.includes('Abertura: texto escrito pelo modelo'), 'o post mostra a abertura');
 
   // Segunda rodada com os mesmos produtos: nada é pedido de novo.
   const r2 = await gerarBlog(banco, config, AGORA, ollama);
@@ -383,7 +386,7 @@ test('blog: sem modelo configurado usa o primeiro instalado; IA fora do ar ou in
   const dir2 = pasta();
   const r2 = await gerarBlog(tres(), semModelo(dir2), AGORA, ollama('Aproveite fones por apenas R$ 19,90 e descontos de 70% em toda a lista de hoje.'));
   assert.equal(r2.textosDeIA, 0, 'texto com preço inventado é descartado');
-  const html2 = readFileSync(join(dir2, 'index.html'), 'utf8');
+  const html2 = readFileSync(join(dir2, 'post-2026-10-03-ofertas-do-dia.html'), 'utf8');
   assert.ok(html2.includes('Selecionamos 3 ofertas') && !html2.includes('19,90') && !html2.includes('inteligência artificial'));
 
   const fora = (async () => { throw new Error('ECONNREFUSED'); }) as unknown as typeof fetch;

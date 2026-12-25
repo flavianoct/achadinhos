@@ -1,4 +1,5 @@
 import { ehEletronico } from './eletronicos.ts';
+import { nichoPeloNome } from './nome-do-produto.ts';
 
 /**
  * Classifica a oferta por palavras do título, em dois passos:
@@ -190,14 +191,36 @@ const FORA_DO_NICHO: Record<string, RegExp> = {
   impressao3d: /\b(em|por) impressao 3d\b|\b(impress[oa]|feit[oa])s? em 3d\b/,
 };
 
+/** Título que diz ser de criança: o nicho Bebê & Infantil fica com ele, mesmo sendo mochila, tênis ou garrafa. */
+const DE_CRIANCA = /\b(bebe|bebes|infantil|infantis|crianca|criancas|brinquedo|brinquedos|montessori|maternidade|menino|menina)\b/;
+
 export function categorizar(titulo: string): string {
+  const t = normalizar(titulo);
   let melhor: { categoria: string; pontos: number } | undefined;
   // Capinha, película e suporte citam o aparelho, mas não são eletrônicos: vão para o nicho seguinte que casar, ou para o geral.
-  const eletronico = ehEletronico(normalizar(titulo), ajustes.tech?.mais);
+  const eletronico = ehEletronico(t, ajustes.tech?.mais);
   for (const c of pontuarCategorias(titulo)) {
     if (c.categoria === 'tech' && !eletronico) continue;
-    if (FORA_DO_NICHO[c.categoria]?.test(normalizar(titulo))) continue;
+    if (FORA_DO_NICHO[c.categoria]?.test(t)) continue;
     if (!melhor || c.pontos > melhor.pontos) melhor = c; // empate: fica a primeira da lista
   }
-  return melhor?.categoria ?? 'geral';
+  const pelosPontos = melhor?.categoria ?? 'geral';
+  // Nestes a contagem já é segura: palavra de pet, de impressão 3D, de gamer ou de criança, aparelho eletrônico e nicho criado pelo dono.
+  if (['pet', 'impressao3d', 'games'].includes(pelosPontos) || novos.some((n) => n.chave === pelosPontos)) return pelosPontos;
+  if (pelosPontos === 'bebe' && DE_CRIANCA.test(t)) return pelosPontos;
+  if (pelosPontos === 'tech') return pelosPontos;
+  // Palavra que o dono pôs ou tirou de um nicho (página Configurar) manda mais que os nomes de fábrica.
+  if (Object.values(ajustes).some((a) => a.mais.some((p) => contemPalavra(t, p)))) return pelosPontos;
+  const nome = nichoPeloNome(t);
+  if (!nome || ajustes[nome.nicho]?.menos.some((p) => contemPalavra(nome.nome, p))) return pelosPontos;
+  return nome.nicho;
+}
+
+/**
+ * O nicho de um produto guardado, com as regras de hoje: o banco ainda tem a decisão antiga (capinha em eletrônicos).
+ * Título que não diz nada às regras fica com o nicho que já tinha.
+ */
+export function categoriaAtual(titulo: string, guardada: string): string {
+  const agora = categorizar(titulo);
+  return agora === 'geral' && !pontuarCategorias(titulo).length && !nichoPeloNome(normalizar(titulo)) ? guardada : agora;
 }

@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { categorizar, nomeDoNicho, pontuarCategorias } from '../src/categoria.ts';
+import { categoriaAtual, categorizar, nomeDoNicho, pontuarCategorias } from '../src/categoria.ts';
 import { lerConfig, lerRotas } from '../src/config.ts';
 import { Banco } from '../src/db.ts';
+import { semRepetidos } from '../src/parecidos.ts';
 import { montarNichos } from '../src/exportar.ts';
 import { postarProxima } from '../src/pipeline.ts';
 import { destinosDaOferta } from '../src/rotas.ts';
@@ -686,7 +687,7 @@ test('celular e eletrônicos: só o aparelho é tech (capinha, película e supor
     ['Placa-mãe Gigabyte B550m H Argb Am4 Ddr4 3200mhz', 'tech'],
     ['Placa Mãe Asus B650m Ayw Wi-fi Am5 Ddr5', 'tech'],
     ['Watercooler Redragon LE360 ARGB 360mm', 'tech'],
-    ['Multiprocessador Mondial 127v', 'geral'],
+    ['Multiprocessador Mondial 127v', 'casa'],
     ['Brinquedo de Cachorro Grande Pelúcia Mordedor Pet', 'pet'],
     ['Mini Jesus Sentado 4cm Decorativo em Impressão 3D', 'geral'],
     ['Capinha Anti Impacto Para iPhone 15 Pro Max', 'geral'],
@@ -789,4 +790,35 @@ test('nicho criado pelo dono: chave repetida, sem palavras ou mal escrita vira a
   const avisos: string[] = [];
   assert.deepEqual(lerNichosNovos('pet:Pet 2:🐶:racao,vinhos:Vinhos:🍷:,x,cafe:Café:☕:cafe em graos', avisos).map((n) => n.chave), ['cafe']);
   assert.equal(avisos.length, 3);
+});
+
+test('nichos: o nome do produto manda mais que as palavras soltas do título', () => {
+  const casos: Array<[string, string]> = [
+    ['Suporte De Parede Para Secador E Chapinha Organizador', 'casa'],
+    ['Garrafa Térmica Inox Squeeze Academia 600ml', 'casa'],
+    ['Alicate De Cutícula Professional 722 Mundial', 'beleza'],
+    ['100% Whey Protein Pote - 900g - Max Titanium', 'esporte'],
+    ['Tênis Asics Gel-Pulse 17 SE Masculino', 'moda'],
+    ['Suporte De Celular Para Moto Bike Prova Dágua', 'geral'],
+    ['Jogo de Lençol Berço Solteiro Casal Queen 400 fios', 'casa'],
+    ['Mochila Infantil Urso e Coelho para Menino', 'bebe'],
+    ['Cama Pet Impermeável Colchonete Cachorro', 'pet'],
+    ['Cadeira Gamer Ergonômica Reclinável', 'games'],
+    ['Mascara Teia Hidratação Ouro Marroquino 500g', 'beleza'],
+  ];
+  for (const [titulo, nicho] of casos) assert.equal(categorizar(titulo), nicho, titulo);
+  assert.equal(categoriaAtual('Suporte Celular Carro Veicular', 'tech'), 'geral', 'a decisão antiga é refeita');
+  assert.equal(categoriaAtual('Produto Qualquer', 'tech'), 'tech', 'título que não diz nada fica como estava');
+});
+
+test('repetidos: mesmo produto, link, foto ou tipo vira um só, o de melhor nota', () => {
+  const o = (idProduto: string, titulo: string, mais = {}) => ({ ...oferta(titulo, idProduto), link: `https://s/${idProduto}`, ...mais });
+  const lista = [
+    o('1', 'Clorexidina Dugs Shampoo World Veterinária para Cães 500ml', { nota: 4.6 }),
+    o('2', 'Ração Golden Gatos Castrados 3kg'),
+    o('3', 'Clorexidina Dugs Shampoo World Veterinária Cães e Gatos', { nota: 4.9 }),
+    o('4', 'Outro nome', { link: 'https://s/2' }),
+  ];
+  assert.deepEqual(semRepetidos(lista).map((x) => x.idProduto), ['3', '2']);
+  assert.deepEqual(semRepetidos(lista, true).map((x) => x.idProduto), ['1', '2', '3'], 'na página Hoje só saem os iguais');
 });

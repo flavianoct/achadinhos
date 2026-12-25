@@ -1,15 +1,14 @@
 import { scriptDoContador } from './contador.ts';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { Banco } from './db.ts';
+import { horasDeHoje, type Banco } from './db.ts';
+import { semRepetidos } from './parecidos.ts';
 import { reservarNumerosDosAgendados } from './agendados.ts';
 import { destinosAbertos, type Config } from './config.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { formatarPreco } from './mensagem.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo } from './marca.ts';
 
-/** Quantas horas para trás a página "link da bio" olha: TODAS as ofertas postadas nesse tempo entram, em páginas. */
-export const HORAS_DA_BIO = 24;
 /** Teto de segurança de ofertas na página (o dia normal fica bem abaixo disso) e quantas aparecem em cada página. */
 export const MAXIMO_NA_BIO = 600;
 export const MOSTRAR_NA_BIO = 12;
@@ -29,8 +28,8 @@ function https(url: string | undefined): string | undefined {
   return url && /^https:\/\//i.test(url) ? url : undefined;
 }
 
-/** Ofertas postadas nas últimas `horas`, sem repetir produto, as mais recentes primeiro (no máximo `maximo`). */
-export function ofertasDaBio(banco: Banco, agora: Date, horas = HORAS_DA_BIO, maximo = MAXIMO_NA_BIO): OfertaAvaliada[] {
+/** Ofertas postadas hoje (ou nas últimas `horas`), sem repetir anúncio, as mais recentes primeiro (no máximo `maximo`). */
+export function ofertasDaBio(banco: Banco, agora: Date, horas = horasDeHoje(agora), maximo = MAXIMO_NA_BIO): OfertaAvaliada[] {
   const vistos = new Set<string>();
   const lista: OfertaAvaliada[] = [];
   for (const l of banco.socialRecentes(horas, maximo * 3, agora)) {
@@ -46,7 +45,7 @@ export function ofertasDaBio(banco: Banco, agora: Date, horas = HORAS_DA_BIO, ma
     lista.push(o);
   }
   // As mais recentes primeiro (a lista já chega do mais novo para o mais antigo): a página muda a cada rodada e mostra o que acabou de sair.
-  return lista.slice(0, maximo);
+  return semRepetidos(lista, true).slice(0, maximo);
 }
 
 export interface OfertaNumerada {
@@ -166,7 +165,7 @@ export function paginaDaBio(ofertas: OfertaAvaliada[], config: Config, agora: Da
 <link rel="icon" href="${ICONE}">
 ${FONTES}
 <title>${esc(nome)}: ofertas de hoje</title>
-${blog ? `<meta property="og:title" content="${esc(`${nome}: todas as ofertas das últimas 24 horas`)}">
+${blog ? `<meta property="og:title" content="${esc(`${nome}: todas as ofertas de hoje`)}">
 <meta property="og:description" content="${esc(`${ofertas.length} ofertas com preço, em páginas e com busca.`)}">
 <meta property="og:image" content="${esc(`${blog}${ARQUIVO_DO_BANNER_DA_BIO}?v=${Math.floor(agora.getTime() / 3_600_000)}`)}">
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
@@ -217,7 +216,7 @@ ul{list-style:none;margin:0;padding:0}
     ${atalhos}
   </nav>` : ''}
   ${cartoes ? buscador : ''}
-  <h2>${cartoes ? `Todas as ofertas das últimas 24 horas <span class="total">(${ofertas.length})</span>` : 'Ofertas de hoje'}</h2>
+  <h2>${cartoes ? `Todas as ofertas de hoje <span class="total">(${ofertas.length})</span>` : 'Ofertas de hoje'}</h2>
   ${cartoes ? `<ul id="lista">
 ${cartoes}
 </ul>` : vazio}
@@ -333,7 +332,7 @@ export function escolherParaOBanner<T extends { o: OfertaAvaliada; criadoEm: num
 }
 
 /**
- * Grava blog/bio-ofertas.png: a pergunta, quantas ofertas saíram nas últimas 24 horas e 4 ofertas recentes e chamativas, com foto e preço.
+ * Grava blog/bio-ofertas.png: a pergunta, quantas ofertas saíram hoje e 4 ofertas recentes e chamativas, com foto e preço.
  * Devolve false se o conversor de imagens faltar (a mensagem então usa o banner fixo).
  */
 export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Date): Promise<boolean> {
@@ -343,7 +342,7 @@ export async function gravarBannerDaBio(banco: Banco, config: Config, agora: Dat
   const total = ofertasDaBio(banco, agora).length;
   const vistos = new Set<string>();
   const candidatos: Array<{ o: OfertaAvaliada; foto: string; criadoEm: number }> = [];
-  for (const l of banco.socialRecentes(HORAS_DA_BIO, MAXIMO_NA_BIO * 3, agora)) {
+  for (const l of banco.socialRecentes(horasDeHoje(agora), MAXIMO_NA_BIO * 3, agora)) {
     if (!l.imagem) continue;
     let o: OfertaAvaliada;
     try {

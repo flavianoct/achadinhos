@@ -313,7 +313,8 @@ test('seo: título e descrição no tamanho certo, sem reticências, com pré-vi
   const banco = new Banco(':memory:');
   for (let i = 1; i <= 5; i++) banco.guardarParaGuia('fones-bluetooth', fone(i, { titulo: `Fone de Ouvido Bluetooth Modelo ${i} Com Cancelamento de Ruído Ativo e Estojo de Carga Rápida Premium` }), AGORA);
   for (let i = 1; i <= 3; i++) banco.guardarParaGuia('air-fryers', { ...fone(i), idProduto: `AF${i}`, titulo: `Fritadeira Air Fryer Digital ${i} Litros` }, AGORA);
-  for (let i = 1; i <= 6; i++) banco.guardarProduto({ ...fone(i), categoria: i % 2 ? 'tech' : 'casa', pontos: 50 - i, desconto: 40 }, AGORA);
+  const variados = ['Smartwatch Amoled Haylou', 'Ventilador de Coluna Britânia', 'Carregador Turbo Motorola', 'Cafeteira Expresso Philco', 'Roteador Intelbras Gigabit', 'Jogo de Panelas Tramontina'];
+  for (let i = 1; i <= 6; i++) banco.guardarProduto({ ...fone(i), titulo: variados[i - 1]!, categoria: i % 2 ? 'tech' : 'casa', pontos: 50 - i, desconto: 40 }, AGORA);
   const dir = mkdtempSync(join(tmpdir(), 'seo-'));
   await gerarBlog(banco, lerConfig({ BLOG_PASTA: dir, BLOG_URL: 'https://exemplo.github.io/achados', BLOG_NOME: 'Achadinhos do Dia', BLOG_IA: 'nenhuma' }), AGORA);
 
@@ -324,7 +325,7 @@ test('seo: título e descrição no tamanho certo, sem reticências, com pré-vi
     comImagemPadrao = false;
     t.diagnostic('conversor de imagens não instalado: a imagem padrão de pré-visualização não foi testada');
   }
-  const paginas = readdirSync(dir).filter((a) => a.endsWith('.html') && a !== '404.html');
+  const paginas = readdirSync(dir).filter((a) => a.endsWith('.html') && !['404.html', 'arquivo.html'].includes(a));
   assert.ok(paginas.length >= 8, `páginas: ${paginas.join(', ')}`);
   for (const arquivo of paginas) {
     const html = readFileSync(join(dir, arquivo), 'utf8');
@@ -348,7 +349,7 @@ test('seo: título e descrição no tamanho certo, sem reticências, com pré-vi
   const tech = readFileSync(join(dir, 'categoria-tech.html'), 'utf8');
   assert.match(tech, /Guias de compra de Tecnologia/);
   assert.ok(tech.includes('href="melhores-fones-bluetooth.html"') && !tech.includes('melhores-air-fryers.html'), 'só os guias da categoria');
-  assert.match(tech, /Ofertas de Tecnologia, dia a dia/);
+  assert.match(tech, /Ofertas de Tecnologia de hoje/);
   assert.ok(tech.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean).length >= 150, 'a categoria deixou de ser uma lista seca');
   assert.ok(readFileSync(join(dir, 'categoria-casa.html'), 'utf8').includes('melhores-air-fryers.html'));
 });

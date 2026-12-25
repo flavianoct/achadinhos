@@ -11,6 +11,11 @@ export function diaDe(data: Date): string {
   return fmtDia.format(data);
 }
 
+/** Quantas horas já se passaram do dia de hoje em Brasília: "só de hoje" é ver o que chegou nessas horas. */
+export function horasDeHoje(agora: Date): number {
+  return (agora.getTime() - new Date(`${diaDe(agora)}T00:00:00-03:00`).getTime()) / 3_600_000;
+}
+
 /** Hora (0 a 23) no horário de Brasília. */
 export function horaDe(data: Date): number {
   return Number(fmtHora.format(data));
