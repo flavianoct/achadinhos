@@ -4,15 +4,15 @@ import vm from 'node:vm';
 import { paginaDeConfigurar } from '../src/exportar.ts';
 import { scriptDoContador } from '../src/contador.ts';
 
-function abrir(host: string) {
+function abrir(host: string, pathname = '/bio.html', title = 'Ofertas') {
   const envios: URL[] = [];
   const ouvintes: Record<string, (e: unknown) => void> = {};
   const js = scriptDoContador('matapreco', 'https://matapreco.com.br/').replace(/<\/?script>/g, '');
   vm.runInNewContext(js, {
     navigator: { sendBeacon: (u: string) => envios.push(new URL(u)) },
-    location: { hostname: host, pathname: '/bio.html', search: '?q=segredo' },
+    location: { hostname: host, pathname, search: '?q=segredo' },
     screen: { width: 375 },
-    document: { title: 'Ofertas', referrer: 'https://l.instagram.com/', visibilityState: 'visible', addEventListener: (n: string, f: (e: unknown) => void) => { ouvintes[n] = f; } },
+    document: { title, referrer: 'https://l.instagram.com/', visibilityState: 'visible', addEventListener: (n: string, f: (e: unknown) => void) => { ouvintes[n] = f; } },
   });
   const clicar = (a: object) => ouvintes.click!({ type: 'click', target: { closest: () => a } });
   return { envios, clicar };
@@ -31,6 +31,13 @@ test('contador: conta a visita e os toques de loja e grupo, e ignora os outros l
     ['loja/bio.html | Fone JBL', 'true'],
     ['grupo/bio.html | grupo do WhatsApp | Fone JBL', 'true'],
   ]);
+});
+
+test('contador: post diário aparece por assunto, sem a data do post', () => {
+  const { envios, clicar } = abrir('matapreco.com.br', '/post-2026-12-22-impressao3d.html', 'Top 10 ofertas de Impressão 3D em 22/12/2026 | Mata Preço');
+  clicar({ rel: 'sponsored', hostname: 's.shopee.com.br', pathname: '/x', closest: () => cartao });
+  assert.deepEqual(envios.map((u) => u.searchParams.get('p')), ['/ofertas-do-dia/impressao3d', 'loja/ofertas-do-dia/impressao3d | Fone JBL']);
+  assert.equal(envios[0]!.searchParams.get('t'), 'Top 10 ofertas de Impressão 3D | Mata Preço');
 });
 
 test('contador: não conta fora do site, sem conta não existe, e nunca entra na página de configurar', () => {

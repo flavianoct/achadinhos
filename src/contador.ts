@@ -6,7 +6,10 @@
 const SCRIPT = String.raw`(function(){
   var fim='https://CONTA.goatcounter.com/count', n=navigator;
   if(location.hostname.replace(/^www\./,'')!=='SITE')return;
-  var pagina=location.pathname.replace(/index\.html$/,'');
+  var pagina=location.pathname.replace(/index\.html$/,''), titulo=document.title;
+  // Os posts diários entram juntos, por assunto: a data no nome da página confundia com o dia da visita.
+  var diario=/^\/post-\d{4}-\d\d-\d\d-?(.*?)(\.html)?$/.exec(pagina);
+  if(diario){pagina='/ofertas-do-dia/'+(diario[1]||'geral');titulo=titulo.replace(/ (em|de) \d\d\/\d\d\/\d{4}/,'');}
   function envia(p,t,e){
     var d={p:p,t:t,s:screen.width,b:n.webdriver?153:0,rnd:Math.random().toString(36).slice(2,7)};
     if(e)d.e='true';else{d.r=document.referrer;if(/[?&]utm_/.test(location.search))d.q=location.search;}
@@ -14,7 +17,7 @@ const SCRIPT = String.raw`(function(){
     try{if(n.sendBeacon&&n.sendBeacon(u))return;}catch(x){}
     new Image().src=u;
   }
-  function visita(){envia(pagina,document.title);}
+  function visita(){envia(pagina,titulo);}
   if(document.visibilityState==='hidden')document.addEventListener('visibilitychange',visita,{once:true});else visita();
   function toque(ev){
     if(ev.type==='auxclick'&&ev.button!==1)return;
@@ -22,7 +25,7 @@ const SCRIPT = String.raw`(function(){
     var loja=/sponsored/.test(a.rel), h=a.hostname, tipo=h==='chat.whatsapp.com'?'grupo do WhatsApp':/(^|\.)whatsapp\.com$/.test(h)&&/^\/channel/.test(a.pathname)?'canal do WhatsApp':h==='t.me'?'Telegram':'';
     if(!loja&&!tipo)return;
     var c=a.closest('li,article,tr,section'), nome=c&&c.querySelector('h2,h3,.titulo,.escolha-nome,td a');
-    nome=(nome?nome.textContent:document.title).trim().slice(0,80);
+    nome=(nome?nome.textContent:titulo).trim().slice(0,80);
     envia((loja?'loja':'grupo')+pagina+' | '+(tipo?tipo+' | ':'')+nome,(loja?'Ver na loja: ':'Entrar: ')+nome,true);
   }
   document.addEventListener('click',toque);document.addEventListener('auxclick',toque);
