@@ -1,0 +1,537 @@
+{
+  "atualizadoEm": "2026-12-26T12:15:57.795Z",
+  "geral": {
+    "nichos": [],
+    "sem": []
+  },
+  "envio": {
+    "maximoPorHora": 22,
+    "esperaMinSeg": 50,
+    "esperaMaxSeg": 130,
+    "idadeMaximaMin": 45,
+    "maisNovaPrimeiro": true,
+    "horaInicio": 7,
+    "horaFim": 23
+  },
+  "destinos": [
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+      "nichos": [
+        "pet"
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/FujYYas8UeWGJkZmzF5O9Y",
+      "nichos": [
+        "impressao3d"
+      ],
+      "semFoto": true
+    },
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbE5WEMH5JLyuYg45F3B",
+      "nichos": [
+        "impressao3d"
+      ],
+      "semFoto": true
+    },
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbEhpl8Fcow3EeBcyQ0S",
+      "nichos": [
+        "tech"
+      ]
+    }
+  ],
+  "mensagens": [
+    {
+      "id": "shopee:20698272109:1798244268602",
+      "criadoEm": 1798244268602,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit Banho Pet Cães Shampoo e Condicionador Cachorro Filhote 500ml + Perfume Colônia 60ml Prevenir dermatites e Alergia*\n🏷️ Oferta nº 19077 · Shopee\n\n💰 De ~R$ 39,80~ por *R$ 19,90* (-50%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 554 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4VfNvGTXJG\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m1-mtr8s5heb8xs3e",
+      "link": "https://s.shopee.com.br/4VfNvGTXJG"
+    },
+    {
+      "id": "shopee:58221284932:1798244271807",
+      "criadoEm": 1798244271807,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "soNicho": true,
+      "texto": "🔥 *Filamento Impressora 3d PLA Sunlu - Linha PLA Classic - OneMarket*\n🏷️ Oferta nº 19078 · Shopee\n\n💰 De ~R$ 140,83~ por *R$ 99,99* (-29%)\n📉 Menor preço em 5 dias\n⭐ 4,9 · 484 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2VuLmd466s\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82594-muok06kr5fcz82",
+      "link": "https://s.shopee.com.br/2VuLmd466s"
+    },
+    {
+      "id": "shopee:48861519149:1798244275269",
+      "criadoEm": 1798244275269,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit 2 Frascos Shampoo e Condicionador 500ml PET Âmbar com Válvula Pump | Dispenser para Banheiro*\n🏷️ Oferta nº 19079 · Shopee\n\n💰 De ~R$ 58,29~ por *R$ 23,90* (-59%)\n⭐ 4,9 · 416 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5VXv76PjHI\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825ao-mr2fw46k7j0sa1",
+      "link": "https://s.shopee.com.br/5VXv76PjHI"
+    },
+    {
+      "id": "shopee:57306127974:1798244278604",
+      "criadoEm": 1798244278604,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Kit 2 Mantas Bebê Pipoquinha Macias Quentes Enxoval Recém Nascido Menino Menina*\n🏷️ Oferta nº 19080 · Shopee\n\n💰 De ~R$ 70,16~ por *R$ 39,99* (-43%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 458 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5frLr9Fz0P\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81zup-mknrsi2rexhca7",
+      "link": "https://s.shopee.com.br/5frLr9Fz0P"
+    },
+    {
+      "id": "shopee:58217226372:1798244281895",
+      "criadoEm": 1798244281895,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Blusa Feminina Plus Size Viscolycra Manga Dobrada Estampa Coração Listrada Confortável Verão uso Diario Moda Feminina*\n🏷️ Oferta nº 19081 · Shopee\n\n💰 De ~R$ 48,37~ por *R$ 29,99* (-38%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 3,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwaylvjgC\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lr-mv65dxcwi3up90",
+      "link": "https://s.shopee.com.br/AUwaylvjgC"
+    },
+    {
+      "id": "shopee:22993817264:1798244285203",
+      "criadoEm": 1798244285203,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Bolsa Feminina Baú Transversal Média com Lenço Alça Tiracolo Estruturada e Espaçosa*\n🏷️ Oferta nº 17802 · Shopee\n\n💰 De ~R$ 119,13~ por *R$ 55,99* (-53%)\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/80FG0EYq3u\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825av-mrgkchcezqpu43",
+      "link": "https://s.shopee.com.br/80FG0EYq3u"
+    },
+    {
+      "id": "shopee:58211643043:1798246084191",
+      "criadoEm": 1798246084191,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "soNicho": true,
+      "texto": "🔥 *Filamento PETG 1kg 1.75mm Para Impressora 3D Alta Resistência Baixo Empenamento Masterprint*\n🏷️ Oferta nº 19082 · Shopee\n\n💰 De ~R$ 111,09~ por *R$ 49,99* (-55%)\n📉 Menor preço em 5 dias\n⭐ 4,8 · 1,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2qXCBF2pQq\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lj-mwu21tc5a03n4c",
+      "link": "https://s.shopee.com.br/2qXCBF2pQq"
+    },
+    {
+      "id": "shopee:21697454355:1798246087814",
+      "criadoEm": 1798246087814,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Creatina Monohidratada 100% Pura Com Laudo de Pureza - Pure Creatine Importada*\n🏷️ Oferta nº 19083 · Shopee\n\n💰 De ~R$ 52,14~ por *R$ 21,90* (-58%)\n⭐ 4,9 · 585 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7AgBdYtQE9\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lx-mts28b489gjmf0",
+      "link": "https://s.shopee.com.br/7AgBdYtQE9"
+    },
+    {
+      "id": "shopee:58255159172:1798246091335",
+      "criadoEm": 1798246091335,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Fones de ouvido sem fio Bluetooth compactos Xiaomi Redmi Airdots com Estojo Recarregável*\n🏷️ Oferta nº 18513 · Shopee\n\n💰 De ~R$ 55,05~ por *R$ 21,47* (-61%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 4,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/30qaRTIFwD\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820la-mltkawis4qo439",
+      "link": "https://s.shopee.com.br/30qaRTIFwD"
+    },
+    {
+      "id": "shopee:22693960720:1798246094668",
+      "criadoEm": 1798246094668,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Bluetooth Sem fio Fone de ouvido Ergonômico TWS Suporte Orelha Pendurada Anti-queda*\n🏷️ Oferta nº 19084 · Shopee\n\n💰 De ~R$ 81,00~ por *R$ 23,49* (-71%)\n⭐ 4,7 · 6,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5Av51SA0Xg\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdx3-mch5g12mgnkkac",
+      "link": "https://s.shopee.com.br/5Av51SA0Xg"
+    },
+    {
+      "id": "shopee:23595062019:1798246098008",
+      "criadoEm": 1798246098008,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Saia Midi Três Marias Feminina com Forro | Moda Evangélica | Cintura com Elástico*\n🏷️ Oferta nº 19085 · Shopee\n\n💰 De ~R$ 80,00~ por *R$ 48,80* (-39%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 526 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8VBWeEq5v4\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134201-820ln-mrpjzu4v7hmte6",
+      "link": "https://s.shopee.com.br/8VBWeEq5v4"
+    },
+    {
+      "id": "shopee:23397454524:1798247818244",
+      "criadoEm": 1798247818244,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *🔥🔥🔥 Anel Luminoso Para Celular Flash Selfie Mini Ring Light led Celular I*\n🏷️ Oferta nº 19105 · Shopee\n\n💰 De ~R$ 21,90~ por *R$ 15,99* (-27%)\n⭐ 4,9 · 424 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5Av6XvAedS\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rd4m-ltzqdic4g1ur80",
+      "link": "https://s.shopee.com.br/5Av6XvAedS"
+    },
+    {
+      "id": "shopee:58264749694:1798249519099",
+      "criadoEm": 1798249519099,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Bebedouro Fonte De Água Para Gatos Silencioso E Econômico Filtro Para Pet Cachorro Gato 3 Litros*\n🏷️ Oferta nº 19107 · Shopee\n\n💰 De ~R$ 120,39~ por *R$ 58,99* (-51%)\n⭐ 4,9 · 1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/30qbt4eBNu\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825b8-mqysymbh0l4yd3",
+      "link": "https://s.shopee.com.br/30qbt4eBNu"
+    },
+    {
+      "id": "shopee:20398993570:1798249522128",
+      "criadoEm": 1798249522128,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Mini Globo Projetor Jogo de Luz Giratorio Festa Balada Dj Led Rgb Aniversario Baladinha Bar Eventos*\n🏷️ Oferta nº 19108 · Shopee\n\n💰 De ~R$ 40,64~ por *R$ 23,98* (-41%)\n⭐ 4,8 · 988 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8Ks8JmBTL9\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7ra2p-m55zzajwoedc2c",
+      "link": "https://s.shopee.com.br/8Ks8JmBTL9"
+    },
+    {
+      "id": "shopee:58212489293:1798249525798",
+      "criadoEm": 1798249525798,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *H4 LED Projetor Farol 20000LM 80W Hi Lo Beam Para Carro e Motocicleta Mini Lente Plug&Play*\n🏷️ Oferta nº 19109 · Shopee\n\n💰 De ~R$ 122,92~ por *R$ 59,00* (-52%)\n⭐ 4,8 · 1,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5LEWkGMtQH\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lx-mp9849za3uo318",
+      "link": "https://s.shopee.com.br/5LEWkGMtQH"
+    },
+    {
+      "id": "shopee:58254342229:1798249529166",
+      "criadoEm": 1798249529166,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Luminaria Projetor De Estrelas Galaxy Abajur Quarto Criancas Star Master Combinação de Duas Cores*\n🏷️ Oferta nº 19110 · Shopee\n\n💰 De ~R$ 56,10~ por *R$ 27,49* (-51%)\n⭐ 4,9 · 868 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AneVaNsTf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82624-mk398rzlko3m67",
+      "link": "https://s.shopee.com.br/6AneVaNsTf"
+    },
+    {
+      "id": "shopee:58220788857:1798249532514",
+      "criadoEm": 1798249532514,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Ventilador De Coluna De Chão Turbo Vento Forte 3 Velocidades 110v/220v*\n🏷️ Oferta nº 19111 · Shopee\n\n💰 De ~R$ 301,71~ por *R$ 174,99* (-42%)\n⭐ 4,8 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4fyqiuMkwg\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mh-mv8anuveja4h1e",
+      "link": "https://s.shopee.com.br/4fyqiuMkwg"
+    },
+    {
+      "id": "shopee:22598544943:1798249535831",
+      "criadoEm": 1798249535831,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Perfume Feminino ÁRABES Sabah 100ML Eau de Parfum Edp*\n🏷️ Oferta nº 19112 · Shopee\n\n💰 De ~R$ 244,26~ por *R$ 149,00* (-39%)\n⭐ 4,8 · 452 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2gDlX0UM7R\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-ma5yywimmow1b5",
+      "link": "https://s.shopee.com.br/2gDlX0UM7R"
+    },
+    {
+      "id": "shopee:20599569632:1798249539173",
+      "criadoEm": 1798249539173,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Luminária Solar Parede 108 COB Carregar LED Luz Branco frio Prova D'Água Sensor Presença 3 funções*\n🏷️ Oferta nº 19113 · Shopee\n\n💰 De ~R$ 109,58~ por *R$ 28,49* (-74%)\n⭐ 4,7 · 2,8 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3BA2w4ZIYj\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rcc9-m68rilu77v4oc4",
+      "link": "https://s.shopee.com.br/3BA2w4ZIYj"
+    },
+    {
+      "id": "shopee:23594186901:1798249542507",
+      "criadoEm": 1798249542507,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Bifinho Meu Dog sabor CARNE 1kg Pote*\n🏷️ Oferta nº 19114 · Shopee\n\n💰 De ~R$ 40,13~ por *R$ 28,49* (-29%)\n⭐ 4,9 · 490 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/qm7Nx9teU\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m0-mmrxikf2ae4n22",
+      "link": "https://s.shopee.com.br/qm7Nx9teU"
+    },
+    {
+      "id": "shopee:58217738240:1798280014223",
+      "criadoEm": 1798280014223,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 2pcs Blusa Halter Frente Única Suplex Academia*\n🏷️ Oferta nº 19168 · Shopee\n\n💰 De ~R$ 99,98~ por *R$ 39,99* (-60%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/80FJDbYqIZ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mb-msq0xeftibk736",
+      "link": "https://s.shopee.com.br/80FJDbYqIZ"
+    },
+    {
+      "id": "shopee:48208359433:1798280017913",
+      "criadoEm": 1798280017913,
+      "loja": "shopee",
+      "categoria": "pet",
+      "texto": "🔥 *Casinha de Cachorro Com Caminha N 4 ou 5 Cachorros Pequeno Médio Porte Caminha de Cachorro*\n🏷️ Oferta nº 19169 · Shopee\n\n💰 De ~R$ 96,61~ por *R$ 59,90* (-38%)\n⭐ 4,9 · 945 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwbCqPmsF\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-8226r-mhfcarhiudxo7d",
+      "link": "https://s.shopee.com.br/AUwbCqPmsF"
+    },
+    {
+      "id": "shopee:20598270836:1798280021282",
+      "criadoEm": 1798280021282,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Kit Molho para Ração de Cachorro Cremoso 250g Salsapetti Carne Frango Churrasco Sachê para Cachorro Opção com Biscoito*\n🏷️ Oferta nº 19127 · Shopee\n\n💰 De ~R$ 40,40~ por *R$ 18,99* (-53%)\n📉 Menor preço em 29 dias\n⭐ 4,9 · 667 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1CyTT8pSx\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mc-mujm49g0fpqb4d",
+      "link": "https://s.shopee.com.br/1CyTT8pSx"
+    },
+    {
+      "id": "shopee:18199771226:1798282110470",
+      "criadoEm": 1798282110470,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "texto": "🔥 *Filamento Pla Rosa Bebê Velvet Premium 1kg 1,75mm Efeito Aveludado Para Impressora 3D FDM - Voolt3D*\n🏷️ Oferta nº 19188 · Shopee\n\n💰 De ~R$ 141,05~ por *R$ 78,99* (-44%)\n📉 Menor preço em 5 dias\n⭐ 5,0 · 150 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6VQSqiCPoE\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lr-ms2tjbmki3utd3",
+      "link": "https://s.shopee.com.br/6VQSqiCPoE"
+    },
+    {
+      "id": "shopee:58216921197:1798282114659",
+      "criadoEm": 1798282114659,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "soNicho": true,
+      "texto": "🔥 *Filamento PETG 1kg 1.75mm Para Impressora 3D Alta Resistência Baixo Empenamento Masterprint*\n🏷️ Oferta nº 19189 · Shopee\n\n💰 De ~R$ 111,09~ por *R$ 49,99* (-55%)\n📉 Menor preço em 6 dias\n⭐ 4,8 · 440 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJmuiauYa\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lj-mwu21tc5a03n4c",
+      "link": "https://s.shopee.com.br/AAJmuiauYa"
+    },
+    {
+      "id": "shopee:22099804552:1798282118049",
+      "criadoEm": 1798282118049,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Cropped Blusinha Feminina Halter Modeladora Efeito Silicone Blusinha Verao Praia Kit 2 blusinha*\n🏷️ Oferta nº 19190 · Shopee\n\n💰 De ~R$ 50,00~ por *R$ 21,00* (-58%)\n⭐ 4,8 · 3,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/gSiU80lAp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lb-mtohud2rg1s209",
+      "link": "https://s.shopee.com.br/gSiU80lAp"
+    },
+    {
+      "id": "shopee:58257901118:1798282121392",
+      "criadoEm": 1798282121392,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit Gota de Colágeno Pele de Porcelana Kokeshi Hidratação e Firmeza*\n🏷️ Oferta nº 19180 · Shopee\n\n💰 De ~R$ 75,21~ por *R$ 54,90* (-27%)\n⭐ 4,9 · 6,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fUyg6alWo\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lt-mq7yn0qc2vib9e",
+      "link": "https://s.shopee.com.br/8fUyg6alWo"
+    },
+    {
+      "id": "shopee:21099305464:1798282124718",
+      "criadoEm": 1798282124718,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Macacão Feminino Longo Ziper Frontal Alfaiataria Elegante Cinto Gola Alta Bolsos Social Trabalho Festa P ao G3 Plus Size*\n🏷️ Oferta nº 18342 · Shopee\n\n💰 De ~R$ 200,17~ por *R$ 130,11* (-35%)\n📉 Menor preço em 29 dias\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJkaB5GJx\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l4-mu0z35gdn6yr28",
+      "link": "https://s.shopee.com.br/AAJkaB5GJx"
+    },
+    {
+      "id": "shopee:58265755015:1798282128038",
+      "criadoEm": 1798282128038,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Top Halter plus GG ao G2 Femenino forro duplo zero transparencia suplex premium Casual Verão*\n🏷️ Oferta nº 19191 · Shopee\n\n💰 De ~R$ 55,53~ por *R$ 24,99* (-55%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 1,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1gLFfxwx8v\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820md-mtomas5r6fpd70",
+      "link": "https://s.shopee.com.br/1gLFfxwx8v"
+    },
+    {
+      "id": "shopee:23793272502:1798282131359",
+      "criadoEm": 1798282131359,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Luva Academia Feminina Masculina Luvinha de Treino Musculação Crossfit Protetor de Mão Grip Mini Palma Hidrolight Par*\n🏷️ Oferta nº 19157 · Shopee\n\n💰 De ~R$ 49,67~ por *R$ 29,80* (-40%)\n📉 Menor preço em 29 dias\n⭐ 4,9 · 548 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8AYjPuYCxa\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825a5-mw81yuslkdtxc4",
+      "link": "https://s.shopee.com.br/8AYjPuYCxa"
+    },
+    {
+      "id": "shopee:42333308193:1798282134717",
+      "criadoEm": 1798282134717,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit de gel construtor sólido OsNailmall 3 peças: caneta dupla ponta para extensão e modelagem 3D de unhas, manicure*\n🏷️ Oferta nº 19192 · Shopee\n\n💰 De ~R$ 36,61~ por *R$ 20,50* (-44%)\n📉 Menor preço em 6 dias\n⭐ 4,9 · 167 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1BOxkIQ3S1\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134253-82584-mrhydy3x6zus77",
+      "link": "https://s.shopee.com.br/1BOxkIQ3S1"
+    },
+    {
+      "id": "shopee:58017721700:1798282138041",
+      "criadoEm": 1798282138041,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Blusinha Frente Única Poliamida UV50+ Costa Nua Premium Halter Forro Duplo*\n🏷️ Oferta nº 19156 · Shopee\n\n💰 De ~R$ 49,83~ por *R$ 32,89* (-34%)\n⭐ 4,9 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3qPkFwohk8\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m6-mszp4lpbdq119c",
+      "link": "https://s.shopee.com.br/3qPkFwohk8"
+    },
+    {
+      "id": "shopee:58270869125:1798283531597",
+      "criadoEm": 1798283531597,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Cartão De Memória 8/16/32/64/128/256/512/1TB Ultra A1 Classe 10 Alta Velocidade*\n🏷️ Oferta nº 18674 · Shopee\n\n💰 De ~R$ 72,38~ por *R$ 20,99* (-71%)\n📉 Menor preço em 5 dias\n⭐ 4,7 · 8,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2BHTPhTBHp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825ap-mv28kjc3ttz528",
+      "link": "https://s.shopee.com.br/2BHTPhTBHp"
+    },
+    {
+      "id": "shopee:58264910845:1798283535179",
+      "criadoEm": 1798283535179,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Balança Colher Digital Pega Ração Dosador Precisão LCD Para Pet Cachorro Gato Cozinha Alimentos Receitas*\n🏷️ Oferta nº 18814 · Shopee\n\n💰 De ~R$ 88,87~ por *R$ 39,99* (-55%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 346 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3LTSMY0NZj\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lq-mvn098mnovepa2",
+      "link": "https://s.shopee.com.br/3LTSMY0NZj"
+    },
+    {
+      "id": "shopee:12898135555:1798283538196",
+      "criadoEm": 1798283538196,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Ração Special Dog Adulto Carne 15 kg*\n🏷️ Oferta nº 19204 · Shopee\n\n💰 De ~R$ 248,81~ por *R$ 106,99* (-57%)\n📉 Menor preço em 29 dias\n⭐ 4,9 · 290 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9fNTzEY1qu\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134201-23010-n00tmehryqmv7c",
+      "link": "https://s.shopee.com.br/9fNTzEY1qu"
+    },
+    {
+      "id": "shopee:20997608223:1798283541215",
+      "criadoEm": 1798283541215,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Caixa de som Bluetooth Portátil Com Led RGB Portátil FM USB TWS 30W Para Praia, Festa ou Viagem*\n🏷️ Oferta nº 17872 · Shopee\n\n💰 De ~R$ 297,33~ por *R$ 115,96* (-61%)\n⭐ 4,8 · 3,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/50beWCwVbf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lqo1mmf95gcjc2",
+      "link": "https://s.shopee.com.br/50beWCwVbf"
+    },
+    {
+      "id": "shopee:22399138453:1798283544878",
+      "criadoEm": 1798283544878,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Cartão Memória Micro SD Ultra 128G e 64G Com Adaptador p/ Computador e Câmera Fotográfica NOVA2*\n🏷️ Oferta nº 19205 · Shopee\n\n💰 De ~R$ 41,00~ por *R$ 28,70* (-30%)\n📉 Menor preço em 5 dias\n⭐ 4,8 · 166 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3qPhOlMpuZ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rfhf-m9rfrfs7tiua27",
+      "link": "https://s.shopee.com.br/3qPhOlMpuZ"
+    },
+    {
+      "id": "shopee:18599607913:1798283548222",
+      "criadoEm": 1798283548222,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Macaquinho Feminino Duna Amarração Frontal*\n🏷️ Oferta nº 19206 · Shopee\n\n💰 De ~R$ 69,98~ por *R$ 34,99* (-50%)\n⭐ 4,8 · 1,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/gSiaSnXjf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m7-mqysuyymkr2dd0",
+      "link": "https://s.shopee.com.br/gSiaSnXjf"
+    },
+    {
+      "id": "shopee:58207069055:1798283551554",
+      "criadoEm": 1798283551554,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Blusa Feminina Gola Halter Crepe Premium Elegante Casual*\n🏷️ Oferta nº 19207 · Shopee\n\n💰 De ~R$ 42,21~ por *R$ 28,70* (-32%)\n📉 Menor preço em 29 dias\n⭐ 4,8 · 440 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fV00pWIwd\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820ld-ms02b1wm6tc502",
+      "link": "https://s.shopee.com.br/8fV00pWIwd"
+    },
+    {
+      "id": "shopee:51511297240:1798283554894",
+      "criadoEm": 1798283554894,
+      "loja": "shopee",
+      "categoria": "bebe",
+      "texto": "🔥 *Kit 6 Peças Mordedor Bebe Sensorial Macio Silicone Soft Macio Chocalho Bolinha Halter Baby Ball*\n🏷️ Oferta nº 19208 · Shopee\n\n💰 De ~R$ 31,87~ por *R$ 23,90* (-25%)\n📉 Menor preço em 24 dias\n⭐ 4,9 · 244 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJnnaQatm\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820la-mosavt5i5ipxef",
+      "link": "https://s.shopee.com.br/AAJnnaQatm"
+    },
+    {
+      "id": "shopee:18398161750:1798285470656",
+      "criadoEm": 1798285470656,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *HUAWEI WiFi AX2S | Roteador | WS7000 V2 | Dual Band | 4 Antenas | 5 GHz Wi-Fi 6*\n🏷️ Oferta nº 19211 · Shopee\n\n💰 De ~R$ 497,06~ por *R$ 169,00* (-66%)\n⭐ 5,0 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4fyo25L3Mg\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-me9rity3qqkg1d",
+      "link": "https://s.shopee.com.br/4fyo25L3Mg"
+    },
+    {
+      "id": "mercadolivre:MLB28308602:1798285474464",
+      "criadoEm": 1798285474464,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *GameMax GX-Series GX700WBKPSS7710BR fonte de alimentação 80 plus gold 700w black cor preto*\n🏷️ Oferta nº 19212 · Mercado Livre\n\n💰 De ~R$ 570,59~ por *R$ 339,00* (-41%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/gamemax-gx-series-gx700wbkpss7710br-fonte-de-alimentacao-80-plus-gold-700w-black-cor-preto/p/MLB28308602?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_620015-MLA99505889660_112025-AB.webp",
+      "link": "https://www.mercadolivre.com.br/gamemax-gx-series-gx700wbkpss7710br-fonte-de-alimentacao-80-plus-gold-700w-black-cor-preto/p/MLB28308602?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:21999547254:1798285478104",
+      "criadoEm": 1798285478104,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit Glosslicious Franciny Ehlke*\n🏷️ Oferta nº 19213 · Shopee\n\n💰 De ~R$ 88,87~ por *R$ 39,99* (-55%)\n📉 Menor preço em 8 dias\n⭐ 4,9 · 3,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnbuJso1s\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-7rdx9-m1hdyejmzzw614",
+      "link": "https://s.shopee.com.br/6AnbuJso1s"
+    },
+    {
+      "id": "shopee:43377177625:1798285481486",
+      "criadoEm": 1798285481486,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit Bride Franciny Gloss Iluminador E Blush Casamento Prata*\n🏷️ Oferta nº 19214 · Shopee\n\n💰 De ~R$ 139,75~ por *R$ 27,95* (-80%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1qeckM9IoM\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-822xi-mi4o37f502yo01",
+      "link": "https://s.shopee.com.br/1qeckM9IoM"
+    },
+    {
+      "id": "shopee:47964489857:1798285484854",
+      "criadoEm": 1798285484854,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit 800 Tufos de Cílios 30D 40D 50D 60D Curvatura D 9-18mm Extensão DIY*\n🏷️ Oferta nº 19215 · Shopee\n\n💰 De ~R$ 63,40~ por *R$ 29,80* (-53%)\n📉 Menor preço em 30 dias\n⭐ 4,9 · 2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6q3IhXqGfo\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/cn-11134207-820l4-mqxge4zrtbt2f2",
+      "link": "https://s.shopee.com.br/6q3IhXqGfo"
+    },
+    {
+      "id": "shopee:58209895415:1798285488373",
+      "criadoEm": 1798285488373,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Mochila de Viagem Masculina e Feminina Impermeável e Reforçada com Compartimento para Notebook*\n🏷️ Oferta nº 18732 · Shopee\n\n💰 De ~R$ 296,22~ por *R$ 79,98* (-73%)\n⭐ 4,9 · 3,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8Ks8CltCHQ\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lt-mqlaz28gmeps37",
+      "link": "https://s.shopee.com.br/8Ks8CltCHQ"
+    },
+    {
+      "id": "shopee:23899298854:1798285491764",
+      "criadoEm": 1798285491764,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Pestanas Postiças Autocolantes SUNNYS 10-16 mm |Naturais | Fácil Aplicação em 30s | Com cola incluída*\n🏷️ Oferta nº 19216 · Shopee\n\n💰 De ~R$ 105,24~ por *R$ 39,99* (-62%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 2,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2BHT8y828S\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134201-820mc-mqkdk9g04hz4f2",
+      "link": "https://s.shopee.com.br/2BHT8y828S"
+    },
+    {
+      "id": "shopee:22297438072:1798285495181",
+      "criadoEm": 1798285495181,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *KIT 12 unidades Mini Espelho De Maquiagem Portátil Com 5 Pcs Pincéis De Maquiagem Lupa Mão Segurar Bolso Dobrável Maqui*\n🏷️ Oferta nº 19217 · Shopee\n\n💰 De ~R$ 104,98~ por *R$ 69,29* (-34%)\n⭐ 4,9 · 1,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5qAlVhu4hm\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-ltflffuljjlrc1",
+      "link": "https://s.shopee.com.br/5qAlVhu4hm"
+    },
+    {
+      "id": "shopee:22095409150:1798287236407",
+      "criadoEm": 1798287236407,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Mascara DESMAIA FIOS Coreana Salão in Casa Liso Coreano 300g | Desmaia Fios Anti Frizz Brilho 3D e Nutrição*\n🏷️ Oferta nº 19221 · Shopee\n\n💰 De ~R$ 58,28~ por *R$ 34,97* (-40%)\n📉 Menor preço em 7 dias\n⭐ 4,8 · 981 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/60UF0Wf2w8\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82593-mwhlzs2gbi17dd",
+      "link": "https://s.shopee.com.br/60UF0Wf2w8"
+    },
+    {
+      "id": "shopee:22698935480:1798287239919",
+      "criadoEm": 1798287239919,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Tesoura de Cozinha Multiuso Forte - Corta Osso de Frango e Peixe, Carnes, Legumes, Aço Inoxidável Profissional*\n🏷️ Oferta nº 19222 · Shopee\n\n💰 De ~R$ 99,62~ por *R$ 25,90* (-74%)\n⭐ 4,8 · 1,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8fV0BQUtWO\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l7-mmgtr8n3phj41e",
+      "link": "https://s.shopee.com.br/8fV0BQUtWO"
+    },
+    {
+      "id": "shopee:23998943440:1798287243221",
+      "criadoEm": 1798287243221,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Vestido Feminino Curto Estampado Com Alça De Regulagem e Elastex*\n🏷️ Oferta nº 19223 · Shopee\n\n💰 De ~R$ 70,16~ por *R$ 39,99* (-43%)\n⭐ 4,9 · 4,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2LawdmxkQu\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m4-mttxy5gumlflba",
+      "link": "https://s.shopee.com.br/2LawdmxkQu"
+    },
+    {
+      "id": "convite:2026-12-26:0",
+      "criadoEm": 1798286400000,
+      "loja": "convite",
+      "texto": "Bom dia! 🛒 Perdeu alguma oferta hoje? Veja tudo o que já saiu.\n\n👇 Acesse e veja todas:\n🌐 https://matapreco.com.br/bio.html",
+      "textos": {
+        "canal": "Bom dia! 🛒 Perdeu alguma oferta hoje? Veja tudo o que já saiu.\n\n👇 Acesse e veja todas:\n🌐 https://matapreco.com.br/bio.html",
+        "grupo": "Bom dia! 🛒 Perdeu alguma oferta hoje? Veja tudo o que já saiu.\n\n👇 Acesse e veja todas:\n🌐 https://matapreco.com.br/bio.html"
+      },
+      "imagem": "https://matapreco.com.br/bio-ofertas.png?v=1798286400000",
+      "link": ""
+    }
+  ]
+}
