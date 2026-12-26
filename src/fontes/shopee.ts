@@ -109,6 +109,7 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
     'pré treino', 'corda de pular', 'tênis de corrida', 'garrafa academia', 'luva academia', 'bola de vôlei', 'patins',
   ],
   pet: [
+    'gaiola para passaro', 'acessorio aquario peixe',
     'ração cachorro', 'cama para cachorro', 'arranhador para gato', 'coleira peitoral cachorro', 'comedouro bebedouro pet', 'brinquedo para cachorro',
     'ração gato', 'areia para gato', 'tapete higiênico cachorro', 'petisco cachorro', 'fonte bebedouro gato', 'caixa de transporte pet',
     'roupa para cachorro', 'casinha para cachorro', 'brinquedo para gato', 'escova para pet', 'shampoo pet', 'guia retrátil cachorro',

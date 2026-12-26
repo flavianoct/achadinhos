@@ -7,6 +7,7 @@ import { reservarNumerosDosAgendados } from './agendados.ts';
 import { destinosAbertos, type Config } from './config.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { formatarPreco } from './mensagem.ts';
+import { ESTILO_DA_BARRA, barraDoCelular } from './barra.ts';
 import { FONTES, ICONE, estiloDaMarca, nomeDaMarca, simbolo } from './marca.ts';
 
 /** Teto de segurança de ofertas na página (o dia normal fica bem abaixo disso) e quantas aparecem em cada página. */
@@ -171,12 +172,12 @@ ${blog ? `<meta property="og:title" content="${esc(`${nome}: todas as ofertas de
 <meta property="og:image:width" content="1280"><meta property="og:image:height" content="720">
 <meta name="twitter:card" content="summary_large_image">` : ''}
 <style>
-:root{color-scheme:dark;--fundo:#0E0E10;--bg:#0E0E10;--card:#17171B;--tx:#fff;--mut:#A9A9B3;--bd:#2A2A31;--cor:#FFD60A;--cor2:#FFD60A;--ok:#4cd694;--okbg:#10281e;--lar:#FFD60A;--tg:#2AABEE}
+:root{color-scheme:light;--fundo:#0E0E10;--bg:#F3F3F5;--card:#fff;--tx:#121214;--mut:#5A5A65;--bd:#E2E2E8;--cor:#FFD60A;--cor2:#FFD60A;--ok:#0B7A43;--okbg:#E0F5E9;--cartao:#fff;--borda:#E2E2E8;--suave:#5A5A65;--cor-texto:#0E0E10;--lar:#FFD60A;--tg:#2AABEE}
 ${estiloDaMarca()}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(520px 320px at 50% -80px,rgba(255,214,10,.22),transparent 70%) no-repeat var(--bg)}
-main{max-width:520px;margin:0 auto;padding:10px 16px 48px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 Barlow,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:520px;margin:0 auto;padding:0 16px 48px}
 /* Cabeçalho numa linha só: no celular, quem chega precisa ver logo a caixa do número. */
-.marca{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 10px}.logo{display:block;flex:none}
+.marca{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 -16px 14px;padding:12px 16px;background:#0E0E10;color:#fff}.logo{display:block;flex:none}
 h1{font-size:26px;margin:0;font-weight:400}
 .botao{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;font-weight:800;font-size:14px;padding:10px 12px;border-radius:12px;margin:0 0 7px;box-shadow:0 6px 18px rgba(16,24,40,.12)}
 .botao.telegram{background:var(--tg);color:#041018}
@@ -189,20 +190,20 @@ ul{list-style:none;margin:0;padding:0}
 .oferta img,.semfoto{width:96px;height:96px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
 .semfoto{background:var(--bd)}
 .info{min-width:0;flex:1}.titulo{margin:0 0 4px;font-size:14px;font-weight:600}
-.preco{margin:0 0 8px;font-size:15px}.preco strong{font-size:22px;color:var(--cor2)}.preco s{color:var(--mut);font-size:13px;text-decoration-color:var(--cor)}
-.selo{display:inline-block;background:var(--cor);color:#0E0E10;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px}
+.preco{margin:0 0 8px;font-size:15px}.preco strong{display:inline-block;font:italic 900 25px/1 "Barlow Condensed","Arial Narrow",Impact,sans-serif;color:#0E0E10;background:radial-gradient(circle at 12px 50%,#fff 3px,transparent 3.5px),var(--cor);padding:6px 11px 6px 22px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}.preco s{color:var(--mut);font-size:13px}
+.selo{display:inline-block;background:#D10500;color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px}
 .selo.verde{background:var(--okbg);color:var(--ok)}
-.ver{display:block;text-align:center;background:var(--lar);color:#0E0E10;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px}
+.ver{display:block;text-align:center;background:#121214;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px}
 .fim{margin-top:20px}
-.busca{margin:0 0 14px}.busca label{display:block;font-weight:700;margin:0 0 6px}.busca input{width:100%;font:inherit;padding:13px 14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}.busca input:focus{outline:none;border-color:var(--cor)}.busca-info{font-size:13px;color:var(--mut);margin:6px 2px 0;min-height:1.2em}
+.busca{margin:0 0 14px}.busca label{display:block;font-weight:700;margin:0 0 6px}.busca input{width:100%;font:inherit;padding:13px 14px;border-radius:12px;border:2px solid var(--bd);background:var(--card);color:var(--tx)}.busca input:focus{outline:3px solid var(--cor);border-color:var(--tx)}.busca-info{font-size:13px;color:var(--mut);margin:6px 2px 0;min-height:1.2em}
 .extra{display:none}.achou .extra{display:flex}.escondido,.achou .escondido{display:none}
-.semresultado{background:var(--card);border:1px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-size:14px}.semresultado.escondido{display:none}.semresultado a{color:var(--cor2);font-weight:700}
+.semresultado{background:var(--card);border:1px dashed var(--bd);border-radius:14px;padding:14px;text-align:center;color:var(--mut);font-size:14px}.semresultado.escondido{display:none}.semresultado a{color:#B80500;font-weight:700}
 .vazio{text-align:center;color:var(--mut)}
 .total{color:var(--mut);font-weight:600}
 .paginas{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:6px 0 4px}.paginas button{font:inherit;font-weight:800;font-size:15px;min-width:42px;height:42px;padding:0 10px;border-radius:10px;border:2px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer}.paginas button[aria-current="page"]{background:var(--cor);border-color:var(--cor);color:#0E0E10}.paginas button:disabled{opacity:.35;cursor:default}.paginas .ret{color:var(--mut);padding:0 2px}.paginas .pag-info{flex-basis:100%;text-align:center;color:var(--mut);font-size:13px;margin:2px 0 0}
 .num{display:inline-block;background:var(--cor2);color:#0E0E10;font-size:13px;font-weight:800;padding:2px 10px;border-radius:99px;margin:0 0 6px}.numero{background:var(--cor2);color:#0E0E10;border-radius:20px;padding:18px 14px;margin:0 0 18px;box-shadow:0 10px 30px rgba(255,214,10,.25)}.numero label{display:block;font-size:17px;line-height:1.35;text-align:center;margin:0 0 12px}.numero label strong{display:block;font-size:22px;font-weight:800}.numero input{width:100%;font:inherit;font-size:30px;font-weight:800;text-align:center;padding:14px;border-radius:14px;border:4px solid #0E0E10;background:#fff;color:#0E0E10}.numero input::placeholder{font-size:17px;font-weight:600;color:#6b6b75}.numero input:focus{outline:4px solid #fff}.numero .oferta .ver{background:#FFD60A}.numero .oferta{margin:12px 0 0}.numero .nao{color:#0E0E10;font-weight:700;text-align:center;margin:10px 0 0;font-size:14px}
-#achou .oferta .titulo{color:#fff}
 .nota{color:var(--mut);font-size:12px;text-align:center;margin-top:22px}
+${ESTILO_DA_BARRA}
 </style>
 </head>
 <body>
@@ -227,6 +228,7 @@ ${cartoes}
   </div>` : ''}
   <p class="nota">Publi: os links são de afiliado e o site pode ganhar uma comissão, sem custo extra para você. Preços e estoque podem mudar a qualquer momento. Atualizado em ${esc(atualizado)}.</p>
 </main>
+${blog ? barraDoCelular(config, 'bio.html', { precos: true, guias: true }) : ''}
 ${porNumero.script}
 <script>
 (function(){

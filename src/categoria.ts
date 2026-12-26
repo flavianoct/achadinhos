@@ -1,4 +1,5 @@
 import { ehEletronico } from './eletronicos.ts';
+import { parteDoProduto } from './partes.ts';
 import { nichoPeloNome } from './nome-do-produto.ts';
 
 /**
@@ -187,8 +188,8 @@ export function pontuarCategorias(titulo: string): Array<{ categoria: string; po
 
 /** Casos que citam o assunto do nicho sem ser dele: bicho de pelúcia não é produto para pet, e enfeite impresso em 3D não é material de impressão. */
 const FORA_DO_NICHO: Record<string, RegExp> = {
-  tech: /\b(triturador|picador|processador) (eletrico )?(de )?(alimentos?|carnes?|legumes)\b|\bpicador triturador\b/,
-  pet: /\b(gato|gatinho|cachorro|cachorrinho|cao)s? de pelucia\b|\blavar loucas?\b/,
+  tech: /\b(triturador|picador|processador) (eletrico )?(de )?(alimentos?|carnes?|legumes)\b|\bpicador triturador\b|\bcaixas? (para|de) (telefone|celular|smartphone)\b|\binvolucros?\b|\bcontrole (bluetooth |gamer |sem fio |joystick )*(para|pra) (celular|telefone|smartphone)\b/,
+  pet: /\b(gato|gatinho|cachorro|cachorrinho|cao)s? de pelucia\b|\blavar loucas?\b|\bpetisqueiras?\b|\b(adesivos?|stickers?)\b|\bair ?tag\b/,
   impressao3d: /\b(em|por) impressao 3d\b|\b(impress[oa]|feit[oa])s? em 3d\b/,
 };
 
@@ -209,13 +210,15 @@ export function categorizar(titulo: string): string {
   }
   const pelosPontos = melhor?.categoria ?? 'geral';
   // Nestes a contagem já é segura: palavra de pet, de impressão 3D, de gamer ou de criança, aparelho eletrônico e nicho criado pelo dono.
+  // Pet e impressão 3D têm grupo só deles (eletrônicos também, com a regra própria em src/eletronicos.ts): sem reconhecer o tipo do produto (src/partes.ts), ele vai para o geral.
+  if (['pet', 'impressao3d'].includes(pelosPontos) && parteDoProduto(pelosPontos, titulo) === 'outros' && !ajustes[pelosPontos]?.mais.some((p) => contemPalavra(t, p))) return 'geral';
   if (['pet', 'impressao3d', 'games'].includes(pelosPontos) || novos.some((n) => n.chave === pelosPontos)) return pelosPontos;
   if (pelosPontos === 'bebe' && DE_CRIANCA.test(t)) return pelosPontos;
   if (pelosPontos === 'tech') return pelosPontos;
   // Palavra que o dono pôs ou tirou de um nicho (página Configurar) manda mais que os nomes de fábrica.
   if (Object.values(ajustes).some((a) => a.mais.some((p) => contemPalavra(t, p)))) return pelosPontos;
   const nome = nichoPeloNome(t);
-  if (!nome || ajustes[nome.nicho]?.menos.some((p) => contemPalavra(nome.nome, p))) return pelosPontos;
+  if (!nome || FORA_DO_NICHO[nome.nicho]?.test(t) || ajustes[nome.nicho]?.menos.some((p) => contemPalavra(nome.nome, p))) return pelosPontos;
   return nome.nicho;
 }
 

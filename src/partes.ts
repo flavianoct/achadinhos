@@ -56,6 +56,7 @@ const REGRAS: Record<string, Array<[chave: string, nome: string, produtos: strin
     ['conforto', 'Camas, casinhas e transporte', 'cama|caminha|casinha|casa|toca|caixa de transporte|caixa transporte|bolsa|mochila|colchonete|cobertor'],
     ['passeio', 'Coleiras e roupinhas', 'coleira|peitoral|guia|roupa|roupinha|vestido|focinheira|bone|capa'],
     ['brinquedos', 'Brinquedos e arranhadores', 'brinquedo|arranhador|mordedor|bolinha|varinha|pelucia'],
+    ['aves', 'Pássaros e aquário', 'gaiola|viveiro|aquario|calopsita|periquito|passaro|peixe'],
   ],
   bebe: [
     ['brinquedos', 'Brinquedos', 'brinquedo|boneca|boneco|carrinho de friccao|carrinhos de friccao|pista|hot wheels|lego|bloco|massinha|lousa|jogo|quebra-cabeca|pelucia|caminhao|cozinha|livro|tapete de atividades|tapete agua|controle remoto|tablet infantil|celular infantil|laptop infantil|camera infantil|mattel|lanca bolhas'],

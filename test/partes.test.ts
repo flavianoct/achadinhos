@@ -1,3 +1,4 @@
+import { categorizar } from '../src/categoria.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { BUSCAS_DO_GRUPO, BUSCAS_POR_NICHO } from '../src/fontes/shopee.ts';
@@ -28,4 +29,21 @@ test('partes: o produto vai para a parte do nome dele, e não do que vem depois 
   ];
   for (const [nicho, titulo, parte] of casos) assert.equal(parteDoProduto(nicho, titulo), parte, titulo);
   assert.deepEqual(partesDoNicho('geral'), []);
+});
+
+test('grupos por assunto: o que só cita o assunto não entra no grupo dele', () => {
+  for (const [titulo, proibido] of [
+    ['Caixa Para Telefone Motorola Moto G53 G34 G24 Power', 'tech'],
+    ['WUYI Invólucro Para Xiaomi Redmi Note 15 Pro', 'tech'],
+    ['Controle Bluetooth Gamer Sem Fio para Celular Android iPhone', 'tech'],
+    ['Kit 10 Petisqueira Barquinha Canoa Petiscos Churrasco Festa', 'pet'],
+    ['Kit 36 Cartelas de Adesivos Decorativos Pet Shop Com Cachorros', 'pet'],
+    ['Smart Air Tag Rastreador Bluetooth para iPhone e Pet', 'pet'],
+  ] as const) assert.notEqual(categorizar(titulo), proibido, titulo);
+  for (const [titulo, certo] of [
+    ['Ração para Cachorro Adulto 15kg', 'pet'],
+    ['Gaiola Viveiro para Calopsitas', 'pet'],
+    ['Filamento PLA 1kg 1,75mm para Impressora 3D', 'impressao3d'],
+    ['Smartphone Jovi Y21 128GB', 'tech'],
+  ] as const) assert.equal(categorizar(titulo), certo, titulo);
 });
