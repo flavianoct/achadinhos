@@ -196,6 +196,8 @@ const DE_CRIANCA = /\b(bebe|bebes|infantil|infantis|crianca|criancas|brinquedo|b
 
 export function categorizar(titulo: string): string {
   const t = normalizar(titulo);
+  // "Vestido de Malha para Cachorro": roupa de bicho é de pet, por mais palavras de moda que o título tenha.
+  if (/\bpara (cachorr[oa]s?|cao|caes|gat[oa]s?|pets?)\b/.test(t) && ['roupa', 'vestido', 'fantasia', 'casaco', 'camiseta'].some((p) => contemPalavra(t, p))) return 'pet';
   let melhor: { categoria: string; pontos: number } | undefined;
   // Capinha, película e suporte citam o aparelho, mas não são eletrônicos: vão para o nicho seguinte que casar, ou para o geral.
   const eletronico = ehEletronico(t, ajustes.tech?.mais);

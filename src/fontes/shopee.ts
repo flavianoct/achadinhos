@@ -82,8 +82,12 @@ export const BUSCAS_POR_NICHO: Record<string, string[]> = {
   casa: ['air fryer', 'garrafa térmica', 'organizador', 'panela', 'luminária', 'ventilador', 'jogo de lençol'],
   games: ['cadeira gamer', 'mouse gamer', 'teclado gamer', 'headset gamer', 'controle ps4'],
   beleza: ['secador de cabelo', 'chapinha', 'perfume', 'skincare', 'kit maquiagem'],
-  // Roupa feminina primeiro: é o que mais vende pelo olho e rende Reel de galeria (vestido, conjunto, saia, blusa).
-  moda: ['vestido midi', 'vestido longo', 'conjunto feminino', 'saia midi', 'blusa feminina', 'macacão feminino', 'vestido de festa', 'bolsa feminina', 'tênis casual', 'óculos de sol', 'relógio feminino', 'mochila'],
+  // Roupa feminina e masculina alternadas; calçado, bolsa e acessório no meio, para nenhum tomar o lugar da roupa.
+  moda: [
+    'vestido midi', 'camiseta masculina', 'conjunto feminino', 'bermuda masculina', 'vestido longo', 'calça masculina', 'saia midi', 'camisa masculina',
+    'blusa feminina', 'tênis casual', 'calça feminina', 'conjunto masculino', 'macacão feminino', 'bolsa feminina', 'camisa polo masculina',
+    'vestido de festa', 'óculos de sol', 'cueca boxer kit', 'short feminino', 'relógio feminino', 'jaqueta masculina', 'mochila', 'regata masculina', 'relógio masculino',
+  ],
   esporte: ['creatina', 'whey protein', 'halter', 'tapete yoga', 'garrafa academia'],
   pet: [
     'ração cachorro', 'cama para cachorro', 'arranhador para gato', 'coleira peitoral cachorro', 'comedouro bebedouro pet', 'brinquedo para cachorro',

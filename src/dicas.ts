@@ -293,6 +293,55 @@ export const EXPLICACOES_DOS_CRITERIOS: Record<string, string[]> = {
     'Em alguns consoles, jogar online exige assinatura paga. Some esse custo ao comparar.',
     'Kits com jogos ou segundo controle podem compensar. Compare o preço de cada item separado.',
   ],
+  'vestidos': [
+    'Compare busto, cintura e quadril com a tabela em centímetros. O M de uma loja pode ser o P de outra.',
+    'Algodão e linho são mais frescos; malha com elastano se ajusta ao corpo. Veja a composição no anúncio.',
+    'Tecido claro e fino pode marcar ou ficar transparente. Veja se o anúncio fala em forro ou bojo.',
+    'As fotos dos clientes mostram a cor e o caimento de verdade. Procure alguém com medidas parecidas com as suas.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'conjuntos-femininos': [
+    'Compare busto, cintura e quadril com a tabela em centímetros. O M de uma loja pode ser o P de outra.',
+    'Algodão e linho são mais frescos; malha com elastano se ajusta ao corpo. Veja a composição no anúncio.',
+    'Tecido claro e fino pode marcar ou ficar transparente. Veja se o anúncio fala em forro ou bojo.',
+    'As fotos dos clientes mostram a cor e o caimento de verdade. Procure alguém com medidas parecidas com as suas.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'blusas-femininas': [
+    'Compare busto, cintura e quadril com a tabela em centímetros. O M de uma loja pode ser o P de outra.',
+    'Algodão e linho são mais frescos; malha com elastano se ajusta ao corpo. Veja a composição no anúncio.',
+    'Tecido claro e fino pode marcar ou ficar transparente. Veja se o anúncio fala em forro ou bojo.',
+    'As fotos dos clientes mostram a cor e o caimento de verdade. Procure alguém com medidas parecidas com as suas.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'calcas-femininas': [
+    'Compare busto, cintura e quadril com a tabela em centímetros. O M de uma loja pode ser o P de outra.',
+    'Algodão e linho são mais frescos; malha com elastano se ajusta ao corpo. Veja a composição no anúncio.',
+    'Tecido claro e fino pode marcar ou ficar transparente. Veja se o anúncio fala em forro ou bojo.',
+    'As fotos dos clientes mostram a cor e o caimento de verdade. Procure alguém com medidas parecidas com as suas.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'camisetas-masculinas': [
+    'Meça uma peça que já serve bem e compare com a tabela em centímetros. O tamanho muda entre fabricantes.',
+    'Algodão é mais fresco no dia a dia; poliéster e poliamida secam rápido e vão bem no treino.',
+    'Costura reforçada na gola, nos ombros e na barra ajuda a peça a não deformar nas lavagens.',
+    'Divida o preço pela quantidade de peças. Confira também se dá para escolher as cores do kit.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'bermudas-masculinas': [
+    'Meça uma peça que já serve bem e compare com a tabela em centímetros. O tamanho muda entre fabricantes.',
+    'Algodão é mais fresco no dia a dia; poliéster e poliamida secam rápido e vão bem no treino.',
+    'Costura reforçada na gola, nos ombros e na barra ajuda a peça a não deformar nas lavagens.',
+    'Divida o preço pela quantidade de peças. Confira também se dá para escolher as cores do kit.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
+  'calcas-masculinas': [
+    'Meça uma peça que já serve bem e compare com a tabela em centímetros. O tamanho muda entre fabricantes.',
+    'Algodão é mais fresco no dia a dia; poliéster e poliamida secam rápido e vão bem no treino.',
+    'Costura reforçada na gola, nos ombros e na barra ajuda a peça a não deformar nas lavagens.',
+    'Divida o preço pela quantidade de peças. Confira também se dá para escolher as cores do kit.',
+    'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
+  ],
 };
 
 /** A explicação do critério de posição `i` do tipo, se houver. */
