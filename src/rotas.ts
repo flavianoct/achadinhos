@@ -1,5 +1,6 @@
-import { CATEGORIAS } from './categoria.ts';
+import { CATEGORIAS, normalizar } from './categoria.ts';
 import type { Config } from './config.ts';
+import { ehAparelhoDeGame } from './eletronicos.ts';
 
 /** O canal geral aceita este nicho? GERAL_NICHOS (vazio = todos) menos GERAL_SEM_NICHOS. */
 export function geralAceita(categoria: string, config: Config): boolean {
@@ -60,6 +61,15 @@ export function temWhatsappDoNicho(categoria: string, config: Config): boolean {
 /** O nicho tem canal do Telegram ou grupo/canal de WhatsApp só dele? */
 export function nichoTemDestinoProprio(categoria: string, config: Config): boolean {
   return Boolean(config.rotas.porCategoria[categoria]) || temWhatsappDoNicho(categoria, config);
+}
+
+/**
+ * De qual nicho é o canal que recebe a oferta. Quase sempre o dela; aparelho de Games (videogame, controle, headset) vai para o canal de
+ * Eletrônicos enquanto Games não tem canal próprio. A oferta continua sendo de Games no site e nas contas do dia.
+ */
+export function nichoDoCanal(oferta: { categoria: string; titulo: string }, config: Config): string {
+  if (oferta.categoria !== 'games' || nichoTemDestinoProprio('games', config) || !nichoTemDestinoProprio('tech', config)) return oferta.categoria;
+  return ehAparelhoDeGame(normalizar(oferta.titulo)) ? 'tech' : 'games';
 }
 
 /** Pontuação mínima para a oferta do nicho entrar na fila: a do nicho (NICHO_PONTOS_MINIMOS) ou a de todos (PONTOS_MINIMOS). */

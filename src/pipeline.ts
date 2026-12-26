@@ -7,7 +7,7 @@ import { CATEGORIAS, categorizar, contemPalavra, normalizar } from './categoria.
 import { avaliar, comissaoBaixa, degrauDeComissao } from './filtro.ts';
 import { melhorVendedor, mesmoTipoDeProduto, parecidoComAlgum } from './parecidos.ts';
 import { elegivelParaGuia, tipoDeGuia } from './guias.ts';
-import { cotaDoGeralAgora, destinosDaOferta, geralAceita, limiteNoGeral, lojaParaEvitar, nichosAbaixoDaMeta, nichosNoLimite, nichoTemDestinoProprio, pontosMinimosDoNicho, temWhatsappDoNicho } from './rotas.ts';
+import { cotaDoGeralAgora, destinosDaOferta, geralAceita, limiteNoGeral, lojaParaEvitar, nichoDoCanal, nichosAbaixoDaMeta, nichosNoLimite, nichoTemDestinoProprio, pontosMinimosDoNicho, temWhatsappDoNicho } from './rotas.ts';
 import { ErroTelegram, type Publicador } from './telegram.ts';
 import type { Fonte, Loja, OfertaAvaliada } from './types.ts';
 
@@ -190,6 +190,8 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
   let oferta: OfertaAvaliada | undefined;
   let destinos: string[] = [];
   let geralCheio = false;
+  let canal = 'geral';
+  let foraDoGeral = false;
   const postsHoje = banco.postsPorCategoria(1, agora);
   const cheios = nichosNoLimite(postsHoje, config);
   // Nichos que só rendem post para o grupo deles nesta rodada (cota do geral cheia): ficam de fora quando `somenteGeral`.
@@ -254,9 +256,12 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
     // Nicho com canal ou grupo próprio que já usou a cota de hoje no geral (GERAL_LIMITES): o resto do dia vai só para o dele.
     const limiteGeral = limiteNoGeral(oferta.categoria, config);
     geralCheio = limiteGeral > 0 && banco.postsNoGeralHoje(oferta.categoria, agora) >= cotaDoGeralAgora(limiteGeral, config, hora);
-    destinos = destinosDaOferta(oferta.categoria, config, geralCheio);
+    // Aparelho de Games usa o canal de Eletrônicos; se o geral não aceita Games, ele também não entra lá por esse caminho.
+    canal = nichoDoCanal(oferta, config);
+    foraDoGeral = geralCheio || (canal !== oferta.categoria && !geralAceita(oferta.categoria, config));
+    destinos = destinosDaOferta(canal, config, foraDoGeral);
     // Sem canal no Telegram, mas com grupo ou canal de WhatsApp do nicho: vai só para o WhatsApp.
-    if (destinos.length || temWhatsappDoNicho(oferta.categoria, config)) break;
+    if (destinos.length || temWhatsappDoNicho(canal, config)) break;
     banco.removerDaFila(oferta.loja, oferta.idProduto);
     oferta = undefined;
   }
@@ -296,14 +301,14 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
   // grupos e canais pelo nicho dela).
   // O WhatsApp (chip do dono, sem API oficial) recebe só as melhores de cada rodada (WHATSAPP_POR_RODADA); o Telegram posta todas.
   // A cota do WhatsApp (WHATSAPP_POR_RODADA) é dos canais gerais. Nicho que o geral não aceita e que tem grupo próprio não concorre com ela: o ritmo dele já é controlado pelos mínimos e limites do nicho.
-  const soNoGrupoDoNicho = temWhatsappDoNicho(oferta.categoria, config) && (!geralAceita(oferta.categoria, config) || geralCheio);
+  const soNoGrupoDoNicho = temWhatsappDoNicho(canal, config) && (!geralAceita(oferta.categoria, config) || geralCheio);
   const cabeNoWhatsapp = soNoGrupoDoNicho || config.whatsapp.porRodada <= 0 || banco.whatsappNosUltimosMinutos(20, agora) < config.whatsapp.porRodada;
   // Com a cota do geral cheia, a mensagem só serve ao grupo do nicho; sem grupo de WhatsApp do nicho, não há para quem mandar.
-  const semDestinoNoWhatsapp = geralCheio && !temWhatsappDoNicho(oferta.categoria, config);
+  const semDestinoNoWhatsapp = geralCheio && !temWhatsappDoNicho(canal, config);
   if (config.whatsapp.ativo && cabeNoWhatsapp && !semDestinoNoWhatsapp) {
     // Com o número da oferta ligado (INSTAGRAM_CODIGO_NA_BIO), a mensagem leva o mesmo nº dos Reels e da página da bio.
     const numero = config.instagram.codigoNaBio && /^https:\/\//i.test(oferta.link) ? banco.numeroDaOferta({ titulo: oferta.titulo, link: oferta.link, imagem: oferta.imagem, loja: oferta.loja }, agora) : undefined;
-    banco.guardarParaWhatsapp(oferta, montarMensagemWhatsapp(oferta, rodapeDoWhatsapp(config), numero), agora, geralCheio);
+    banco.guardarParaWhatsapp({ ...oferta, categoria: canal }, montarMensagemWhatsapp(oferta, rodapeDoWhatsapp(config), numero), agora, foraDoGeral);
   }
   if (config.social.ativo) banco.guardarParaSocial(oferta, agora);
   banco.removerDaFila(oferta.loja, oferta.idProduto);

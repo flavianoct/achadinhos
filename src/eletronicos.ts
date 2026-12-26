@@ -50,3 +50,15 @@ export function ehEletronico(titulo: string, extras: string[] = []): boolean {
   // Depois de um "+" ou "com", a capa é brinde do aparelho; solta no título, ela é o produto.
   return !avulsa.test(t);
 }
+
+/** Aparelhos do nicho Games que também são eletrônicos (o jogo em si e as pecinhas de reposição não são). */
+const APARELHOS_DE_GAME = ['console', 'videogame', 'video game', 'controle', 'joystick', 'gamepad', 'game pad', 'manete', 'dualsense', 'dualshock', 'volante gamer', 'fonte gamer'];
+const JOGO = /^(?:jogo|game|tampa|botao|botoes|borracha|borrachinha|grip)s?(?![a-z0-9])|(?<![a-z0-9])(?:midia fisica|midia digital|fisico|(?:standard|deluxe|special|gold|ultimate) edition)(?![a-z0-9])/;
+const CONSOLE_NO_COMECO = /^(?:novo |sony |microsoft )*(?:playstation [345]|ps[45]|xbox (?:series|one)|nintendo switch)(?![a-z0-9])/;
+
+/** Produto de Games (título sem acento, em minúsculas) que é aparelho: videogame, controle, headset, mouse, teclado, monitor. Jogo, cadeira, capa e suporte não. */
+export function ehAparelhoDeGame(titulo: string): boolean {
+  const t = titulo.replace(/\s+/g, ' ').trim();
+  if (JOGO.test(t)) return false;
+  return ehEletronico(t, CONSOLE_NO_COMECO.test(t) ? [...APARELHOS_DE_GAME, 'playstation', 'ps4', 'ps5', 'xbox', 'nintendo switch'] : APARELHOS_DE_GAME);
+}
