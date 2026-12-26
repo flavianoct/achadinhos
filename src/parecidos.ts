@@ -36,7 +36,7 @@ const CURTAS_DO_NICHO: Record<string, Set<string>> = {
 const RAZAO_MINIMA = 0.6;
 
 /** As palavras que identificam o produto: só letras, 4 ou mais, sem as genéricas e sem plural ("telhas" = "telha"). */
-export function palavrasDoProduto(titulo: string, nicho?: string): string[] {
+function separarPalavras(titulo: string, nicho?: string): string[] {
   const comuns = nicho ? COMUNS_DO_NICHO[nicho] : undefined;
   const vistas = new Set<string>();
   for (const bruta of semAcento(titulo.toLowerCase()).split(nicho ? /[^a-z0-9]+/ : /[^a-z]+/)) {
@@ -49,6 +49,18 @@ export function palavrasDoProduto(titulo: string, nicho?: string): string[] {
     if (!GENERICAS.has(p) && !GENERICAS.has(bruta) && !comuns?.has(p) && !comuns?.has(bruta)) vistas.add(p);
   }
   return [...vistas];
+}
+
+/** O mesmo título é comparado com muitos outros ao montar o site: guarda o resultado. */
+const PALAVRAS_JA_VISTAS = new Map<string, string[]>();
+export function palavrasDoProduto(titulo: string, nicho?: string): string[] {
+  const chave = `${nicho ?? ''}|${titulo}`;
+  let palavras = PALAVRAS_JA_VISTAS.get(chave);
+  if (!palavras) {
+    if (PALAVRAS_JA_VISTAS.size > 20_000) PALAVRAS_JA_VISTAS.clear();
+    PALAVRAS_JA_VISTAS.set(chave, (palavras = separarPalavras(titulo, nicho)));
+  }
+  return palavras;
 }
 
 /**

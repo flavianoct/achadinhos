@@ -187,6 +187,7 @@ export function pontuarCategorias(titulo: string): Array<{ categoria: string; po
 
 /** Casos que citam o assunto do nicho sem ser dele: bicho de pelúcia não é produto para pet, e enfeite impresso em 3D não é material de impressão. */
 const FORA_DO_NICHO: Record<string, RegExp> = {
+  tech: /\b(triturador|picador|processador) (eletrico )?(de )?(alimentos?|carnes?|legumes)\b|\bpicador triturador\b/,
   pet: /\b(gato|gatinho|cachorro|cachorrinho|cao)s? de pelucia\b|\blavar loucas?\b/,
   impressao3d: /\b(em|por) impressao 3d\b|\b(impress[oa]|feit[oa])s? em 3d\b/,
 };

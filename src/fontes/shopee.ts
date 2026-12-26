@@ -77,30 +77,55 @@ export function converterItemShopee(item: any): Oferta | undefined {
  * As buscas de cada nicho. Cada nicho tem as suas, para todos serem alimentados (e não só os que dominam o ranking de vendas).
  * O dono pode trocar tudo por SHOPEE_PALAVRAS (ou TEMA).
  */
+// Cada nicho cobre todas as suas partes (src/partes.ts), alternadas; parte sem busca some do site, e o teste de partes não deixa passar.
 export const BUSCAS_POR_NICHO: Record<string, string[]> = {
-  tech: ['fone bluetooth', 'smartwatch', 'caixa de som bluetooth', 'carregador', 'power bank', 'smart tv'],
-  casa: ['air fryer', 'garrafa térmica', 'organizador', 'panela', 'luminária', 'ventilador', 'jogo de lençol'],
-  games: ['cadeira gamer', 'mouse gamer', 'teclado gamer', 'headset gamer', 'controle ps4'],
-  beleza: ['secador de cabelo', 'chapinha', 'perfume', 'skincare', 'kit maquiagem'],
+  tech: [
+    'fone bluetooth', 'smartwatch', 'smartphone', 'carregador', 'smart tv', 'mouse sem fio recarregável', 'lâmpada inteligente wifi', 'caixa de som bluetooth',
+    'relógio inteligente', 'celular 128gb', 'power bank', 'projetor', 'teclado sem fio', 'interruptor inteligente', 'câmera wi-fi externa',
+  ],
+  casa: [
+    'air fryer', 'garrafa térmica', 'jogo de lençol', 'luminária', 'organizador', 'torneira cozinha', 'ventilador', 'panela',
+    'toalha de banho', 'mesa de cabeceira', 'lixeira', 'chuveiro', 'liquidificador', 'jogo de panelas', 'edredom', 'cadeira escritório',
+    'mop', 'guarda sol', 'cafeteira', 'potes herméticos', 'travesseiro', 'tapete sala', 'varal', 'aspirador de pó',
+  ],
+  games: [
+    'cadeira gamer', 'mouse gamer', 'controle ps4', 'jogo ps5', 'teclado gamer', 'controle sem fio pc', 'jogo nintendo switch', 'headset gamer',
+    'puff gamer', 'controle ps5', 'console playstation', 'mousepad gamer',
+  ],
+  beleza: [
+    'secador de cabelo', 'perfume masculino', 'skincare', 'kit maquiagem', 'barbeador elétrico', 'chapinha', 'perfume feminino', 'protetor solar facial',
+    'batom', 'aparador de pelos', 'shampoo', 'perfume árabe', 'hidratante corporal', 'esmalte', 'depilador elétrico', 'body splash',
+    'escova secadora', 'sérum facial',
+  ],
   // Roupa feminina e masculina alternadas; calçado, bolsa e acessório no meio, para nenhum tomar o lugar da roupa.
   moda: [
     'vestido midi', 'camiseta masculina', 'conjunto feminino', 'bermuda masculina', 'vestido longo', 'calça masculina', 'saia midi', 'camisa masculina',
     'blusa feminina', 'tênis casual', 'calça feminina', 'conjunto masculino', 'macacão feminino', 'bolsa feminina', 'camisa polo masculina',
     'vestido de festa', 'óculos de sol', 'cueca boxer kit', 'short feminino', 'relógio feminino', 'jaqueta masculina', 'mochila', 'regata masculina', 'relógio masculino',
+    'sandália feminina', 'kit camiseta básica', 'tênis masculino', 'kit meias', 'chinelo',
   ],
-  esporte: ['creatina', 'whey protein', 'halter', 'tapete yoga', 'garrafa academia'],
+  esporte: [
+    'creatina', 'halter', 'bola de futebol', 'bicicleta', 'whey protein', 'tapete yoga', 'chuteira', 'barraca camping',
+    'pré treino', 'corda de pular', 'tênis de corrida', 'garrafa academia', 'luva academia', 'bola de vôlei', 'patins',
+  ],
   pet: [
     'ração cachorro', 'cama para cachorro', 'arranhador para gato', 'coleira peitoral cachorro', 'comedouro bebedouro pet', 'brinquedo para cachorro',
     'ração gato', 'areia para gato', 'tapete higiênico cachorro', 'petisco cachorro', 'fonte bebedouro gato', 'caixa de transporte pet',
     'roupa para cachorro', 'casinha para cachorro', 'brinquedo para gato', 'escova para pet', 'shampoo pet', 'guia retrátil cachorro',
     'sachê gato', 'cama para gato',
   ],
-  bebe: ['carrinho de bebê', 'mamadeira', 'kit enxoval bebê', 'babá eletrônica', 'brinquedo educativo'],
-  ferramentas: ['furadeira', 'parafusadeira', 'kit ferramentas', 'trena a laser', 'lanterna recarregável'],
+  bebe: [
+    'carrinho de bebê', 'mamadeira', 'brinquedo educativo', 'roupa infantil menina', 'triciclo infantil', 'babá eletrônica', 'boneca', 'kit enxoval bebê',
+    'blocos de montar', 'conjunto infantil menino', 'cadeirinha bebê', 'fralda', 'hot wheels', 'vestido infantil', 'babador bebê',
+  ],
+  ferramentas: [
+    'furadeira', 'kit ferramentas', 'trena a laser', 'lanterna recarregável', 'extensão elétrica', 'parafusadeira', 'jogo de chaves', 'nível a laser',
+    'refletor led', 'fechadura eletrônica', 'esmerilhadeira', 'alicate', 'multímetro', 'lanterna tática', 'serra',
+  ],
   impressao3d: [
     'filamento pla', 'impressora 3d', 'filamento petg', 'bico impressora 3d', 'mesa pei', 'resina impressora 3d', 'secador de filamento',
     'filamento pla silk', 'hotend impressora 3d', 'filamento tpu', 'creality', 'bambu lab', 'filamento abs', 'extrusora impressora 3d',
-    'tubo ptfe impressora 3d', 'caneta 3d', 'filamento pla 1kg', 'elegoo', 'anycubic', 'fep impressora resina',
+    'tubo ptfe impressora 3d', 'caneta 3d', 'caneta 3d refil filamento', 'filamento pla 1kg', 'elegoo', 'anycubic', 'fep impressora resina',
     'filamento pla velvet', 'filamento pla matte', 'filamento petg 1kg', 'filamento sunlu', 'filamento masterprint', 'filamento voolt3d',
     'filamento 3dfila', 'filamento sol3d', 'filamento esun', 'filamento pla+', 'filamento asa', 'filamento nylon', 'filamento abs 1kg',
     'resina uv 3d', 'resina lavavel em agua', 'impressora 3d resina', 'impressora 3d creality ender', 'impressora 3d bambu lab a1',

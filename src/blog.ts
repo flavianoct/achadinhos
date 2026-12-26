@@ -15,7 +15,7 @@ import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, tipoDeGuia, TIPOS_DE
 import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
-import { PARTES_DA_MODA, parteDaModa } from './moda.ts';
+import { parteDoProduto, partesDoNicho } from './partes.ts';
 import { compararMarcas, duvidasEntreMarcas, type ProdutoDaMarca } from './marcas.ts';
 import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, identidadeDoTitulo, vaiParaABusca, type PaginaDePreco } from './precos.ts';
 import type { OfertaAvaliada } from './types.ts';
@@ -237,8 +237,8 @@ interface Site {
   amazon: AchadoDaAmazon[];
   /** Páginas fixas de preço por produto. */
   precos: PaginaDePreco[];
-  /** Toda a moda vista hoje: a página de Moda separa roupa feminina, masculina, calçado... */
-  modaDeHoje?: OfertaAvaliada[];
+  /** Tudo o que foi visto hoje: a página de cada assunto separa em partes (roupa feminina, masculina, calçado...). */
+  deHoje?: OfertaAvaliada[];
 }
 
 /** O post do dia ainda interessa a quem pesquisa? */
@@ -1133,15 +1133,22 @@ function pagina404(site: Site): string {
   return moldura(site, { arquivo: '404.html', titulo: 'Página não encontrada', descricao: `Esta página não existe mais. Veja os guias de compra e as ofertas de hoje do ${site.config.blog.nome}.`, corpo });
 }
 
-/** Quantos produtos cada parte da Moda mostra. */
+/** Quantos produtos cada parte do assunto mostra. */
 const PRODUTOS_POR_PARTE = 8;
 
-/** A Moda de hoje em partes (roupa feminina, masculina, calçados...), com atalhos no começo. Parte sem produto hoje não aparece. */
-function partesDaModa(ofertas: OfertaAvaliada[]): string {
-  const partes = PARTES_DA_MODA.map((p) => ({ ...p, itens: semRepetidos(ofertas.filter((o) => parteDaModa(o.titulo) === p.chave && !/infantil|juvenil/i.test(o.titulo)).slice(0, PRODUTOS_POR_PARTE * 5)).slice(0, PRODUTOS_POR_PARTE) })).filter((p) => p.itens.length);
+/** As ofertas de hoje do assunto em partes (roupa feminina, masculina, calçados...), com atalhos no começo. Parte sem produto hoje não aparece. */
+function ofertasEmPartes(nicho: string, ofertas: OfertaAvaliada[]): string {
+  const doNicho = ofertas.filter((o) => o.categoria === nicho && (nicho !== 'moda' || !/infantil|juvenil/i.test(o.titulo)));
+  const porParte = new Map<string, OfertaAvaliada[]>();
+  for (const o of doNicho) {
+    const chave = parteDoProduto(nicho, o.titulo);
+    porParte.set(chave, [...(porParte.get(chave) ?? []), o]);
+  }
+  const partes = partesDoNicho(nicho).map((p) => ({ ...p, itens: semRepetidos((porParte.get(p.chave) ?? []).slice(0, PRODUTOS_POR_PARTE * 5)).slice(0, PRODUTOS_POR_PARTE) })).filter((p) => p.itens.length);
   if (!partes.length) return '';
-  return `<nav class="chips" aria-label="Partes da moda">${partes.map((p) => `<a href="#moda-${p.chave}">${esc(p.nome)}</a>`).join('')}</nav>
-  ${partes.map((p) => `<h2 class="secao" id="moda-${p.chave}">${esc(p.nome)}</h2>\n  <ul class="posts vitrine">\n${p.itens.map(cartaoDaHome).join('\n')}\n</ul>`).join('\n  ')}`;
+  return `<p class="intro apoio">Ofertas de ${esc(nomeDoTema(nicho))} de hoje, separadas por tipo. Toque para ir direto:</p>
+  <nav class="chips" aria-label="Partes do assunto">${partes.map((p) => `<a href="#parte-${p.chave}">${esc(p.nome)}</a>`).join('')}</nav>
+  ${partes.map((p) => `<h2 class="secao" id="parte-${p.chave}">${esc(p.nome)}</h2>\n  <ul class="posts vitrine">\n${p.itens.map(cartaoDaHome).join('\n')}\n</ul>`).join('\n  ')}`;
 }
 
 function paginaDoTema(site: Site, tema: string): string {
@@ -1159,7 +1166,7 @@ function paginaDoTema(site: Site, tema: string): string {
       : 'Prefere comparar com calma? Veja os guias de compra, que reúnem os produtos mais bem avaliados de cada tipo e explicam o que olhar antes de decidir.',
     'Os preços mudam o tempo todo: confira sempre o valor na loja antes de comprar. Para entender como montamos cada lista, leia <a href="sobre.html">Como escolhemos os produtos</a>.',
   ];
-  const emPartes = tema === 'moda' ? partesDaModa(site.modaDeHoje ?? []) : '';
+  const emPartes = ofertasEmPartes(tema, site.deHoje ?? []);
   // As ofertas de hoje logo no começo; grupo, guias e explicação vêm depois.
   const corpo = `  <h1>${esc(nome)}: ofertas do dia${guias.length ? ' e guias de compra' : ''}</h1>
   ${menuDeAssuntos(site, tema)}
@@ -1900,7 +1907,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     .sort((a, b) => b.dados.itens.length - a.dados.itens.length || a.titulo.localeCompare(b.titulo, 'pt-BR'));
   const amazon = lerAchadosDaAmazon(b.amazonArquivo);
   const precos = atualizarPaginasDePreco(banco, b.paginasDePreco, agora);
-  const site: Site = { config, posts, hoje, agora, temas, guias, amazon, precos, modaDeHoje: deHoje.filter((o) => o.categoria === 'moda') };
+  const site: Site = { config, posts, hoje, agora, temas, guias, amazon, precos, deHoje };
 
   mkdirSync(b.pasta, { recursive: true });
   if (b.url && (await gravarImagemPadrao(b.pasta, b.nome))) site.imagemPadrao = `${b.url}/og-padrao.png`;
