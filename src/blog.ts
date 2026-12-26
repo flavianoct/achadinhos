@@ -261,24 +261,36 @@ function redesDaMarca(b: Config['blog']): string[] {
 /** Muda sempre que o CSS muda, para o navegador não usar uma cópia antiga guardada. */
 let VERSAO_DO_ESTILO = '1';
 
-/** Em qualquer página: se o produto de um botão tem número (numeros.json), mostra "Oferta nº X" antes dele. Sem o arquivo, nada muda. */
+/** Em qualquer página: mostra "Oferta nº X" antes do botão de cada produto. Os números vêm dentro da própria página (ver `comNumeros`), sem baixar a lista toda. */
 const SCRIPT_DOS_NUMEROS = `(function(){
   var links=[].slice.call(document.querySelectorAll('a[rel~="sponsored"]'));
-  if(!links.length||!window.fetch)return;
-  fetch('numeros.json').then(function(r){return r.ok?r.json():{};}).then(function(d){
-    var porLink={};Object.keys(d).forEach(function(n){porLink[d[n][1]]=n;});
-    var feitos=[];
+  var guardados=document.getElementById('numeros-da-pagina');
+  if(!links.length||!guardados)return;
+  try{
+    var porLink=JSON.parse(guardados.textContent),feitos=[];
     links.forEach(function(a){
       var n=porLink[a.getAttribute('href')],pai=a.parentNode;
       if(!n||feitos.indexOf(pai)>=0)return;
       feitos.push(pai);
       var s=document.createElement('span');
       s.textContent='Oferta nº '+n;
-      s.setAttribute('style','display:inline-block;margin:0 8px 8px 0;padding:4px 12px;border-radius:99px;background:#FFD60A;color:#0E0E10;font-weight:800;font-size:14px');
+      s.setAttribute('style','display:inline-block;width:fit-content;align-self:flex-start;justify-self:start;margin:0 8px 8px 0;padding:3px 10px;border-radius:99px;background:#EDEDF1;color:#3A3A42;font-weight:700;font-size:13px');
       pai.insertBefore(s,a);
     });
-  }).catch(function(){});
+  }catch(e){}
 })();`;
+
+/** Põe na página o número de cada produto que ela mostra: {link da loja: número}. */
+export function comNumeros(html: string, numeroDoLink: (link: string) => number | undefined): string {
+  const numeros: Record<string, number> = {};
+  for (const [a] of html.matchAll(/<a [^>]*sponsored[^>]*>/g)) {
+    const link = /href="([^"]+)"/.exec(a)?.[1]?.replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+    const numero = link && !(link in numeros) ? numeroDoLink(link) : undefined;
+    if (link && numero) numeros[link] = numero;
+  }
+  if (!Object.keys(numeros).length) return html;
+  return html.replace('</head>', () => `<script type="application/json" id="numeros-da-pagina">${JSON.stringify(numeros).replace(/</g, '\\u003c')}</script>\n</head>`);
+}
 
 /** Os assuntos com desenho e cor própria: o mesmo menu em todas as páginas de lista. */
 function menuDeAssuntos(site: Site, atual?: string): string {
@@ -1945,10 +1957,22 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
 
   mkdirSync(b.pasta, { recursive: true });
   if (b.url && (await gravarImagemPadrao(b.pasta, b.nome))) site.imagemPadrao = `${b.url}/og-padrao.png`;
+  // "Oferta nº X": todo produto que aparece em qualquer página tem número, preso ao link exato dele (o mesmo do post e do direct).
+  // Quem numera é a própria gravação da página, olhando os botões de loja dela: assim lista nova nenhuma fica sem número.
+  const produtoDoLink = new Map<string, { titulo: string; link: string; imagem?: string; loja?: string }>();
+  for (const a of amazon) { const link = linkDoAchado(a, config.amazon.tag); if (link) produtoDoLink.set(link, { titulo: a.titulo, link, imagem: a.imagem, loja: 'amazon' }); }
+  for (const o of [...guias.flatMap((g) => (g.dados.marcas ?? []).map((m) => m.oferta)), ...deHoje, ...precos.map((p) => p.oferta), ...[...posts, ...guias].flatMap((p) => p.dados.itens)]) if (o.link) produtoDoLink.set(o.link, o);
+  const numerados = new Map<string, number>();
+  const numeroDoLink = (link: string): number | undefined => {
+    const o = produtoDoLink.get(link);
+    if (o && !numerados.has(link)) numerados.set(link, banco.numeroDaOferta({ titulo: o.titulo, link: o.link, imagem: o.imagem, loja: o.loja }, agora));
+    return numerados.get(link);
+  };
   const gravar = (arquivo: string, html: string) => {
-    writeFileSync(join(b.pasta, arquivo), html, 'utf8');
+    writeFileSync(join(b.pasta, arquivo), config.instagram.codigoNaBio ? comNumeros(html, numeroDoLink) : html, 'utf8');
     resultado.paginas.push(arquivo);
   };
+  banco.juntando(() => {
   for (const post of posts) gravar(post.arquivo, paginaDoPost(site, post));
   for (const guia of guias) gravar(guia.arquivo, paginaDoGuia(site, guia));
   if (guias.length) gravar('guias.html', paginaDosGuias(site));
@@ -1973,9 +1997,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   gravar('index.html', paginaInicial(site));
   gravar('404.html', pagina404(site));
   gravar('busca.html', paginaDeBusca(site));
-  // "Oferta nº X": toda oferta que aparece no blog tem número, preso ao link exato dela (o mesmo do post e do direct).
-  // Os produtos da página Preços também: sem isso, quem não passou por post nem guia aparecia sem "Oferta nº".
-  if (config.instagram.codigoNaBio) for (const o of [...[...posts, ...guias].flatMap((p) => p.dados.itens), ...precos.map((p) => p.oferta)].reverse()) if (o.link) banco.numeroDaOferta({ titulo: o.titulo, link: o.link, imagem: o.imagem, loja: o.loja }, agora);
+  });
   writeFileSync(join(b.pasta, 'busca.json'), JSON.stringify(indiceDeBusca(posts.filter((p) => p.dia === hoje), guias)), 'utf8');
 
   // Remove páginas que não existem mais (posts vencidos, categorias vazias, formato antigo), para não ficar oferta velha no ar.

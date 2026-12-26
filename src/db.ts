@@ -1018,6 +1018,19 @@ export class Banco {
     return Number((this.db.prepare(`SELECT numero FROM ofertas_numeradas WHERE link = ?`).get(o.link) as { numero: number }).numero);
   }
 
+  /** Várias gravações numa ida só ao disco (milhares de números novos, um a um, levariam minutos). Se algo falhar, nada fica pela metade. */
+  juntando<T>(fazer: () => T): T {
+    this.db.exec('BEGIN');
+    try {
+      const r = fazer();
+      this.db.exec('COMMIT');
+      return r;
+    } catch (e) {
+      this.db.exec('ROLLBACK');
+      throw e;
+    }
+  }
+
   /** Grava um número escolhido (o que já está desenhado num vídeo). Os próximos automáticos continuam depois do mais alto. */
   reservarNumero(numero: number, o: { link: string; titulo: string; imagem?: string; loja?: string }, agora: Date): void {
     this.db.prepare(`INSERT OR IGNORE INTO ofertas_numeradas (numero, link, titulo, imagem, loja, visto_em) VALUES (?, ?, ?, ?, ?, ?)`).run(numero, o.link, o.titulo, o.imagem ?? null, o.loja ?? null, agora.getTime());
