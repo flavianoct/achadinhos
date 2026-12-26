@@ -17,7 +17,7 @@ import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
 import { parteDoProduto, partesDoNicho } from './partes.ts';
-import { compararMarcas, duvidasEntreMarcas, type ProdutoDaMarca } from './marcas.ts';
+import { marcaDoTitulo, compararMarcas, duvidasEntreMarcas, type ProdutoDaMarca } from './marcas.ts';
 import { atualizarPaginasDePreco, perguntasDoPreco, respostaDoPreco, identidadeDoTitulo, vaiParaABusca, type PaginaDePreco } from './precos.ts';
 import type { OfertaAvaliada } from './types.ts';
 import { ESTILO_DA_BARRA, barraDoCelular } from './barra.ts';
@@ -562,7 +562,7 @@ function paginaDoGuia(site: Site, guia: Guia): string {
         itemListElement: d.itens.map((o, i) => ({
           '@type': 'ListItem',
           position: i + 1,
-          item: { '@type': 'Product', name: o.titulo, ...(urlSegura(o.imagem) ? { image: urlSegura(o.imagem) } : {}), url: o.link, offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(vistoRecentemente(o, site.agora) ? { availability: 'https://schema.org/InStock' } : {}), ...(NOME_DA_LOJA[o.loja] ? { seller: { '@type': 'Organization', name: NOME_DA_LOJA[o.loja] } } : {}) } },
+          item: { '@type': 'Product', name: o.titulo, ...marcaParaOGoogle(o.titulo, guia.tipo.slug), description: descricaoParaOGoogle(o), ...(urlSegura(o.imagem) ? { image: urlSegura(o.imagem) } : {}), url: o.link, offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(vistoRecentemente(o, site.agora) ? { availability: 'https://schema.org/InStock' } : {}), ...(NOME_DA_LOJA[o.loja] ? { seller: { '@type': 'Organization', name: NOME_DA_LOJA[o.loja] } } : {}) } },
         })),
       },
       { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })) },
@@ -647,6 +647,17 @@ function graficoGrande(p: PaginaDePreco): string {
 }
 
 /** Página fixa de um produto: a resposta primeiro ("está barato?"), depois o gráfico, os números e as alternativas. */
+/** A marca, quando o título diz qual é. Sem marca reconhecida o campo não vai: nada é inventado. */
+function marcaParaOGoogle(titulo: string, slug: string): { brand?: { '@type': 'Brand'; name: string } } {
+  const marca = marcaDoTitulo(titulo, slug);
+  return marca ? { brand: { '@type': 'Brand', name: marca } } : {};
+}
+
+/** Descrição do produto só com o que o anúncio e o robô sabem. Nota, frete e troca são da loja, não nossos: não são declarados. */
+function descricaoParaOGoogle(o: { titulo: string; loja: string; preco: number }): string {
+  return `${o.titulo}. Vendido na ${NOME_DA_LOJA[o.loja] ?? 'loja'}, visto por ${formatarPreco(o.preco)}.`;
+}
+
 function paginaDePreco(site: Site, p: PaginaDePreco, texto: string | undefined): string {
   const o = p.oferta;
   const loja = NOME_DA_LOJA[o.loja] ?? o.loja;
@@ -661,7 +672,7 @@ function paginaDePreco(site: Site, p: PaginaDePreco, texto: string | undefined):
   const descricao = a && r ? `${p.nome}: ${formatarPreco(a.atual)} em ${dataBr(p.vistoEm)}. Está barato? ${r.curta}. Menor preço registrado: ${formatarPreco(a.menor)}. Veja o gráfico.` : `${p.nome}: histórico de preço registrado dia a dia.`;
   const dadosEstruturados = {
     '@graph': [
-      { '@type': 'Product', name: p.nome, ...(imagem ? { image: imagem } : {}), description: o.titulo, ...(canonica ? { url: canonica } : {}), offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(recente ? { availability: 'https://schema.org/InStock' } : {}), seller: { '@type': 'Organization', name: loja } } },
+      { '@type': 'Product', name: p.nome, ...(imagem ? { image: imagem } : {}), ...marcaParaOGoogle(o.titulo, p.tipo.slug), description: descricaoParaOGoogle(o), ...(canonica ? { url: canonica } : {}), offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(recente ? { availability: 'https://schema.org/InStock' } : {}), seller: { '@type': 'Organization', name: loja } } },
       ...(faq.length ? [{ '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })) }] : []),
     ],
   };

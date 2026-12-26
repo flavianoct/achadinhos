@@ -204,6 +204,8 @@ test('guias: a página sai com tabela, comparativo, perguntas frequentes, dados 
   assert.equal(ld[1].itemListElement[0].item.offers.priceCurrency, 'BRL');
   assert.equal(ld[1].itemListElement[0].item.offers.availability, 'https://schema.org/InStock', 'visto há poucas horas: em estoque');
   assert.deepEqual(ld[1].itemListElement[0].item.offers.seller, { '@type': 'Organization', name: 'Mercado Livre' });
+  assert.ok(ld[1].itemListElement[0].item.description.startsWith(ld[1].itemListElement[0].item.name), 'o Google recebe a descrição do produto');
+  assert.equal(ld[1].itemListElement[0].item.offers.shippingDetails, undefined, 'frete e troca são da loja: não são declarados');
   assert.equal(ld[1].itemListElement[0].item.aggregateRating, undefined, 'sem número de avaliações, nada de aggregateRating inventado');
   assert.equal(ld[1].itemListElement[0].item.review, undefined);
   assert.deepEqual(ld[3].itemListElement.map((x: any) => x.name), ['Início', 'Guias', 'Melhores fones de ouvido bluetooth de 2026: top 5 comparados']);
