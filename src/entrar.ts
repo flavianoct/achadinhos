@@ -19,9 +19,20 @@ const FORA_DO_ANUNCIO = new RegExp(`\\b(?:${[
   'calcinhas?', 'cuecas?', 'lingerie', 'sutias?', 'biquinis?', 'intim[ao]s?', 'sensua(?:l|is)', 'sexy', 'erotic[ao]s?', 'adult[ao]s?', 'corpo', 'corporal', 'depila\\w*', 'barbeador\\w*',
   'clarea\\w*', 'emagre\\w*', 'massag\\w*', 'dor', 'dores', 'saude', 'pressao', 'glic\\w*', 'termometro', 'clorexidina', 'antipulgas?', 'remedio', 'medicament\\w*', 'suplement\\w*', 'vitaminas?',
   'vapes?', 'cigarr\\w*', 'tabaco', 'narguil\\w*', 'isqueiros?', 'cervej\\w*', 'vinhos?', 'whisky', 'facas?', 'canivetes?', 'armas?', 'airsoft', 'espi[ao]\\w*',
-  'replica', 'primeira linha', 'origina(?:l|is)', 'apple', 'iphone', 'airpods', 'sanitari[ao]s?', 'higienic[ao]s?',
+  'replica', 'primeira linha', 'origina(?:l|is)', 'apple', 'iphone', 'airpods', 'airdots', 'alaxe', 'echo (?:dot|pop|show)', 'jbl', 'boombox', 'beats', 'dyson', 'stanley', 'sanitari[ao]s?', 'higienic[ao]s?',
 ].join('|')})\\b`);
+/** Cartão de memória e pen drive: há muita cópia com nome de marca, e o robô não tem como conferir. */
+const MEMORIA = /\b(?:cart(?:ao|oes) (?:de )?memoria|(?:micro ?)?sd(?:xc|hc| card)|micro ?sd|pen ?drives?|flash drive)\b/;
+/** Relógio inteligente só entra com marca própria no nome: os sem marca costumam imitar o visual de outro. */
+const RELOGIO = /\b(?:smart ?watch(?:es)?|smart ?band|relogios? (?:inteligentes?|smart\w*|digita(?:l|is))|watch)\b/;
+const RELOGIO_DE_MARCA = /\b(?:amazfit|huawei|haylou|garmin|xiaomi|redmi|mibro|samsung|casio|technos|mondaine)\b/;
 const PRODUTOS = 6;
+
+/** O produto pode aparecer numa página de anúncio? Recebe o título do anúncio da loja. */
+export function podeNoAnuncio(titulo: string): boolean {
+  const t = normalizar(titulo);
+  return !FORA_DO_ANUNCIO.test(t) && !MEMORIA.test(t) && (!RELOGIO.test(t) || RELOGIO_DE_MARCA.test(t));
+}
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -35,7 +46,7 @@ function linkPrincipal(o: OpcaoDeGrupo): OpcaoDeGrupo['links'][number] {
 /** Produtos de hoje que podem aparecer numa página de anúncio, um de cada assunto por vez. */
 export function produtosDoAnuncio(nicho: string, deHoje: OfertaAvaliada[]): OfertaAvaliada[] {
   const nichos = NICHOS_NO_ANUNCIO.filter((n) => (nicho === 'geral' ? n !== 'impressao3d' : n === nicho));
-  const filas = nichos.map((n) => deHoje.filter((o) => o.categoria === n && /^https:/.test(o.imagem ?? '') && !FORA_DO_ANUNCIO.test(normalizar(o.titulo))).slice(0, 30));
+  const filas = nichos.map((n) => deHoje.filter((o) => o.categoria === n && /^https:/.test(o.imagem ?? '') && podeNoAnuncio(o.titulo)).slice(0, 30));
   const misturados = Array.from({ length: 30 }, (_, i) => filas.map((f) => f[i])).flat().filter((o): o is OfertaAvaliada => Boolean(o));
   return semRepetidos(misturados).slice(0, PRODUTOS);
 }
