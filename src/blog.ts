@@ -1,6 +1,7 @@
 import { categoriaAtual, NICHOS } from './categoria.ts';
 import { mesmoTipoDeProduto, semRepetidos } from './parecidos.ts';
 import { scriptDoContador } from './contador.ts';
+import { paginasDeEntrada } from './entrar.ts';
 import { chaveDoIndexNow, llmsTxt } from './seo.ts';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -198,7 +199,7 @@ function descricaoSeo(s: string): string {
 }
 
 /** Nome do produto para listas e tabelas: curto, sem reticências, sem terminar em palavra de ligação. */
-function tituloDoProduto(titulo: string, largura = 40): string {
+export function tituloDoProduto(titulo: string, largura = 40): string {
   return tituloParaArte(titulo, largura).join(' ');
 }
 
@@ -1958,6 +1959,8 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
   if (precos.length) gravar('precos.html', paginaDosPrecos(site));
   if (opcoesDeGrupo(config).length) {
     gravar('grupos.html', paginaDosGrupos(site));
+    // Destino dos anúncios: uma página para o canal geral e uma para cada assunto.
+    for (const p of paginasDeEntrada(config, deHoje, site.imagemPadrao)) gravar(p.arquivo, p.html);
     // Quem digita sem o "s" chega na mesma página.
     gravar('grupo.html', '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Grupos de ofertas</title><meta name="robots" content="noindex"><link rel="canonical" href="grupos.html"><meta http-equiv="refresh" content="0;url=grupos.html"></head><body><a href="grupos.html">Escolher um grupo de ofertas</a></body></html>');
   }
@@ -1977,7 +1980,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
 
   // Remove páginas que não existem mais (posts vencidos, categorias vazias, formato antigo), para não ficar oferta velha no ar.
   for (const arquivo of readdirSync(b.pasta)) {
-    if (/^(post|categoria|ofertas|melhores|preco)-[a-z0-9-]+\.html$/.test(arquivo) && !resultado.paginas.includes(arquivo)) unlinkSync(join(b.pasta, arquivo));
+    if (/^(post|categoria|ofertas|melhores|preco|entrar)-[a-z0-9-]+\.html$/.test(arquivo) && !resultado.paginas.includes(arquivo)) unlinkSync(join(b.pasta, arquivo));
   }
 
   writeFileSync(join(b.pasta, 'estilo.css'), ESTILO, 'utf8');
@@ -1986,7 +1989,7 @@ export async function gerarBlog(banco: Banco, config: Config, agora: Date = new 
     const endereco = (arquivo: string) => `${b.url}/${arquivo === 'index.html' ? '' : arquivo}`;
     // No mapa só vai o que interessa a quem pesquisa: sem a busca interna, os posts vencidos e as páginas de preço paradas.
     const alteracao = new Map<string, number>([...posts, ...guias, ...precos].map((p) => [p.arquivo, p.atualizadoEm]));
-    const fora = new Set(['404.html', 'busca.html', 'grupo.html', 'arquivo.html', ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
+    const fora = new Set(['404.html', 'busca.html', 'grupo.html', 'arquivo.html', ...resultado.paginas.filter((p) => p.startsWith('entrar')), ...posts.filter((p) => !postNaBusca(p, agora)).map((p) => p.arquivo), ...precos.filter((p) => !vaiParaABusca(p, hoje)).map((p) => p.arquivo)]);
     const noMapa = resultado.paginas.filter((a) => !fora.has(a));
     // Data só onde ela é verdadeira: dizer "mudou agora" em tudo, toda hora, faz o Google ignorar a data do site inteiro.
     const urls = noMapa.map((a) => `  <url><loc>${esc(endereco(a))}</loc>${alteracao.has(a) ? `<lastmod>${new Date(alteracao.get(a)!).toISOString()}</lastmod>` : ''}</url>`);

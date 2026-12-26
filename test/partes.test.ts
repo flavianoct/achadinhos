@@ -36,6 +36,7 @@ test('grupos por assunto: o que só cita o assunto não entra no grupo dele', ()
     ['Caixa Para Telefone Motorola Moto G53 G34 G24 Power', 'tech'],
     ['WUYI Invólucro Para Xiaomi Redmi Note 15 Pro', 'tech'],
     ['Controle Bluetooth Gamer Sem Fio para Celular Android iPhone', 'tech'],
+    ['Mini Processador Elétrico 700ml 300W 4 Lâminas para Carne Legumes Alho', 'tech'],
     ['Kit 10 Petisqueira Barquinha Canoa Petiscos Churrasco Festa', 'pet'],
     ['Kit 36 Cartelas de Adesivos Decorativos Pet Shop Com Cachorros', 'pet'],
     ['Smart Air Tag Rastreador Bluetooth para iPhone e Pet', 'pet'],
