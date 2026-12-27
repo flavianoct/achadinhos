@@ -149,7 +149,12 @@ async function modoNuvem(): Promise<void> {
       // Sem nenhum canal do Telegram, a oferta foi só para o grupo de WhatsApp do nicho.
       if (r.canais.length) postados++;
       else soDeNicho++;
-      for (const aviso of r.avisos) dizer(`- **Aviso de roteamento:** ${aviso}`);
+      for (const aviso of r.avisos) {
+        dizer(`- **Aviso de roteamento:** ${aviso}`);
+        // Canal que recusa o bot fica vazio sem ninguém notar: o dono recebe o aviso no Telegram e vê no painel.
+        const canal = /^canal (\S+) recusou/.exec(aviso)?.[1];
+        if (canal) avisar(`telegram:canal:${canal}`, `O Telegram recusou o canal ${canal}: confira se o bot é administrador dele e pode publicar mensagens. Enquanto isso, as ofertas saem só no canal geral.`, 'erro');
+      }
     }
     for (const aviso of [...robo.config.rotas.avisos, ...robo.config.whatsapp.avisos]) {
       dizer(`- **Aviso nas rotas:** ${aviso}`);

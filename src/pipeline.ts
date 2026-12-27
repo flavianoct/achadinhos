@@ -280,6 +280,8 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
       if (permanente && destino !== geral && !canais.includes(geral) && geralAceita(oferta.categoria, config)) {
         // O canal do nicho recusou (bot sem permissão, canal apagado): a oferta não se perde, vai para o canal geral.
         avisos.push(`canal ${destino} recusou (${(e as Error).message}); enviada ao canal geral`);
+        // O geral já está na lista (ROTAS_TAMBEM_NO_GERAL): recebe na vez dele, sem sair duas vezes.
+        if (destinos.includes(geral)) continue;
         try {
           await publicador.publicar(oferta, geral);
           canais.push(geral);

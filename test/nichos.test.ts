@@ -97,6 +97,15 @@ test('envio: canal do nicho que recusa não perde a oferta, ela vai ao geral com
   assert.deepEqual(pub.enviados, [{ id: 'A', destino: '@geral_canal' }]);
   assert.match((r as any).avisos[0], /recusou/);
 
+  // Com o geral também na lista, a recusa não pode fazer a oferta sair duas vezes nele.
+  const dois = new Falso();
+  dois.recusa.set('@canal_tech', new ErroTelegram('bot não é admin', true));
+  const banco2 = new Banco(':memory:');
+  banco2.enfileirar(oferta('Smartphone Xiaomi Redmi 13', 'A'), AGORA);
+  const rDois = await postarProxima(dois, banco2, lerConfig({ ...base, ROTAS_TELEGRAM: 'tech=@canal_tech', ROTAS_TAMBEM_NO_GERAL: '1' }), AGORA);
+  assert.deepEqual(dois.enviados, [{ id: 'A', destino: '@geral_canal' }]);
+  assert.match((rDois as any).avisos[0], /^canal @canal_tech recusou/, 'é este começo que vira o aviso para o dono');
+
   const rede = new Falso();
   rede.recusa.set('@canal_tech', new ErroTelegram('sem conexão', false));
   banco.enfileirar(oferta('Fone Bluetooth', 'C'), AGORA);
