@@ -257,9 +257,9 @@ export async function postarProxima(publicador: Publicador, banco: Banco, config
     const limiteGeral = limiteNoGeral(oferta.categoria, config);
     geralCheio = limiteGeral > 0 && banco.postsNoGeralHoje(oferta.categoria, agora) >= cotaDoGeralAgora(limiteGeral, config, hora);
     // Aparelho de Games usa o canal de Eletrônicos; se o geral não aceita Games, ele também não entra lá por esse caminho.
-    canal = nichoDoCanal(oferta, config);
+    canal = nichoDoCanal(oferta, config, 'whatsapp');
     foraDoGeral = geralCheio || (canal !== oferta.categoria && !geralAceita(oferta.categoria, config));
-    destinos = destinosDaOferta(canal, config, foraDoGeral);
+    destinos = destinosDaOferta(nichoDoCanal(oferta, config, 'telegram'), config, geralCheio || !geralAceita(oferta.categoria, config));
     // Sem canal no Telegram, mas com grupo ou canal de WhatsApp do nicho: vai só para o WhatsApp.
     if (destinos.length || temWhatsappDoNicho(canal, config)) break;
     banco.removerDaFila(oferta.loja, oferta.idProduto);

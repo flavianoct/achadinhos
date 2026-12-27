@@ -65,10 +65,12 @@ export function nichoTemDestinoProprio(categoria: string, config: Config): boole
 
 /**
  * De qual nicho é o canal que recebe a oferta. Quase sempre o dela; aparelho de Games (videogame, controle, headset) vai para o canal de
- * Eletrônicos enquanto Games não tem canal próprio. A oferta continua sendo de Games no site e nas contas do dia.
+ * Eletrônicos enquanto Games não tem canal próprio naquele aplicativo (ter um no Telegram não muda o WhatsApp, e vice-versa).
+ * A oferta continua sendo de Games no site e nas contas do dia.
  */
-export function nichoDoCanal(oferta: { categoria: string; titulo: string }, config: Config): string {
-  if (oferta.categoria !== 'games' || nichoTemDestinoProprio('games', config) || !nichoTemDestinoProprio('tech', config)) return oferta.categoria;
+export function nichoDoCanal(oferta: { categoria: string; titulo: string }, config: Config, onde: 'telegram' | 'whatsapp'): string {
+  const tem = (nicho: string) => (onde === 'whatsapp' ? temWhatsappDoNicho(nicho, config) : Boolean(config.rotas.porCategoria[nicho]));
+  if (oferta.categoria !== 'games' || tem('games') || !tem('tech')) return oferta.categoria;
   return ehAparelhoDeGame(normalizar(oferta.titulo)) ? 'tech' : 'games';
 }
 
