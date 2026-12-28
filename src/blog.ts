@@ -818,6 +818,8 @@ function cartaoDeGrupo(o: OpcaoDeGrupo): string {
 /** Quantos produtos cabem em cada parte da página inicial. Ela é simples de propósito: o resto fica a um toque. */
 const OFERTAS_NA_HOME = 12;
 const BARATOS_NA_HOME = 4;
+/** Quantas quedas de preço se revezam no cartão da abertura. */
+const QUEDAS_NA_ABERTURA = 5;
 const GUIAS_NA_HOME = 4;
 
 /** As ofertas de hoje da página inicial: uma de cada assunto por vez, sem o mesmo tipo de produto duas vezes. */
@@ -853,7 +855,24 @@ function quedasDaHome(site: Site, jaMostradas: OfertaAvaliada[]): PaginaDePreco[
     .filter((p) => !jaMostradas.some((o) => idDe(o) === idDe(p.oferta) || mesmoTipoDeProduto(o.titulo, p.oferta.titulo, o.categoria)))
     .sort((x, y) => x.analise!.variacao - y.analise!.variacao);
   const umPorAssunto = baratos.filter((p, i) => baratos.findIndex((q) => q.tipo.categoria === p.tipo.categoria) === i);
-  return [...umPorAssunto, ...baratos.filter((p) => !umPorAssunto.includes(p))].slice(0, BARATOS_NA_HOME + 1);
+  const lista = [...umPorAssunto, ...baratos.filter((p) => !umPorAssunto.includes(p))].slice(0, BARATOS_NA_HOME + QUEDAS_NA_ABERTURA);
+  // As quedas fortes vêm primeiro, porque são elas que vão para a abertura.
+  const forte = (p: PaginaDePreco) => p.analise!.variacao <= -0.15;
+  return [...lista.filter(forte), ...lista.filter((p) => !forte(p))];
+}
+
+/** A mesma queda ficava dias na abertura: a cada meia hora (uma rodada do robô) a fila começa num produto diferente. */
+export function naVez<T>(lista: T[], agora: Date): T[] {
+  const vez = lista.length ? Math.floor(agora.getTime() / 18e5) % lista.length : 0;
+  return [...lista.slice(vez), ...lista.slice(0, vez)];
+}
+
+/** As quedas da abertura se revezam na tela. Sem JavaScript, ou para quem pediu menos movimento, fica a primeira. */
+function rodizioDeQuedas(quedas: PaginaDePreco[]): string {
+  if (quedas.length < 2) return quedaEmDestaque(quedas[0]!);
+  const cartoes = quedas.map((q, i) => (i ? quedaEmDestaque(q).replace('class="destaque"', 'class="destaque" hidden').replace('fetchpriority="high"', 'loading="lazy"') : quedaEmDestaque(q)));
+  return `<div class="rodizio">${cartoes.join('\n')}</div>
+      <script>(function(){var r=document.querySelector('.rodizio'),c=r.children,i=0,p=false;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;['mouseenter','focusin'].forEach(function(e){r.addEventListener(e,function(){p=true})});['mouseleave','focusout'].forEach(function(e){r.addEventListener(e,function(){p=false})});setInterval(function(){if(p||document.hidden)return;c[i].hidden=true;i=(i+1)%c.length;c[i].hidden=false},6000)})()</script>`;
 }
 
 /** A maior queda do dia, na abertura: o preço normal e o de hoje em duas barras que crescem quando a página abre. */
@@ -948,7 +967,7 @@ function paginaDosGrupos(site: Site): string {
   return moldura(site, { arquivo: 'grupos.html', titulo: 'Grupos de ofertas: escolha o seu assunto', tituloSeo: 'Grupos de ofertas no WhatsApp por assunto', descricao: `Entre grátis nos grupos e canais de ofertas do ${b.nome}${nomes.length ? `: ${nomes.join(', ')} e ofertas gerais` : ''}. Escolha o assunto e receba os achados do dia.`, corpo, trilha: [['Grupos']] });
 }
 
-function heroDaHome(site: Site, titulo: string, texto: string, queda?: PaginaDePreco): string {
+function heroDaHome(site: Site, titulo: string, texto: string, quedas: PaginaDePreco[] = []): string {
   const b = site.config.blog;
   const produtos = new Set(site.guias.flatMap((g) => g.dados.itens.map(idDe))).size;
   const numeros = [site.guias.length ? `<li><strong>${site.guias.length}</strong><span>guias de compra</span></li>` : '', produtos ? `<li><strong>${produtos}</strong><span>produtos comparados</span></li>` : '', `<li><strong>30 min</strong><span>para atualizar</span></li>`].join('');
@@ -963,7 +982,7 @@ function heroDaHome(site: Site, titulo: string, texto: string, queda?: PaginaDeP
       <div class="hero-acoes">${acoes}</div>
     </div>
     <div class="hero-painel">
-      ${queda ? quedaEmDestaque(queda) : `<ul class="hero-numeros">${numeros}</ul>`}
+      ${quedas.length ? rodizioDeQuedas(quedas) : `<ul class="hero-numeros">${numeros}</ul>`}
       <p class="vivo"><span class="ponto" aria-hidden="true"></span>Preços atualizados a cada 30 minutos</p>
     </div>
   </section>
@@ -983,11 +1002,13 @@ function paginaInicial(site: Site): string {
   const recentes = site.posts.filter((p) => p.dia === site.hoje);
   const ofertas = ofertasDaHome(site);
   const quedas = quedasDaHome(site, ofertas);
+  // Com poucas quedas, a lista "Mais barato que o normal" tem preferência, e a abertura fica com o que sobrar (pelo menos uma).
+  const naAbertura = Math.max(1, quedas.length - BARATOS_NA_HOME);
   // Cada assunto e cada produto aparece uma vez só: busca, assuntos, ofertas de hoje, quedas de preço, grupo e guias.
-  const corpo = `  ${heroDaHome(site, 'Tá barato de verdade?', 'Ofertas do dia, histórico de preço e guias de compra para você conferir antes de comprar.', quedas[0])}
+  const corpo = `  ${heroDaHome(site, 'Tá barato de verdade?', 'Ofertas do dia, histórico de preço e guias de compra para você conferir antes de comprar.', naVez(quedas.slice(0, naAbertura), site.agora))}
   <h2 class="secao">Ofertas de hoje</h2>
   ${ofertas.length ? `<ul class="posts vitrine">\n${ofertas.map(cartaoDaHome).join('\n')}\n</ul>\n  <p><a href="${b.url ? 'bio.html' : `categoria-${TEMA_GERAL}.html`}">Ver todas as ofertas de hoje</a></p>` : SEM_OFERTA_HOJE}
-  ${baratosDaHome(quedas.slice(1))}${secaoDeGruposDaHome(site)}
+  ${baratosDaHome(quedas.slice(naAbertura))}${secaoDeGruposDaHome(site)}
   ${secaoDeGuiasDaHome(site)}`;
   return moldura(site, { arquivo: 'index.html', titulo: 'guias de compra e ofertas do dia', descricao: `${b.nome}: guias de compra com os melhores produtos comparados por nota e vendas, e as ofertas do dia com histórico de preço.`, corpo, imagem: urlSegura(recentes[0]?.dados.itens[0]?.imagem), largo: true });
 }
@@ -1273,7 +1294,7 @@ h2{line-height:1.25}
 .hero-numeros span{font-size:.76rem;color:var(--suave);margin-top:4px;line-height:1.25}
 .vivo{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font-size:.85rem;color:#fff}
 .destaque{position:relative;display:grid;gap:10px;background:#fff;color:var(--texto);border-radius:22px;padding:20px;text-decoration:none;box-shadow:0 20px 44px rgba(0,0,0,.35);transition:transform .2s}.destaque:hover{transform:translateY(-4px) rotate(-.6deg)}
-.destaque img{display:block;width:100%;height:210px;object-fit:contain}.destaque-nome{font-weight:700;line-height:1.3}.destaque-ir{font-weight:700;color:var(--cor-forte);text-decoration:underline;text-underline-offset:4px}
+.destaque[hidden]{display:none}.rodizio .destaque-nome{min-height:2.6em}.destaque img{display:block;width:100%;height:210px;object-fit:contain}.destaque-nome{font-weight:700;line-height:1.3}.destaque-ir{font-weight:700;color:var(--cor-forte);text-decoration:underline;text-underline-offset:4px}
 .barras{display:grid;gap:8px;font-size:.9rem;color:#5A5A65}.barras>span{display:grid;grid-template-columns:1fr auto;gap:4px}.barras b{color:var(--texto)}.barras i{grid-column:1/-1;height:10px;border-radius:5px;background:#D4D4DB;transform-origin:left;animation:crescer .7s cubic-bezier(.2,.8,.2,1) both}.barras .hoje b{color:var(--ok);font-size:1.15rem}.barras .hoje i{background:var(--ok);animation-delay:.25s}
 @keyframes crescer{from{transform:scaleX(0)}}
 .queda{position:absolute;z-index:1;top:12px;left:12px;background:#D10500;color:#fff;font-weight:800;font-size:.85rem;line-height:1;padding:7px 10px;border-radius:8px}

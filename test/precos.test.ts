@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { gerarBlog } from '../src/blog.ts';
+import { gerarBlog, naVez } from '../src/blog.ts';
 import { lerConfig } from '../src/config.ts';
 import { Banco } from '../src/db.ts';
 import { arquivoDaPagina, atualizarPaginasDePreco, identidadeDoTitulo, respostaDoPreco, vaiParaABusca } from '../src/precos.ts';
@@ -85,4 +85,13 @@ test('blog: páginas de preço no mapa; post do dia vencido e busca interna fica
   for (const f of ['index.html', 'precos.html']) assert.doesNotMatch(ler(f), /<img[^>]*alt=""/, `${f}: toda foto de produto tem descrição`);
   assert.match(ler('post-novo-casa.html'), /content="index,follow/);
   assert.ok(mapa.includes('post-novo-casa') && !mapa.includes('post-velho-casa') && !mapa.includes('busca.html'));
+});
+
+test('abertura do site: a cada meia hora outro produto abre o rodízio, sem perder nenhum', () => {
+  const t0 = new Date('2026-12-28T15:00:00Z');
+  const abre = [0, 1, 2, 3].map((n) => naVez(['a', 'b', 'c'], new Date(t0.getTime() + n * 18e5)));
+  assert.equal(new Set(abre.slice(0, 3).map((l) => l[0])).size, 3);
+  assert.deepEqual(abre[3], abre[0]);
+  for (const l of abre) assert.deepEqual([...l].sort(), ['a', 'b', 'c']);
+  assert.deepEqual(naVez([], t0), []);
 });
