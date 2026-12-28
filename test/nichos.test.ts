@@ -831,3 +831,13 @@ test('repetidos: mesmo produto, link, foto ou tipo vira um só, o de melhor nota
   assert.deepEqual(semRepetidos(lista).map((x) => x.idProduto), ['3', '2']);
   assert.deepEqual(semRepetidos(lista, true).map((x) => x.idProduto), ['1', '2', '3'], 'na página Hoje só saem os iguais');
 });
+
+test('nichos: produtos do Mercado Livre que caíam em "geral" vão para o nicho certo', () => {
+  for (const [titulo, nicho] of [
+    ['Barra Fixa De Porta Para Exercícios Ajustável', 'esporte'], ['Colágeno Hidrolisado 150g Growth Supplements', 'esporte'],
+    ['Eau de Toilette Natura Humor Masculino 75 mL', 'beleza'], ['Braé Hair Protein Leave-in 80g Proteína Capilar', 'beleza'], ['Rabanne 1 Million Lucky EDT 100ml para masculino', 'beleza'],
+    ['Caixa Térmica 26 Litros Azul Com Alça Mor', 'casa'], ['Papa Bolinhas Eletrico Tira Pelos De Roupas', 'casa'], ['Lava-louça Electrolux 10 Serviços Inox', 'casa'],
+    ['Bracelete Prata De Lei Corrente De Links', 'moda'], ['The Legend Of Zelda: Ocarina Of Time - Edição Padrão', 'games'],
+    ['Kit 2 Refletores LED 600W Branco Frio IP67', 'ferramentas'], ['GameMax GX-Series fonte de alimentação 80 plus gold 700w', 'tech'],
+  ] as const) assert.equal(categorizar(titulo), nicho, titulo);
+});
