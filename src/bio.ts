@@ -191,7 +191,7 @@ ul{list-style:none;margin:0;padding:0}
 .semfoto{background:var(--bd)}
 .info{min-width:0;flex:1}.titulo{margin:0 0 4px;font-size:14px;font-weight:600}
 .preco{margin:0 0 8px;font-size:15px}.preco strong{display:inline-block;font:italic 900 25px/1 "Barlow Condensed","Arial Narrow",Impact,sans-serif;color:#0E0E10;background:radial-gradient(circle at 12px 50%,#fff 3px,transparent 3.5px),var(--cor);padding:6px 11px 6px 22px;clip-path:polygon(10px 0,100% 0,100% 100%,10px 100%,0 50%)}.preco s{color:var(--mut);font-size:13px}
-.selo{display:inline-block;background:#D10500;color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px}
+.selo{display:inline-block;background:var(--ok);color:#fff;font-size:12px;font-weight:700;padding:1px 7px;border-radius:99px}
 .selo.verde{background:var(--okbg);color:var(--ok)}
 .ver{display:block;text-align:center;background:#121214;color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:8px 10px;border-radius:10px}
 .fim{margin-top:20px}

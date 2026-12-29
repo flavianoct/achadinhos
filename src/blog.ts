@@ -1297,7 +1297,7 @@ h2{line-height:1.25}
 .destaque[hidden]{display:none}.rodizio .destaque-nome{min-height:2.6em}.destaque img{display:block;width:100%;height:210px;object-fit:contain}.destaque-nome{font-weight:700;line-height:1.3}.destaque-ir{font-weight:700;color:var(--cor-forte);text-decoration:underline;text-underline-offset:4px}
 .barras{display:grid;gap:8px;font-size:.9rem;color:#5A5A65}.barras>span{display:grid;grid-template-columns:1fr auto;gap:4px}.barras b{color:var(--texto)}.barras i{grid-column:1/-1;height:10px;border-radius:5px;background:#D4D4DB;transform-origin:left;animation:crescer .7s cubic-bezier(.2,.8,.2,1) both}.barras .hoje b{color:var(--ok);font-size:1.15rem}.barras .hoje i{background:var(--ok);animation-delay:.25s}
 @keyframes crescer{from{transform:scaleX(0)}}
-.queda{position:absolute;z-index:1;top:12px;left:12px;background:#D10500;color:#fff;font-weight:800;font-size:.85rem;line-height:1;padding:7px 10px;border-radius:8px}
+.queda{position:absolute;z-index:1;top:12px;left:12px;background:var(--ok);color:#fff;font-weight:800;font-size:.85rem;line-height:1;padding:7px 10px;border-radius:8px}
 .ponto{width:9px;height:9px;border-radius:50%;background:#4cd694;box-shadow:0 0 0 0 rgba(76,214,148,.55);animation:pulso 2.4s infinite}
 @keyframes pulso{70%{box-shadow:0 0 0 9px transparent}100%{box-shadow:0 0 0 0 transparent}}
 .confianca{color:var(--suave);font-size:.875rem;margin:0 0 4px}
