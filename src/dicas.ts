@@ -331,7 +331,7 @@ export const EXPLICACOES_DOS_CRITERIOS: Record<string, string[]> = {
   'bermudas-masculinas': [
     'Meça uma peça que já serve bem e compare com a tabela em centímetros. O tamanho muda entre fabricantes.',
     'Algodão é mais fresco no dia a dia; poliéster e poliamida secam rápido e vão bem no treino.',
-    'Costura reforçada na gola, nos ombros e na barra ajuda a peça a não deformar nas lavagens.',
+    'Costura reforçada na cintura, entre as pernas e na barra ajuda a peça a não deformar nas lavagens.',
     'Divida o preço pela quantidade de peças. Confira também se dá para escolher as cores do kit.',
     'Roupa pode não servir de primeira. Confira o prazo da troca e quem paga o frete antes de comprar.',
   ],

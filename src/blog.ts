@@ -13,6 +13,7 @@ import { lerAchadosDaAmazon, linkDoAchado, type AchadoDaAmazon } from './amazon.
 import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
 import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, tipoDeGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
+import { descricaoReforcada, REFORCOS, respostasRapidas } from './reforco.ts';
 import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
@@ -548,9 +549,14 @@ function paginaDoGuia(site: Site, guia: Guia): string {
   const b = site.config.blog;
   const atualizado = dataEHora(guia.atualizadoEm);
   const faq: PerguntaFrequente[] = perguntasDoGuia(guia.tipo, d.itens.length, d.ano);
+  const slug = guia.tipo.slug;
+  const paraReforco = d.itens.map((o) => ({ titulo: tituloDoProduto(o.titulo, 60), preco: o.preco, nota: o.nota, vendas: o.vendas, recente: vistoRecentemente(o, site.agora) }));
+  const rapidas = respostasRapidas(slug, paraReforco, (d.marcas ?? []).map((m) => m.marca));
+  // A introdução fica guardada: na virada do ano ela continuava dizendo "de 2026" embaixo do título de 2027.
+  const intro = d.intro.replaceAll(`de ${Number(d.ano) - 1}`, `de ${d.ano}`);
   const outros = site.guias.filter((g) => g.arquivo !== guia.arquivo);
   const relacionados = [...outros.filter((g) => g.tipo.categoria === guia.tipo.categoria), ...outros.filter((g) => g.tipo.categoria !== guia.tipo.categoria)].slice(0, 6);
-  const descricao = `Comparamos ${d.itens.length} ${guia.tipo.nome}: nota, vendas e preço de cada um, o que olhar antes de comprar e perguntas frequentes. Atualizado em ${dataBr(diaDe(new Date(guia.atualizadoEm)))}.`;
+  const descricao = descricaoReforcada(slug, paraReforco, d.ano) ?? `Comparamos ${d.itens.length} ${guia.tipo.nome}: nota, vendas e preço de cada um, o que olhar antes de comprar e perguntas frequentes. Atualizado em ${dataBr(diaDe(new Date(guia.atualizadoEm)))}.`;
   const dadosEstruturados = {
     '@context': 'https://schema.org',
     '@graph': [
@@ -565,14 +571,14 @@ function paginaDoGuia(site: Site, guia: Guia): string {
           item: { '@type': 'Product', name: o.titulo, ...marcaParaOGoogle(o.titulo, guia.tipo.slug), description: descricaoParaOGoogle(o), ...(urlSegura(o.imagem) ? { image: urlSegura(o.imagem) } : {}), url: o.link, offers: { '@type': 'Offer', url: o.link, price: o.preco.toFixed(2), priceCurrency: 'BRL', ...(vistoRecentemente(o, site.agora) ? { availability: 'https://schema.org/InStock' } : {}), ...(NOME_DA_LOJA[o.loja] ? { seller: { '@type': 'Organization', name: NOME_DA_LOJA[o.loja] } } : {}) } },
         })),
       },
-      { '@type': 'FAQPage', mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })) },
+      { '@type': 'FAQPage', mainEntity: [...rapidas, ...faq].map((f) => ({ '@type': 'Question', name: f.pergunta, acceptedAnswer: { '@type': 'Answer', text: f.resposta } })) },
     ],
   };
   const corpo = `  <article>
   <h1>${esc(guia.titulo)}</h1>
   <p class="data"><a href="guias.html">Guias de compra</a> · <a href="sobre.html">Como escolhemos</a> · Atualizado em <time datetime="${new Date(guia.atualizadoEm).toISOString()}">${esc(atualizado)}</time> · ${d.itens.length} produtos comparados</p>
-  <p class="intro">${esc(d.intro)}</p>
-  ${melhoresEscolhas(d.itens)}${marcaContraMarca(site, d.marcas ?? [])}${baratosAgora(site, d.itens)}<h2 class="secao">Comparativo rápido</h2>
+  <p class="intro">${esc(intro)}</p>
+  ${melhoresEscolhas(d.itens)}${rapidas.length ? `<section class="faq"><h2>Respostas rápidas</h2>\n${rapidas.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).join('\n')}\n  </section>\n  ` : ''}${marcaContraMarca(site, d.marcas ?? [])}${baratosAgora(site, d.itens)}<h2 class="secao">Comparativo rápido</h2>
   ${tabelaComparativa(d.itens)}
   <h2 class="secao">Os ${d.itens.length} melhores, em detalhe</h2>
   <ol class="lista">
@@ -585,7 +591,7 @@ ${faq.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).j
   ${relacionados.length ? `<section class="fim"><h2>Veja também</h2><ul>${relacionados.map((g) => `<li><a href="${g.arquivo}">${esc(g.titulo)}</a></li>`).join('')}</ul></section>` : ''}
   </article>`;
   const rodapeExtra = `<p>Preços vistos pelo nosso robô nas datas indicadas em cada produto. Eles mudam a qualquer momento; vale o preço mostrado na loja.</p>${d.temIA ? '\n  <p>Alguns textos desta página são escritos por inteligência artificial a partir do nome e dos dados de cada produto. Confira os detalhes na página da loja antes de comprar.</p>' : ''}`;
-  return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: `Melhores ${guia.tipo.nome} de ${d.ano} (Top ${d.itens.length})`, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
+  return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: REFORCOS[slug]?.titulo(d.ano, d.itens.length) ?? `Melhores ${guia.tipo.nome} de ${d.ano} (Top ${d.itens.length})`, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
 }
 
 /** O melhor de cada marca lado a lado e a resposta curta para "X ou Y?". */
