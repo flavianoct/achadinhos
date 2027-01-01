@@ -1,5 +1,5 @@
 /**
- * Reforço dos guias que já aparecem no Google perto da primeira página (Search Console, 01/01/2027):
+ * Reforço dos guias para o Google. Os quatro que já estavam perto da primeira página (Search Console, 01/01/2027) têm título e perguntas próprios:
  * título e descrição com as palavras que as pessoas pesquisam, e respostas curtas logo no começo.
  * As respostas com produto e preço saem dos dados do próprio guia; as fixas não afirmam nada sobre um produto específico.
  */
@@ -16,14 +16,63 @@ export interface ProdutoDoReforco {
 }
 
 interface Reforco {
-  titulo: (ano: string, quantos: number) => string;
+  titulo?: (ano: string, quantos: number) => string;
   /** "mouse gamer": como a pessoa digita. */
   nome: string;
   artigo: 'o' | 'a';
   fixas: PerguntaFrequente[];
 }
 
+/** Os outros guias: o nome no singular e o gênero bastam para as respostas que saem dos dados. */
+const NOMES: Record<string, [nome: string, artigo: 'o' | 'a']> = {
+  'fones-bluetooth': ['fone de ouvido bluetooth', 'o'],
+  smartwatches: ['smartwatch', 'o'],
+  celulares: ['celular', 'o'],
+  notebooks: ['notebook', 'o'],
+  'smart-tvs': ['smart TV', 'a'],
+  monitores: ['monitor', 'o'],
+  ssds: ['SSD', 'o'],
+  'air-fryers': ['air fryer', 'a'],
+  'aspiradores-robo': ['aspirador robô', 'o'],
+  'aspiradores-de-po': ['aspirador de pó', 'o'],
+  cafeteiras: ['cafeteira', 'a'],
+  liquidificadores: ['liquidificador', 'o'],
+  ventiladores: ['ventilador', 'o'],
+  geladeiras: ['geladeira', 'a'],
+  'micro-ondas': ['micro-ondas', 'o'],
+  'cadeiras-gamer': ['cadeira gamer', 'a'],
+  'cadeiras-de-escritorio': ['cadeira de escritório', 'a'],
+  colchoes: ['colchão', 'o'],
+  'whey-protein': ['whey protein', 'o'],
+  creatinas: ['creatina', 'a'],
+  'tenis-de-corrida': ['tênis de corrida', 'o'],
+  'teclados-mecanicos': ['teclado mecânico', 'o'],
+  'headsets-gamer': ['headset gamer', 'o'],
+  'roteadores-wifi': ['roteador wi-fi', 'o'],
+  'power-banks': ['power bank', 'o'],
+  tablets: ['tablet', 'o'],
+  'cameras-de-seguranca': ['câmera de segurança', 'a'],
+  furadeiras: ['furadeira e parafusadeira', 'a'],
+  'panelas-eletricas': ['panela elétrica', 'a'],
+  'secadores-de-cabelo': ['secador de cabelo', 'o'],
+  'barbeadores-eletricos': ['barbeador elétrico', 'o'],
+  'consoles-de-video-game': ['console de videogame', 'o'],
+  'tenis-casuais': ['tênis casual', 'o'],
+  'relogios-masculinos': ['relógio masculino', 'o'],
+  'relogios-femininos': ['relógio feminino', 'o'],
+  'oculos-de-sol': ['óculos de sol', 'o'],
+  'bolsas-femininas': ['bolsa feminina', 'a'],
+  'chinelos-e-sandalias': ['chinelo ou sandália', 'o'],
+  vestidos: ['vestido', 'o'],
+  'conjuntos-femininos': ['conjunto feminino', 'o'],
+  'blusas-femininas': ['blusa feminina', 'a'],
+  'calcas-femininas': ['calça feminina', 'a'],
+  'camisetas-masculinas': ['camiseta masculina', 'a'],
+  'calcas-masculinas': ['calça masculina', 'a'],
+};
+
 export const REFORCOS: Record<string, Reforco> = {
+  ...Object.fromEntries(Object.entries(NOMES).map(([slug, [nome, artigo]]) => [slug, { nome, artigo, fixas: [] }])),
   'mouses-gamer': {
     titulo: (ano, n) => `Mouse gamer: os ${n} melhores de ${ano}, com preço`,
     nome: 'mouse gamer',
@@ -61,6 +110,14 @@ export const REFORCOS: Record<string, Reforco> = {
     ],
   },
 };
+
+/** O título que aparece no Google. Passando de 60 letras, ele seria cortado: fica a forma curta. */
+export function tituloReforcado(slug: string, plural: string, ano: string, quantos: number): string {
+  const proprio = REFORCOS[slug]?.titulo?.(ano, quantos);
+  if (proprio) return proprio;
+  const comPreco = `Melhores ${plural} de ${ano}: top ${quantos} e preços`;
+  return comPreco.length <= 60 ? comPreco : `Melhores ${plural} de ${ano} (Top ${quantos})`;
+}
 
 const comNota = (p: ProdutoDoReforco) => [p.nota ? `nota ${p.nota.toFixed(1).replace('.', ',')}` : '', p.vendas ? `${formatarVendas(p.vendas)} vendidos` : ''].filter(Boolean).join(' e ');
 const maisBarato = (itens: ProdutoDoReforco[]) => itens.filter((p) => p.recente && (p.nota ?? 0) >= 4.7).sort((a, b) => a.preco - b.preco)[0];

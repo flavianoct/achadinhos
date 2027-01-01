@@ -13,7 +13,7 @@ import { lerAchadosDaAmazon, linkDoAchado, type AchadoDaAmazon } from './amazon.
 import { explicacaoDoCriterio } from './dicas.ts';
 import { tituloParaArte } from './social.ts';
 import { chaveDoProduto, escolherParaGuia, perguntasDoGuia, tipoDeGuia, TIPOS_DE_GUIA, type PerguntaFrequente, type ProdutoDoGuia, type TipoDeGuia } from './guias.ts';
-import { descricaoReforcada, REFORCOS, respostasRapidas } from './reforco.ts';
+import { descricaoReforcada, respostasRapidas, tituloReforcado } from './reforco.ts';
 import { opcoesDeGrupo, type OpcaoDeGrupo } from './grupos-do-site.ts';
 import { formatarPreco, formatarVendas } from './mensagem.ts';
 import { analisarPreco } from './dados.ts';
@@ -591,7 +591,7 @@ ${faq.map((f) => `  <h3>${esc(f.pergunta)}</h3>\n  <p>${esc(f.resposta)}</p>`).j
   ${relacionados.length ? `<section class="fim"><h2>Veja também</h2><ul>${relacionados.map((g) => `<li><a href="${g.arquivo}">${esc(g.titulo)}</a></li>`).join('')}</ul></section>` : ''}
   </article>`;
   const rodapeExtra = `<p>Preços vistos pelo nosso robô nas datas indicadas em cada produto. Eles mudam a qualquer momento; vale o preço mostrado na loja.</p>${d.temIA ? '\n  <p>Alguns textos desta página são escritos por inteligência artificial a partir do nome e dos dados de cada produto. Confira os detalhes na página da loja antes de comprar.</p>' : ''}`;
-  return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: REFORCOS[slug]?.titulo(d.ano, d.itens.length) ?? `Melhores ${guia.tipo.nome} de ${d.ano} (Top ${d.itens.length})`, descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
+  return moldura(site, { arquivo: guia.arquivo, titulo: guia.titulo, tituloSeo: tituloReforcado(slug, guia.tipo.nome, d.ano, d.itens.length), descricao, corpo, imagem: urlSegura(d.itens[0]?.imagem), tipo: 'article', dadosEstruturados, rodapeExtra, trilha: [['Guias', 'guias.html'], [guia.titulo]] });
 }
 
 /** O melhor de cada marca lado a lado e a resposta curta para "X ou Y?". */
@@ -1831,7 +1831,7 @@ function paraGuia(salvo: { arquivo: string; tipo: string; titulo: string; dados:
 }
 
 function introPadraoDoGuia(tipo: TipoDeGuia, itens: OfertaAvaliada[]): string {
-  return `Reunimos ${itens.length} ${tipo.nome} bem avaliados que apareceram nas lojas nos últimos dias (${listarLojas(itens)}). A lista é ordenada pela nota de quem comprou e pelo volume de vendas, e cada produto mostra a data em que o preço foi visto.`;
+  return `Reunimos ${itens.length} ${tipo.nome} com boas avaliações que apareceram nas lojas nos últimos dias (${listarLojas(itens)}). A lista é ordenada pela nota de quem comprou e pelo volume de vendas, e cada produto mostra a data em que o preço foi visto.`;
 }
 
 function diaMenos(agora: Date, dias: number): string {

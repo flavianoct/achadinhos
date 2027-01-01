@@ -211,7 +211,7 @@ test('guias: a página sai com tabela, comparativo, perguntas frequentes, dados 
   assert.deepEqual(ld[3].itemListElement.map((x: any) => x.name), ['Início', 'Guias', 'Melhores fones de ouvido bluetooth de 2026: top 5 comparados']);
   assert.ok(html.includes('name="twitter:card"') && html.includes('property="og:site_name"') && html.includes('class="escolhas"'), 'redes sociais e resumo das escolhas');
   assert.equal(ld[1].numberOfItems, 5);
-  assert.equal(ld[2].mainEntity.length, 4);
+  assert.equal(ld[2].mainEntity.length, 5);
   assert.ok(html.includes('Por que a ordem desta lista não muda toda hora?') && html.includes('vs. média da lista'));
   assert.ok((html.match(/rel="sponsored nofollow noopener"/g) ?? []).length >= 10, 'tabela, escolhas e cartões usam rel sponsored');
 
@@ -344,7 +344,7 @@ test('seo: título e descrição no tamanho certo, sem reticências, com pré-vi
   // A página do guia tem título de busca compacto, mas mantém o título completo na página.
   const guia = readFileSync(join(dir, 'melhores-fones-bluetooth.html'), 'utf8');
   // Com o nome do site passaria de 62 caracteres, então o nome do site sai da aba (a busca cortaria o fim de qualquer jeito).
-  assert.match(guia, /<title>Melhores fones de ouvido bluetooth de 2026 \(Top 5\)<\/title>/);
+  assert.match(guia, /<title>Melhores fones de ouvido bluetooth de 2026: top 5 e preços<\/title>/);
   assert.match(guia, /<h1>Melhores fones de ouvido bluetooth de 2026: top 5 comparados<\/h1>/);
 
   // A categoria traz um texto de abertura e liga aos guias da mesma categoria.
