@@ -1,0 +1,533 @@
+{
+  "atualizadoEm": "2027-01-02T14:04:17.005Z",
+  "geral": {
+    "nichos": [],
+    "sem": []
+  },
+  "envio": {
+    "maximoPorHora": 22,
+    "esperaMinSeg": 50,
+    "esperaMaxSeg": 130,
+    "idadeMaximaMin": 45,
+    "maisNovaPrimeiro": true,
+    "horaInicio": 7,
+    "horaFim": 23
+  },
+  "destinos": [
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbDtCLD2UPBAGBZ4UO1W"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KRJ3OtHhmZ10XfReNMTIaw"
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/KJi6FhpMfda0s0phA5W3Y3",
+      "nichos": [
+        "pet"
+      ]
+    },
+    {
+      "tipo": "grupo",
+      "link": "https://chat.whatsapp.com/FujYYas8UeWGJkZmzF5O9Y",
+      "nichos": [
+        "impressao3d"
+      ],
+      "semFoto": true
+    },
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbE5WEMH5JLyuYg45F3B",
+      "nichos": [
+        "impressao3d"
+      ],
+      "semFoto": true
+    },
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029VbEhpl8Fcow3EeBcyQ0S",
+      "nichos": [
+        "tech"
+      ]
+    },
+    {
+      "tipo": "canal",
+      "link": "https://whatsapp.com/channel/0029Vb9dDVdCHDytPrLaDp2u",
+      "nichos": [
+        "games"
+      ]
+    }
+  ],
+  "mensagens": [
+    {
+      "id": "shopee:20846672583:1798888290126",
+      "criadoEm": 1798888290126,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Clareador de Virilha e Axila Creme Clareador Partes Intimas - Clear Beauty Original*\n🏷️ Oferta nº 26876 · Shopee\n\n💰 De ~R$ 120,42~ por *R$ 28,90* (-76%)\n📉 Menor preço em 15 dias\n⭐ 4,8 · 18,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8VBjs73jLU\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m4-mt40kup546py86",
+      "link": "https://s.shopee.com.br/8VBjs73jLU"
+    },
+    {
+      "id": "mercadolivre:MLB3919297417:1798890950929",
+      "criadoEm": 1798890950929,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 8 Camisas Sandrini Dry- Fit Masculina Caminhada Academia*\n🏷️ Oferta nº 7899 · Mercado Livre\n\n💰 De ~R$ 249,99~ por *R$ 109,99* (-56%)\n📉 Menor preço em 26 dias\n\n🛒 *Compre aqui:* https://produto.mercadolivre.com.br/MLB-3919297417-kit-8-camisas-sandrini-dry-fit-masculina-caminhada-academia-_JM?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_882027-MLB107639375636_032026-AB.webp",
+      "link": "https://produto.mercadolivre.com.br/MLB-3919297417-kit-8-camisas-sandrini-dry-fit-masculina-caminhada-academia-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:28641019304:1798890954484",
+      "criadoEm": 1798890954484,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Cropped Tomara que Caia + Saia Midi Fenda*\n🏷️ Oferta nº 26947 · Shopee\n\n💰 De ~R$ 50,98~ por *R$ 33,14* (-35%)\n📉 Menor preço em 30 dias\n⭐ 4,7 · 2,2 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJz7AFRR9\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mfmssmrr7j7r98",
+      "link": "https://s.shopee.com.br/AAJz7AFRR9"
+    },
+    {
+      "id": "shopee:58269738132:1798890957864",
+      "criadoEm": 1798890957864,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "texto": "🔥 *Filamento PETG 1Kg 1.75mm Premium Alta Resistência p/ Impressora 3D – Várias Cores [SIL]*\n🏷️ Oferta nº 26286 · Shopee\n\n💰 De ~R$ 152,89~ por *R$ 68,80* (-55%)\n📉 Menor preço em 12 dias\n⭐ 5,0 · 165 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwnODZiJt\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820le-muk1blilo6iobf",
+      "link": "https://s.shopee.com.br/AUwnODZiJt"
+    },
+    {
+      "id": "shopee:58269514340:1798890961678",
+      "criadoEm": 1798890961678,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Xiaomi Redmi Note 17 PRO 5G, Bateria 8340mAh, Versão Global, Snapdragon® 6s de 4ª gen, 128-512GB + 6-8GB RAM*\n🏷️ Oferta nº 26914 · Shopee\n\n💰 De ~R$ 3.938,03~ por *R$ 2.796,00* (-29%)\n📉 Menor preço em 12 dias\n⭐ 5,0 · 272 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9080eLvRDY\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lh-mudka2fp1hj4ac",
+      "link": "https://s.shopee.com.br/9080eLvRDY"
+    },
+    {
+      "id": "shopee:47412560868:1798890965001",
+      "criadoEm": 1798890965001,
+      "loja": "shopee",
+      "categoria": "pet",
+      "texto": "🔥 *Caixa de Transporte Para Pets Cães e Gatos Filhotes Médio e Grandes nº01 até nº05 Panther Home Decor*\n🏷️ Oferta nº 25776 · Shopee\n\n💰 De ~R$ 80,31~ por *R$ 49,79* (-38%)\n📉 Menor preço em 15 dias\n⭐ 5,0 · 150 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/115ibVGbNH\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-824gl-mpp88axheuq6fe",
+      "link": "https://s.shopee.com.br/115ibVGbNH"
+    },
+    {
+      "id": "mercadolivre:MLB6825649096:1798890968446",
+      "criadoEm": 1798890968446,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *O Boticário Quasar Ice Desodorante Colônia 100ml*\n🏷️ Oferta nº 26948 · Mercado Livre\n\n💰 De ~R$ 199,90~ por *R$ 119,90* (-40%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/o-boticario-quasar-ice-desodorante-colonia-100ml/up/MLBU3995935518?pdp_filters=item_id%3AMLB6825649096&matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_782119-MLB112069699587_052026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/o-boticario-quasar-ice-desodorante-colonia-100ml/up/MLBU3995935518?pdp_filters=item_id%3AMLB6825649096&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB68104527:1798890972882",
+      "criadoEm": 1798890972882,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit Body Splash Masculino Barbarius + Enigma + Midtown 200ml*\n🏷️ Oferta nº 26949 · Mercado Livre\n\n💰 De ~R$ 140,00~ por *R$ 105,09* (-25%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/kit-body-splash-masculino-barbarius-enigma-midtown-200ml/p/MLB68104527?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_918307-MLA118847501699_102026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/kit-body-splash-masculino-barbarius-enigma-midtown-200ml/p/MLB68104527?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:22598402826:1798890976221",
+      "criadoEm": 1798890976221,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *calça infantil masculino jeans e esporte fino menino varias cores e tamanho*\n🏷️ Oferta nº 26950 · Shopee\n\n💰 De ~R$ 90,00~ por *R$ 54,90* (-39%)\n📉 Menor preço em 6 dias\n⭐ 4,9 · 1,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/8VBkN0MBm8\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mihb9slq4idif0",
+      "link": "https://s.shopee.com.br/8VBkN0MBm8"
+    },
+    {
+      "id": "shopee:41518716769:1798890979790",
+      "criadoEm": 1798890979790,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Escolha Seu Vestido 3 Marias Roupas de Menina Infantil 100% Algodão Vestido de Criança Confortável l12*\n🏷️ Oferta nº 26951 · Shopee\n\n💰 De ~R$ 49,74~ por *R$ 22,88* (-54%)\n📉 Menor preço em 6 dias\n⭐ 4,9 · 5,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2VuWoW0MjW\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81z1k-mieptagf0n414e",
+      "link": "https://s.shopee.com.br/2VuWoW0MjW"
+    },
+    {
+      "id": "shopee:23999511360:1798892808534",
+      "criadoEm": 1798892808534,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Areia Biodegradável Para Gatos 4Kg 8Kg 12Kg 100% Natural Milho e Mandioca Grão Fino*\n🏷️ Oferta nº 26983 · Shopee\n\n💰 De ~R$ 94,68~ por *R$ 35,98* (-62%)\n📉 Menor preço em 30 dias\n⭐ 4,7 · 2,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AUwo1OI43B\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m5-mpjjc3xhqole90",
+      "link": "https://s.shopee.com.br/AUwo1OI43B"
+    },
+    {
+      "id": "shopee:23993854155:1798892811550",
+      "criadoEm": 1798892811550,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Caixa de Areia Sanitária Bandeja Higiênico Com arco para Gato FURACÃO PET*\n🏷️ Oferta nº 26984 · Shopee\n\n💰 De ~R$ 62,71~ por *R$ 30,10* (-52%)\n⭐ 4,9 · 2,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4VfasMeuES\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l4-mwj1pzuo8s1v71",
+      "link": "https://s.shopee.com.br/4VfasMeuES"
+    },
+    {
+      "id": "shopee:22194727361:1798892814559",
+      "criadoEm": 1798892814559,
+      "loja": "shopee",
+      "categoria": "games",
+      "texto": "🔥 *Mouse Pad Gamer Personalizado Grande RGB Anime Heróis Exclusivo 80x30cm Confortável e Preciso !*\n🏷️ Oferta nº 26985 · Shopee\n\n💰 De ~R$ 39,92~ por *R$ 19,56* (-51%)\n⭐ 4,8 · 453 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AKdNzGA7fn\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82281-mhf7fpjbncwa3c",
+      "link": "https://s.shopee.com.br/AKdNzGA7fn"
+    },
+    {
+      "id": "shopee:20999202881:1798892818632",
+      "criadoEm": 1798892818632,
+      "loja": "shopee",
+      "categoria": "games",
+      "texto": "🔥 *Cadeira Gamer Profissional Escritório Ergonômica Reclinável Confortável Com Rodinha E Apoio Para Pés*\n🏷️ Oferta nº 25992 · Shopee\n\n💰 De ~R$ 698,36~ por *R$ 467,90* (-33%)\n⭐ 4,9 · 1,9 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5AvHjeAxHp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-ml58omzds5j8cd",
+      "link": "https://s.shopee.com.br/5AvHjeAxHp"
+    },
+    {
+      "id": "mercadolivre:MLB66992633:1798892822231",
+      "criadoEm": 1798892822231,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Jogo Toalha Banho Rosto 4pçs Spin Camesa Algodão 500g*\n🏷️ Oferta nº 26986 · Mercado Livre\n\n💰 De ~R$ 169,90~ por *R$ 78,00* (-54%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/jogo-toalha-banho-rosto-4pcs-spin-camesa-algodao-500g/p/MLB66992633?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_987147-MLA108475157904_032026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/jogo-toalha-banho-rosto-4pcs-spin-camesa-algodao-500g/p/MLB66992633?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB3998743869:1798892825634",
+      "criadoEm": 1798892825634,
+      "loja": "mercadolivre",
+      "categoria": "beleza",
+      "texto": "🔥 *Perfume Asad Lataffa 100ml Eau De Parfum Original Edp*\n🏷️ Oferta nº 12372 · Mercado Livre\n\n💰 De ~R$ 299,00~ por *R$ 203,32* (-32%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/perfume-asad-lataffa-100ml-eau-de-parfum-original-edp/up/MLBU3063059862?pdp_filters=item_id%3AMLB3998743869&matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_796993-MLB88788122574_082025-AB.webp",
+      "link": "https://www.mercadolivre.com.br/perfume-asad-lataffa-100ml-eau-de-parfum-original-edp/up/MLBU3063059862?pdp_filters=item_id%3AMLB3998743869&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:22095409150:1798892828984",
+      "criadoEm": 1798892828984,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Mascara DESMAIA FIOS Coreana Salão in Casa Liso Coreano 300g | Desmaia Fios Anti Frizz Brilho 3D e Nutrição*\n🏷️ Oferta nº 25797 · Shopee\n\n💰 De ~R$ 58,28~ por *R$ 34,97* (-40%)\n📉 Menor preço em 14 dias\n⭐ 4,9 · 2,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/40jKDKVUYs\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lh-mxd2uh70qn7ld1",
+      "link": "https://s.shopee.com.br/40jKDKVUYs"
+    },
+    {
+      "id": "shopee:19499319154:1798892832344",
+      "criadoEm": 1798892832344,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Kit2/4 Caixa Saco Organizador Grande Edredom Cobertor Casaco Guarda Roupa Ecológico Anti-Poeira Umidade Insetos Multiuso*\n🏷️ Oferta nº 25845 · Shopee\n\n💰 De ~R$ 97,38~ por *R$ 37,98* (-61%)\n📉 Menor preço em 7 dias\n⭐ 4,8 · 2,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1gLPV9GYue\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820ld-mtaqzxib59tv3b",
+      "link": "https://s.shopee.com.br/1gLPV9GYue"
+    },
+    {
+      "id": "shopee:23199234001:1798892835661",
+      "criadoEm": 1798892835661,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Ceiling Fan 60w 80W 120W Led Light 3 Light Types with Remote Control Fan with 6 Blades Bivolt*\n🏷️ Oferta nº 26987 · Shopee\n\n💰 De ~R$ 151,33~ por *R$ 49,94* (-67%)\n⭐ 4,8 · 170 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6VQgmVCLqE\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lh-mx0zfvzxa1oide",
+      "link": "https://s.shopee.com.br/6VQgmVCLqE"
+    },
+    {
+      "id": "shopee:58202957044:1798892839035",
+      "criadoEm": 1798892839035,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Feminino Cropped Manga Curta + Saia Midi Justa*\n🏷️ Oferta nº 26964 · Shopee\n\n💰 De ~R$ 60,98~ por *R$ 36,59* (-40%)\n📉 Menor preço em 30 dias\n⭐ 4,8 · 814 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/5AvJ9yYTaf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-82627-mj8rayvm80sm75",
+      "link": "https://s.shopee.com.br/5AvJ9yYTaf"
+    },
+    {
+      "id": "shopee:22998237719:1798892842395",
+      "criadoEm": 1798892842395,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Calça Masculina Jogger Poliamida C/Elastano Esportiva Academia Slim Treino*\n🏷️ Oferta nº 26700 · Shopee\n\n💰 De ~R$ 79,94~ por *R$ 39,97* (-50%)\n⭐ 4,9 · 2,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1DCFNsY1G\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820l4-mvnuhd7qtnuq48",
+      "link": "https://s.shopee.com.br/1DCFNsY1G"
+    },
+    {
+      "id": "shopee:22893848003:1798894730203",
+      "criadoEm": 1798894730203,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Carregador Portátil Power Bank Turbo 20w Bateria 10000mah 20w Por indução Magnético Com Suporte*\n🏷️ Oferta nº 27035 · Shopee\n\n💰 De ~R$ 158,00~ por *R$ 107,44* (-32%)\n📉 Menor preço em 11 dias\n⭐ 4,9 · 194 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/4VfcR3H18K\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m7pk0xqbhehg90",
+      "link": "https://s.shopee.com.br/4VfcR3H18K"
+    },
+    {
+      "id": "mercadolivre:MLB24459513:1798894733843",
+      "criadoEm": 1798894733843,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Panela De Arroz Elétrica Elgin 400w 5 Xícaras Cor Prata*\n🏷️ Oferta nº 27036 · Mercado Livre\n\n💰 De ~R$ 172,00~ por *R$ 100,00* (-42%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/panela-de-arroz-eletrica-elgin-400w-5-xicaras-cor-prata/p/MLB24459513?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_700947-MLA99938473149_112025-AB.webp",
+      "link": "https://www.mercadolivre.com.br/panela-de-arroz-eletrica-elgin-400w-5-xicaras-cor-prata/p/MLB24459513?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB14489715:1798894737215",
+      "criadoEm": 1798894737215,
+      "loja": "mercadolivre",
+      "categoria": "geral",
+      "texto": "🔥 *Panificadora Multipane Branca Britânia*\n🏷️ Oferta nº 27037 · Mercado Livre\n\n💰 De ~R$ 580,00~ por *R$ 435,00* (-25%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/panificadora-multipane-branca-britania/p/MLB14489715?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_962444-MLA99991825873_112025-AB.webp",
+      "link": "https://www.mercadolivre.com.br/panificadora-multipane-branca-britania/p/MLB14489715?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:22198730344:1798894740593",
+      "criadoEm": 1798894740593,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *1800W Serra Marmore Mármore Concreto Profissional-Corta Piso Refrigeração Regulagem+ 4 Discos Dobevi*\n🏷️ Oferta nº 27038 · Shopee\n\n💰 De ~R$ 536,34~ por *R$ 219,90* (-59%)\n📉 Menor preço em 6 dias\n⭐ 4,9 · 748 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3g6VRW73jA\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-81ztc-mjja4ibgaxhe05",
+      "link": "https://s.shopee.com.br/3g6VRW73jA"
+    },
+    {
+      "id": "shopee:23297494295:1798894743942",
+      "criadoEm": 1798894743942,
+      "loja": "shopee",
+      "categoria": "geral",
+      "texto": "🔥 *Mini Motosserra Elétrica Sem Fio Portátil Bivolt 110v/220v 4 Polegadas 2 Baterias e Maleta Hagra*\n🏷️ Oferta nº 27039 · Shopee\n\n💰 De ~R$ 300,38~ por *R$ 111,14* (-63%)\n⭐ 4,8 · 606 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/50bt1y1z1Y\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820li-mwvd4ea4ecqoc4",
+      "link": "https://s.shopee.com.br/50bt1y1z1Y"
+    },
+    {
+      "id": "shopee:8337843814:1798894747301",
+      "criadoEm": 1798894747301,
+      "loja": "shopee",
+      "categoria": "esporte",
+      "texto": "🔥 *Pasta De Amendoim Integral Vários Sabores Maniforce*\n🏷️ Oferta nº 27033 · Shopee\n\n💰 De ~R$ 27,26~ por *R$ 16,90* (-38%)\n📉 Menor preço em 11 dias\n⭐ 4,9 · 11,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/70MxNQARpH\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820mh-mswpwjyj75s554",
+      "link": "https://s.shopee.com.br/70MxNQARpH"
+    },
+    {
+      "id": "shopee:58266394932:1798894750642",
+      "criadoEm": 1798894750642,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *ROMANTIC CROWN Garrafa Térmica 800ml Aço Inox 304 com 2 Formas de Beber para Viagem e Esporte*\n🏷️ Oferta nº 27021 · Shopee\n\n💰 De ~R$ 99,96~ por *R$ 44,98* (-55%)\n📉 Menor preço em 30 dias\n⭐ 5,0 · 4,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2VuY19NFUU\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m3-msxvdbpqj9c4e4",
+      "link": "https://s.shopee.com.br/2VuY19NFUU"
+    },
+    {
+      "id": "shopee:58260577667:1798894754002",
+      "criadoEm": 1798894754002,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Kit 12 Brocas Diamantadas 6-35mm Serra Copo Resistente Para Furar Mármore Vidro Pedra Granito Cerâmica Com Acessórios*\n🏷️ Oferta nº 27040 · Shopee\n\n💰 De ~R$ 199,94~ por *R$ 69,98* (-65%)\n📉 Menor preço em 6 dias\n⭐ 4,9 · 457 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7AgNbwtjcf\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m2-mokr1837gruuce",
+      "link": "https://s.shopee.com.br/7AgNbwtjcf"
+    },
+    {
+      "id": "shopee:55517376802:1798894757352",
+      "criadoEm": 1798894757352,
+      "loja": "shopee",
+      "categoria": "ferramentas",
+      "texto": "🔥 *Kit Queijo Provolone Da Serra Da Canastra 3 Sabores + Salaminho Peso total 700 Gr ou 530 Gr*\n🏷️ Oferta nº 27041 · Shopee\n\n💰 De ~R$ 75,97~ por *R$ 56,98* (-25%)\n📉 Menor preço em 6 dias\n⭐ 4,8 · 2,7 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9KksBvlUDq\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lw-mspx8gt7tjphf0",
+      "link": "https://s.shopee.com.br/9KksBvlUDq"
+    },
+    {
+      "id": "mercadolivre:MLB65588451:1798896659939",
+      "criadoEm": 1798896659939,
+      "loja": "mercadolivre",
+      "categoria": "tech",
+      "texto": "🔥 *Carregador Portátil Hardline Turbo 20000mAh com Display Digital e 3 Portas USB-C*\n🏷️ Oferta nº 27056 · Mercado Livre\n\n💰 De ~R$ 129,90~ por *R$ 69,97* (-46%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/carregador-portatil-hardline-turbo-20000mah-com-display-digital-e-3-portas-usb-c/p/MLB65588451?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_753409-MLA110029138996_042026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/carregador-portatil-hardline-turbo-20000mah-com-display-digital-e-3-portas-usb-c/p/MLB65588451?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:43964547805:1798896663608",
+      "criadoEm": 1798896663608,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Relógio Smartwatch W11 Mini PRO Tela AMOLED Microwear 42mm CHAT GPT Série 10 Lançamento*\n🏷️ Oferta nº 27057 · Shopee\n\n💰 De ~R$ 239,28~ por *R$ 169,89* (-29%)\n⭐ 4,9 · 340 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3g6VTi9O58\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m8-mm201uoqv4sk54",
+      "link": "https://s.shopee.com.br/3g6VTi9O58"
+    },
+    {
+      "id": "shopee:23194236443:1798896666945",
+      "criadoEm": 1798896666945,
+      "loja": "shopee",
+      "categoria": "tech",
+      "texto": "🔥 *Câmera Segurança Prova D'água Infravermelho Lâmpada Externa 360 Sem Fio Wifi 2.4G*\n🏷️ Oferta nº 27058 · Shopee\n\n💰 De ~R$ 89,54~ por *R$ 59,99* (-33%)\n📉 Menor preço em 12 dias\n⭐ 4,8 · 2,5 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2VuWcrSR88\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820li-mtgc0lu1b18g91",
+      "link": "https://s.shopee.com.br/2VuWcrSR88"
+    },
+    {
+      "id": "shopee:23594186901:1798896670257",
+      "criadoEm": 1798896670257,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Bifinho Meu Dog sabor CARNE 1kg Pote*\n🏷️ Oferta nº 27059 · Shopee\n\n💰 De ~R$ 39,90~ por *R$ 27,93* (-30%)\n📉 Menor preço em 29 dias\n⭐ 4,9 · 384 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9KkrOW8n7v\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m0-mmrxikf2ae4n22",
+      "link": "https://s.shopee.com.br/9KkrOW8n7v"
+    },
+    {
+      "id": "mercadolivre:MLB5315101335:1798896673273",
+      "criadoEm": 1798896673273,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Kit 2 Camisetas Aramis Basic Lisa*\n🏷️ Oferta nº 27060 · Mercado Livre\n\n💰 De ~R$ 499,99~ por *R$ 169,99* (-66%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/kit-2-camisetas-aramis-basic-lisa/up/MLBU5314963775?pdp_filters=item_id%3AMLB5315101335&matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_921789-MLB116938630486_092026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/kit-2-camisetas-aramis-basic-lisa/up/MLBU5314963775?pdp_filters=item_id%3AMLB5315101335&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB26305916:1798896677532",
+      "criadoEm": 1798896677532,
+      "loja": "mercadolivre",
+      "categoria": "bebe",
+      "texto": "🔥 *Brinquedo Infantil Posto Gasolina 3 Andares Pais & Filhos Pista Carro*\n🏷️ Oferta nº 18222 · Mercado Livre\n\n💰 De ~R$ 109,00~ por *R$ 49,90* (-54%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/brinquedo-infantil-posto-gasolina-3-andares-pais-filhos-pista-carro/p/MLB26305916?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_788107-MLA117578029661_092026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/brinquedo-infantil-posto-gasolina-3-andares-pais-filhos-pista-carro/p/MLB26305916?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB4615629631:1798896680849",
+      "criadoEm": 1798896680849,
+      "loja": "mercadolivre",
+      "categoria": "casa",
+      "texto": "🔥 *Lavadora De Alta Pressão Profissional Philco 1300psi 1300w*\n🏷️ Oferta nº 27061 · Mercado Livre\n\n💰 De ~R$ 539,90~ por *R$ 320,00* (-41%)\n\n🛒 *Compre aqui:* https://www.mercadolivre.com.br/lavadora-de-alta-pressao-profissional-philco-1300psi-1300w/up/MLBU3902890693?pdp_filters=item_id%3AMLB4615629631&matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_623326-MLB119356488995_102026-AB.webp",
+      "link": "https://www.mercadolivre.com.br/lavadora-de-alta-pressao-profissional-philco-1300psi-1300w/up/MLBU3902890693?pdp_filters=item_id%3AMLB4615629631&matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "mercadolivre:MLB5094751434:1798896684235",
+      "criadoEm": 1798896684235,
+      "loja": "mercadolivre",
+      "categoria": "moda",
+      "texto": "🔥 *Bermuda Masculina Jeans Short Tradicional Com Elastano*\n🏷️ Oferta nº 27062 · Mercado Livre\n\n💰 De ~R$ 71,90~ por *R$ 42,99* (-40%)\n\n🛒 *Compre aqui:* https://produto.mercadolivre.com.br/MLB-5094751434-bermuda-masculina-jeans-short-tradicional-com-elastano-_JM?matt_word=topfera&matt_tool=25960771\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://http2.mlstatic.com/D_Q_NP_2X_918062-MLB117369542818_102026-AB.webp",
+      "link": "https://produto.mercadolivre.com.br/MLB-5094751434-bermuda-masculina-jeans-short-tradicional-com-elastano-_JM?matt_word=topfera&matt_tool=25960771"
+    },
+    {
+      "id": "shopee:19397761194:1798896688398",
+      "criadoEm": 1798896688398,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Sandália Rasteira Feminina Lumiss Tachas Spike Pirâmide Bico Quadrado Confortável Blogueira*\n🏷️ Oferta nº 27063 · Shopee\n\n💰 De ~R$ 120,52~ por *R$ 69,90* (-42%)\n📉 Menor preço em 10 dias\n⭐ 4,9 · 1,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7fceEziZo7\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-lzgmajgc0rkl52",
+      "link": "https://s.shopee.com.br/7fceEziZo7"
+    },
+    {
+      "id": "shopee:58273242592:1798896691753",
+      "criadoEm": 1798896691753,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Máscara Teia Marroquina Tesouro Marroquino 500g Hidratação Efeito Teia Argan e Marula Gecaps Latam*\n🏷️ Oferta nº 27064 · Shopee\n\n💰 De ~R$ 84,16~ por *R$ 31,98* (-62%)\n📉 Menor preço em 15 dias\n⭐ 4,8 · 10,3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3Vn5HKyRGO\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825b6-mvmoh5zpsi6cc0",
+      "link": "https://s.shopee.com.br/3Vn5HKyRGO"
+    },
+    {
+      "id": "shopee:23893212954:1798898493824",
+      "criadoEm": 1798898493824,
+      "loja": "shopee",
+      "categoria": "pet",
+      "soNicho": true,
+      "texto": "🔥 *Cama Toca Iglu 3 em 1 para Cachorro e Gato Tamanho P M G*\n🏷️ Oferta nº 27092 · Shopee\n\n💰 De ~R$ 59,90~ por *R$ 35,34* (-41%)\n📉 Menor preço em 27 dias\n⭐ 4,9 · 569 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/2gDw3oPrwC\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lg-mudoqqkjmnltec",
+      "link": "https://s.shopee.com.br/2gDw3oPrwC"
+    },
+    {
+      "id": "shopee:19797663746:1798898496837",
+      "criadoEm": 1798898496837,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "soNicho": true,
+      "texto": "🔥 *Filamento PLA Branco Velvet 1Kg 1,75mm Efeito Aveludado Para Impressora 3D FDM Voolt3D Oficial*\n🏷️ Oferta nº 27093 · Shopee\n\n💰 De ~R$ 141,05~ por *R$ 78,99* (-44%)\n📉 Menor preço em 13 dias\n⭐ 4,9 · 454 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/AAJyO1kA4V\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lh-ms2m2979ksuc3c",
+      "link": "https://s.shopee.com.br/AAJyO1kA4V"
+    },
+    {
+      "id": "shopee:58211638078:1798898500506",
+      "criadoEm": 1798898500506,
+      "loja": "shopee",
+      "categoria": "impressao3d",
+      "soNicho": true,
+      "texto": "🔥 *Filamento PLA 1KG 1.75mm Para Impressora 3D Fácil Impressão Baixo Empenamento Masterprint*\n🏷️ Oferta nº 27094 · Shopee\n\n💰 De ~R$ 115,93~ por *R$ 79,99* (-31%)\n📉 Menor preço em 13 dias\n⭐ 4,8 · 155 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/1LiZrnHmzy\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820m8-mwq6esg6avi884",
+      "link": "https://s.shopee.com.br/1LiZrnHmzy"
+    },
+    {
+      "id": "shopee:50167601809:1798898503856",
+      "criadoEm": 1798898503856,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Conjunto Fitness Feminino Yoga Top Frente Única + Shorts Modelador Cintura Alta com Bolso Fit Power P ao GG academia*\n🏷️ Oferta nº 27095 · Shopee\n\n💰 De ~R$ 179,74~ por *R$ 62,91* (-65%)\n⭐ 4,8 · 2,1 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/80FTcxfTIY\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lf-mtsdfy218r294f",
+      "link": "https://s.shopee.com.br/80FTcxfTIY"
+    },
+    {
+      "id": "shopee:21497683409:1798898507258",
+      "criadoEm": 1798898507258,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Mop Giratorio Com cabo de 140 cm Cesto Em Inox - Balde Centrífuga - C/2 Refil | Bnvt*\n🏷️ Oferta nº 27096 · Shopee\n\n💰 De ~R$ 99,83~ por *R$ 59,90* (-40%)\n📉 Menor preço em 5 dias\n⭐ 4,8 · 777 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/7fcckFZQNM\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m54amsm7zicy1b",
+      "link": "https://s.shopee.com.br/7fcckFZQNM"
+    },
+    {
+      "id": "shopee:23594386814:1798898510631",
+      "criadoEm": 1798898510631,
+      "loja": "shopee",
+      "categoria": "casa",
+      "texto": "🔥 *Toalhas de banho Microfibra 70×140cm 280g – Praia, Piscina, Rápida Secagem, Macia e Confortável*\n🏷️ Oferta nº 27097 · Shopee\n\n💰 De ~R$ 39,87~ por *R$ 29,90* (-25%)\n⭐ 4,8 · 2,4 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6AnqSLKvLU\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-824g5-med9x5t6ifb561",
+      "link": "https://s.shopee.com.br/6AnqSLKvLU"
+    },
+    {
+      "id": "shopee:52807406192:1798898514013",
+      "criadoEm": 1798898514013,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *ROMANTIC CROWN Bolsa Feminina Mão Transversal Ombro Trançada Couro PU Vegan, Clutch Noite Balada Casamento Alça Ajustáve*\n🏷️ Oferta nº 26254 · Shopee\n\n💰 De ~R$ 699,90~ por *R$ 69,99* (-90%)\n⭐ 5,0 · 3 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/3BADagFgnp\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lz-mwaxz4a3vx1da5",
+      "link": "https://s.shopee.com.br/3BADagFgnp"
+    },
+    {
+      "id": "shopee:23193518683:1798898517384",
+      "criadoEm": 1798898517384,
+      "loja": "shopee",
+      "categoria": "moda",
+      "texto": "🔥 *Bermuda Modeladora Anágua Cinta Short Feminino Modelador Alta Compressão Reduz Medidas pos parto*\n🏷️ Oferta nº 27098 · Shopee\n\n💰 De ~R$ 40,37~ por *R$ 20,99* (-48%)\n📉 Menor preço em 15 dias\n⭐ 4,7 · 10 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/9ARPnios1i\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-7r98o-m29x89by72l25f",
+      "link": "https://s.shopee.com.br/9ARPnios1i"
+    },
+    {
+      "id": "shopee:48861519149:1798898520760",
+      "criadoEm": 1798898520760,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit 2 Frascos Shampoo e Condicionador 500ml PET Âmbar com Válvula Pump | Dispenser para Banheiro*\n🏷️ Oferta nº 27099 · Shopee\n\n💰 De ~R$ 58,29~ por *R$ 23,90* (-59%)\n⭐ 4,9 · 379 vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/30qnFj86wA\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/sg-11134201-825ao-mr2fw46k7j0sa1",
+      "link": "https://s.shopee.com.br/30qnFj86wA"
+    },
+    {
+      "id": "shopee:19099837636:1798898524130",
+      "criadoEm": 1798898524130,
+      "loja": "shopee",
+      "categoria": "beleza",
+      "texto": "🔥 *Kit 4 Body Splash Árabe Importado Luxury Attaff Rose Royal Blanc Allibah Rouge Perfumes*\n🏷️ Oferta nº 27100 · Shopee\n\n💰 De ~R$ 97,67~ por *R$ 53,72* (-45%)\n⭐ 4,7 · 2,6 mil vendidos\n\n🛒 *Compre aqui:* https://s.shopee.com.br/6L7F7nWuaM\n_Preço pode mudar a qualquer momento._\n\n📲 Siga também: ✈️ t.me/topfera_achadinhos · 📸 instagram.com/matapreco",
+      "imagem": "https://cf.shopee.com.br/file/br-11134207-820lm-mlnjovwekr2dd2",
+      "link": "https://s.shopee.com.br/6L7F7nWuaM"
+    },
+    {
+      "id": "convite:2027-01-02:0",
+      "criadoEm": 1798892940000,
+      "loja": "convite",
+      "texto": "Bom dia! 👀 Quer saber quais ofertas já saíram hoje?\n\n👇 Estão todas aqui:\n🌐 https://matapreco.com.br/bio.html",
+      "textos": {
+        "canal": "Bom dia! 👀 Quer saber quais ofertas já saíram hoje?\n\n👇 Estão todas aqui:\n🌐 https://matapreco.com.br/bio.html",
+        "grupo": "Bom dia! 👀 Quer saber quais ofertas já saíram hoje?\n\n👇 Estão todas aqui:\n🌐 https://matapreco.com.br/bio.html"
+      },
+      "imagem": "https://matapreco.com.br/bio-ofertas.png?v=1798892940000",
+      "link": ""
+    }
+  ]
+}
